@@ -94,7 +94,6 @@
       overflow-y: auto;
       overflow-x: hidden;
       position: relative;
-      scroll-behavior: smooth;
     }
 
     .tv-hero {
@@ -128,7 +127,6 @@
       justify-content: center;
       overflow: hidden;
       border: 2px solid rgba(255, 255, 255, 0.12);
-      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
     }
 
     .jp-logo-box.is-active {
@@ -140,7 +138,6 @@
       background: linear-gradient(180deg, #0e1c42 0%, #09122b 65%, #070d20 100%);
       border: 1px solid rgba(56, 189, 248, 0.22);
       box-shadow: 0 8px 24px rgba(3, 8, 24, 0.75);
-      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
     }
 
     .match-card-active {
@@ -149,12 +146,12 @@
       box-shadow: 0 0 22px rgba(56, 189, 248, 0.35);
     }
 
+    /* Enfoque rápido y claro para D-pad de TV sin animaciones pesadas */
     .remote-focused,
     :focus-visible {
-      outline: 3px solid #ffffff !important;
+      outline: 3px solid #38bdf8 !important;
       outline-offset: 2px;
-      transform: scale(1.03);
-      box-shadow: 0 0 0 5px rgba(47, 107, 255, 0.55), 0 14px 28px rgba(0, 0, 0, 0.65) !important;
+      box-shadow: 0 0 0 4px rgba(47, 107, 255, 0.45) !important;
       z-index: 15;
     }
 
@@ -170,7 +167,6 @@
       border: 2px solid rgba(56, 189, 248, 0.45);
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.9);
       z-index: 45;
-      transition: all 0.25s ease;
     }
 
     .is-fullscreen-active.tv-player-floating {
@@ -196,12 +192,11 @@
         radial-gradient(circle at 30% 25%, rgba(16, 185, 129, 0.24) 0%, transparent 55%),
         radial-gradient(circle at 75% 75%, rgba(6, 182, 212, 0.22) 0%, transparent 60%),
         radial-gradient(circle at center, #082923 0%, #051614 70%, #020a09 100%);
-      transition: opacity 0.45s ease, transform 0.45s ease, visibility 0.45s ease;
+      transition: opacity 0.25s ease, visibility 0.25s ease;
     }
 
     #jpSplashScreen.jp-splash-hide {
       opacity: 0;
-      transform: scale(1.03);
       visibility: hidden;
       pointer-events: none;
     }
@@ -303,7 +298,7 @@
       </div>
       <div class="flex items-center gap-3">
         <span class="text-xs font-bold tracking-wide text-emerald-200">Cargando JUNIOR PLAY SMART...</span>
-        <button id="btnEnterSplash" type="button" onclick="dismissSplashScreen()" class="px-3.5 py-1 rounded-full bg-emerald-400/15 hover:bg-emerald-400/25 border border-emerald-300/30 text-xs font-extrabold text-emerald-100 transition">
+        <button id="btnEnterSplash" type="button" onclick="dismissSplashScreen()" class="px-3.5 py-1 rounded-full bg-emerald-400/15 hover:bg-emerald-400/25 border border-emerald-300/30 text-xs font-extrabold text-emerald-100">
           Entrar →
         </button>
       </div>
@@ -311,7 +306,7 @@
   </div>
 
   <script>
-    const SPLASH_DURATION_MS = 2400;
+    const SPLASH_DURATION_MS = 1800;
     let splashDismissed = false;
 
     function focusInitialNavOrCard() {
@@ -336,7 +331,7 @@
         setTimeout(() => {
           try { splash.remove(); } catch (_e) {}
           focusInitialNavOrCard();
-        }, 220);
+        }, 120);
       }
 
       try {
@@ -364,7 +359,7 @@
     <!-- RAIL LATERAL IZQUIERDO ESTILO TV -->
     <aside class="tv-sidebar" aria-label="Menú principal JUNIOR PLAY SMART">
       <div class="flex flex-col items-center gap-6">
-        <button type="button" onclick="switchBottomNav('canales')" title="JUNIOR PLAY SMART" class="nav-btn group flex items-center justify-center w-12 h-12 rounded-2xl hover:bg-white/10 transition">
+        <button type="button" onclick="switchBottomNav('canales')" title="JUNIOR PLAY SMART" class="nav-btn group flex items-center justify-center w-12 h-12 rounded-2xl hover:bg-white/10">
           <svg class="w-8 h-7 text-[#2f6bff]" viewBox="0 0 40 32" fill="none">
             <path d="M4 5H34" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/>
             <path d="M8 16H36" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/>
@@ -373,27 +368,27 @@
         </button>
 
         <nav class="flex flex-col items-center gap-3" aria-label="Secciones de la app">
-          <button type="button" onclick="switchBottomNav('buscar')" data-nav="buscar" title="Buscar" class="nav-btn w-12 h-12 rounded-2xl flex items-center justify-center text-gray-400 hover:text-white hover:bg-white/10 transition">
+          <button type="button" onclick="switchBottomNav('buscar')" data-nav="buscar" title="Buscar" class="nav-btn w-12 h-12 rounded-2xl flex items-center justify-center text-gray-400 hover:text-white hover:bg-white/10">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="M20 20l-3.5-3.5"/></svg>
           </button>
 
-          <button type="button" onclick="switchBottomNav('canales')" data-nav="canales" title="Canales / Inicio" class="nav-btn w-12 h-12 rounded-2xl flex items-center justify-center bg-white text-[#05070d] shadow-lg transition">
+          <button type="button" onclick="switchBottomNav('canales')" data-nav="canales" title="Canales / Inicio" class="nav-btn w-12 h-12 rounded-2xl flex items-center justify-center bg-white text-[#05070d] shadow-lg">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1v-9.5z"/></svg>
           </button>
 
-          <button type="button" onclick="switchBottomNav('eventos')" data-nav="eventos" title="Eventos en Vivo" class="nav-btn relative w-12 h-12 rounded-2xl flex items-center justify-center text-gray-400 hover:text-white hover:bg-white/10 transition">
+          <button type="button" onclick="switchBottomNav('eventos')" data-nav="eventos" title="Eventos en Vivo" class="nav-btn relative w-12 h-12 rounded-2xl flex items-center justify-center text-gray-400 hover:text-white hover:bg-white/10">
             <span id="liveEventNavDot" class="hidden absolute top-2 right-2 w-2.5 h-2.5 rounded-full bg-rose-500 animate-ping"></span>
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 21h8m-4-4v4m-5-8a5 5 0 01-3-4.5V6h3m10 7a5 5 0 003-4.5V6h-3M7 4h10v6a5 5 0 01-10 0V4z"/></svg>
           </button>
 
-          <button type="button" onclick="scrollToAllChannels()" data-nav="grilla" title="Todos los canales" class="nav-btn w-12 h-12 rounded-2xl flex items-center justify-center text-gray-400 hover:text-white hover:bg-white/10 transition">
+          <button type="button" onclick="scrollToAllChannels()" data-nav="grilla" title="Todos los canales" class="nav-btn w-12 h-12 rounded-2xl flex items-center justify-center text-gray-400 hover:text-white hover:bg-white/10">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="14" rx="2"/><path stroke-linecap="round" d="M8 21h8"/></svg>
           </button>
         </nav>
       </div>
 
       <div class="flex flex-col items-center gap-3">
-        <button type="button" onclick="switchBottomNav('perfil')" data-nav="perfil" title="Perfil y Ajustes" class="nav-btn w-12 h-12 rounded-2xl flex items-center justify-center text-gray-400 hover:text-white hover:bg-white/10 transition">
+        <button type="button" onclick="switchBottomNav('perfil')" data-nav="perfil" title="Perfil y Ajustes" class="nav-btn w-12 h-12 rounded-2xl flex items-center justify-center text-gray-400 hover:text-white hover:bg-white/10">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path stroke-linecap="round" d="M5 20c0-3.866 3.134-7 7-7s7 3.134 7 7"/></svg>
         </button>
       </div>
@@ -439,16 +434,16 @@
                 onclick="handleWatchClick()"
                 ondblclick="handleWatchDoubleClick()"
                 title="Clic para ver • Doble clic para pantalla completa"
-                class="px-6 py-3 rounded-xl bg-white hover:bg-gray-100 text-[#05070d] text-sm font-extrabold flex items-center gap-2 shadow-xl transition"
+                class="px-6 py-3 rounded-xl bg-white hover:bg-gray-100 text-[#05070d] text-sm font-extrabold flex items-center gap-2 shadow-xl"
               >
                 <span>▶ Ver</span>
               </button>
 
-              <button id="heroAllChannelsBtn" type="button" onclick="scrollToAllChannels()" class="px-5 py-3 rounded-xl bg-[#182034]/90 hover:bg-[#222d48] text-white text-sm font-bold border border-white/15 backdrop-blur-md transition">
+              <button id="heroAllChannelsBtn" type="button" onclick="scrollToAllChannels()" class="px-5 py-3 rounded-xl bg-[#182034]/90 hover:bg-[#222d48] text-white text-sm font-bold border border-white/15 backdrop-blur-md">
                 Todos los canales
               </button>
 
-              <button type="button" onclick="toggleFullscreen()" class="px-4 py-3 rounded-xl bg-[#2f6bff]/20 hover:bg-[#2f6bff]/35 text-sky-200 text-xs font-extrabold border border-sky-400/30 transition">
+              <button type="button" onclick="toggleFullscreen()" class="px-4 py-3 rounded-xl bg-[#2f6bff]/20 hover:bg-[#2f6bff]/35 text-sky-200 text-xs font-extrabold border border-sky-400/30">
                 Pantalla completa (F)
               </button>
             </div>
@@ -475,15 +470,15 @@
             <span id="channelStatsBadge" class="text-xs font-semibold text-sky-300 bg-sky-400/10 border border-sky-400/20 px-3 py-1 rounded-full"></span>
 
             <div class="flex items-center gap-1.5">
-              <button type="button" onclick="stepChannel(-1)" title="Canal anterior (P)" class="px-2.5 py-1.5 rounded-xl bg-[#131a2c] hover:bg-[#1d2842] border border-white/10 text-xs font-extrabold text-gray-200 transition">◀ Canal</button>
-              <button type="button" onclick="stepChannel(1)" title="Siguiente canal (N)" class="px-2.5 py-1.5 rounded-xl bg-[#131a2c] hover:bg-[#1d2842] border border-white/10 text-xs font-extrabold text-gray-200 transition">Canal ▶</button>
+              <button type="button" onclick="stepChannel(-1)" title="Canal anterior (P)" class="px-2.5 py-1.5 rounded-xl bg-[#131a2c] hover:bg-[#1d2842] border border-white/10 text-xs font-extrabold text-gray-200">◀ Canal</button>
+              <button type="button" onclick="stepChannel(1)" title="Siguiente canal (N)" class="px-2.5 py-1.5 rounded-xl bg-[#131a2c] hover:bg-[#1d2842] border border-white/10 text-xs font-extrabold text-gray-200">Canal ▶</button>
             </div>
           </div>
 
           <div class="flex items-center gap-2.5">
-            <button type="button" onclick="openAddChannelModal()" class="px-3.5 py-2 rounded-xl bg-[#131a2c] hover:bg-[#1c2640] border border-white/15 text-xs font-bold text-white transition">+ Canal</button>
-            <button type="button" onclick="openM3uModal()" class="px-3.5 py-2 rounded-xl bg-[#131a2c] hover:bg-[#1c2640] border border-[#2f6bff]/40 text-xs font-bold text-[#6c92ff] transition">M3U</button>
-            <button type="button" onclick="confirmResetChannels()" class="px-3.5 py-2 rounded-xl bg-transparent hover:bg-red-500/10 text-xs font-semibold text-gray-400 hover:text-red-400 transition">Restaurar</button>
+            <button type="button" onclick="openAddChannelModal()" class="px-3.5 py-2 rounded-xl bg-[#131a2c] hover:bg-[#1c2640] border border-white/15 text-xs font-bold text-white">+ Canal</button>
+            <button type="button" onclick="openM3uModal()" class="px-3.5 py-2 rounded-xl bg-[#131a2c] hover:bg-[#1c2640] border border-[#2f6bff]/40 text-xs font-bold text-[#6c92ff]">M3U</button>
+            <button type="button" onclick="confirmResetChannels()" class="px-3.5 py-2 rounded-xl bg-transparent hover:bg-red-500/10 text-xs font-semibold text-gray-400 hover:text-red-400">Restaurar</button>
           </div>
         </section>
 
@@ -491,7 +486,7 @@
         <section aria-label="Canales destacados" class="px-8 md:px-12 space-y-3">
           <div class="flex items-center justify-between">
             <h2 class="text-lg md:text-xl font-extrabold text-white tracking-tight">Canales destacados</h2>
-            <span class="text-xs text-gray-400">Flechas para moverte • Doble clic en canal o Ver = Pantalla completa • N / P • V zoom</span>
+            <span class="text-xs text-gray-400">D-pad / Flechas • OK = Ver • Doble OK o F = Pantalla completa • N / P • V zoom</span>
           </div>
           <div id="featuredCarousel" class="flex items-stretch gap-4 overflow-x-auto no-scrollbar py-1"></div>
         </section>
@@ -538,16 +533,16 @@
           </div>
 
           <div class="flex items-center gap-2">
-            <button type="button" onclick="syncExternalEvents(true)" title="Sincronizar eventos.json ahora" class="px-3 py-2 rounded-xl bg-[#161b2c] hover:bg-[#1f263d] border border-white/15 text-sky-300 text-xs font-bold transition">↻ Sincronizar</button>
-            <button type="button" onclick="openAddEventModal()" class="px-4 py-2 rounded-xl bg-[#2f6bff] hover:bg-blue-500 text-white text-xs font-extrabold shadow-lg transition">+ Evento</button>
+            <button type="button" onclick="syncExternalEvents(true)" title="Sincronizar eventos.json ahora" class="px-3 py-2 rounded-xl bg-[#161b2c] hover:bg-[#1f263d] border border-white/15 text-sky-300 text-xs font-bold">↻ Sincronizar</button>
+            <button type="button" onclick="openAddEventModal()" class="px-4 py-2 rounded-xl bg-[#2f6bff] hover:bg-blue-500 text-white text-xs font-extrabold shadow-lg">+ Evento</button>
           </div>
         </div>
 
         <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
-          <button type="button" onclick="setEventFilter('todos')" data-evfilter="todos" class="ev-filter-btn px-4 py-2 rounded-xl bg-[#2f6bff] text-white text-xs font-bold transition shrink-0">Todos</button>
-          <button type="button" onclick="setEventFilter('proximamente')" data-evfilter="proximamente" class="ev-filter-btn px-4 py-2 rounded-xl bg-[#161b2c] text-gray-300 border border-white/10 text-xs font-bold transition shrink-0">Próximamente</button>
-          <button type="button" onclick="setEventFilter('envivo')" data-evfilter="envivo" class="ev-filter-btn px-4 py-2 rounded-xl bg-[#161b2c] text-gray-300 border border-white/10 text-xs font-bold transition shrink-0">En vivo</button>
-          <button type="button" onclick="setEventFilter('finalizado')" data-evfilter="finalizado" class="ev-filter-btn px-4 py-2 rounded-xl bg-[#161b2c] text-gray-300 border border-white/10 text-xs font-bold transition shrink-0">Finalizado</button>
+          <button type="button" onclick="setEventFilter('todos')" data-evfilter="todos" class="ev-filter-btn px-4 py-2 rounded-xl bg-[#2f6bff] text-white text-xs font-bold shrink-0">Todos</button>
+          <button type="button" onclick="setEventFilter('proximamente')" data-evfilter="proximamente" class="ev-filter-btn px-4 py-2 rounded-xl bg-[#161b2c] text-gray-300 border border-white/10 text-xs font-bold shrink-0">Próximamente</button>
+          <button type="button" onclick="setEventFilter('envivo')" data-evfilter="envivo" class="ev-filter-btn px-4 py-2 rounded-xl bg-[#161b2c] text-gray-300 border border-white/10 text-xs font-bold shrink-0">En vivo</button>
+          <button type="button" onclick="setEventFilter('finalizado')" data-evfilter="finalizado" class="ev-filter-btn px-4 py-2 rounded-xl bg-[#161b2c] text-gray-300 border border-white/10 text-xs font-bold shrink-0">Finalizado</button>
         </div>
 
         <div id="activeEventSignalsBar" class="hidden bg-[#0c1633] border border-sky-400/30 rounded-2xl p-3.5 space-y-2">
@@ -564,7 +559,7 @@
       <!-- VISTA 3: BUSCAR -->
       <main id="view-buscar" class="hidden px-8 md:px-12 pt-8 space-y-5">
         <div class="max-w-2xl relative">
-          <input id="searchInput" type="text" oninput="handleSearch(this.value)" placeholder="Buscar equipo, canal, evento, país..." class="w-full bg-[#131a2c] border border-white/15 focus:border-[#2f6bff] rounded-2xl py-3.5 pl-11 pr-4 text-sm text-white placeholder-gray-500 outline-none transition" />
+          <input id="searchInput" type="text" oninput="handleSearch(this.value)" placeholder="Buscar equipo, canal, evento, país..." class="w-full bg-[#131a2c] border border-white/15 focus:border-[#2f6bff] rounded-2xl py-3.5 pl-11 pr-4 text-sm text-white placeholder-gray-500 outline-none" />
           <svg class="w-4 h-4 text-gray-400 absolute left-4 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="M20 20l-3.5-3.5"/></svg>
         </div>
         <div id="searchResultsContainer" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4"></div>
@@ -644,17 +639,17 @@
             <input id="volumeSlider" type="range" min="0" max="1" step="0.05" value="0.5" oninput="handleVolumeChange(this.value)" class="w-36 accent-[#2f6bff] cursor-pointer" />
           </div>
 
-          <button type="button" onclick="openAddEventModal()" class="w-full p-4 flex items-center justify-between text-left hover:bg-white/5 transition">
+          <button type="button" onclick="openAddEventModal()" class="w-full p-4 flex items-center justify-between text-left hover:bg-white/5">
             <span class="text-sm font-bold text-white">Agregar nuevo evento manual</span>
             <span class="text-xs font-extrabold text-[#6c92ff]">+ Evento</span>
           </button>
 
-          <button type="button" onclick="openAddChannelModal()" class="w-full p-4 flex items-center justify-between text-left hover:bg-white/5 transition">
+          <button type="button" onclick="openAddChannelModal()" class="w-full p-4 flex items-center justify-between text-left hover:bg-white/5">
             <span class="text-sm font-bold text-white">Agregar nuevo canal .m3u8 / .ts</span>
             <span class="text-xs font-extrabold text-[#6c92ff]">+ Canal</span>
           </button>
 
-          <button type="button" onclick="openM3uModal()" class="w-full p-4 flex items-center justify-between text-left hover:bg-white/5 transition">
+          <button type="button" onclick="openM3uModal()" class="w-full p-4 flex items-center justify-between text-left hover:bg-white/5">
             <span class="text-sm font-bold text-white">Importar lista M3U / M3U8</span>
             <span class="text-xs font-extrabold text-[#6c92ff]">Importar</span>
           </button>
@@ -671,7 +666,7 @@
             </div>
           </div>
 
-          <button type="button" onclick="confirmResetChannels()" class="w-full p-4 flex items-center justify-between text-left hover:bg-white/5 transition">
+          <button type="button" onclick="confirmResetChannels()" class="w-full p-4 flex items-center justify-between text-left hover:bg-white/5">
             <span class="text-sm font-bold text-red-400">Restaurar canales predeterminados</span>
             <span class="text-xs font-bold text-red-400">Restaurar</span>
           </button>
@@ -682,7 +677,7 @@
     <!-- REPRODUCTOR TV FLOTANTE / PANTALLA COMPLETA -->
     <section id="activePlayerSection" class="tv-player-floating" aria-label="Reproductor de video">
       <div class="relative w-full h-full bg-black overflow-hidden">
-        <video id="tv-video" class="w-full h-full object-contain bg-black block transition-all duration-200" playsinline autoplay></video>
+        <video id="tv-video" class="w-full h-full object-contain bg-black block" playsinline autoplay></video>
         <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-transparent to-black/65 pointer-events-none z-10"></div>
 
         <!-- OSD de Canal / Señal -->
@@ -691,7 +686,7 @@
           <p id="osdMetaText" class="text-[10px] font-semibold text-sky-300 truncate">JUNIOR PLAY SMART • En vivo</p>
         </div>
 
-        <div id="playerControls" aria-hidden="true" inert class="absolute top-2.5 left-3 right-3 z-20 flex items-center justify-between gap-2 opacity-0 invisible pointer-events-none transition-opacity duration-200">
+        <div id="playerControls" aria-hidden="true" inert class="absolute top-2.5 left-3 right-3 z-20 flex items-center justify-between gap-2 opacity-0 invisible pointer-events-none">
           <div class="flex items-center gap-2 bg-black/75 backdrop-blur-sm border border-white/15 px-2.5 py-1 rounded-xl min-w-0">
             <span class="w-2 h-2 rounded-full bg-red-500 animate-pulse shrink-0"></span>
             <span id="playerChannelName" class="text-xs font-extrabold text-white truncate">Win Sports · Colombia</span>
@@ -699,32 +694,32 @@
           </div>
 
           <div class="flex items-center gap-1.5 shrink-0">
-            <button type="button" onclick="cycleAspectRatio()" title="Cambiar aspecto / zoom (V)" class="px-2 py-1 rounded-full bg-black/65 hover:bg-black/90 text-[10px] font-bold text-sky-200 border border-white/15 transition">
+            <button type="button" onclick="cycleAspectRatio()" title="Cambiar aspecto / zoom (V)" class="px-2 py-1 rounded-full bg-black/65 hover:bg-black/90 text-[10px] font-bold text-sky-200 border border-white/15">
               <span id="playerAspectBadge">Ajustar</span>
             </button>
 
-            <button id="btn-play-pause" type="button" onclick="togglePlayPause()" title="Reproducir / Pausar (Espacio)" class="p-1.5 rounded-full bg-black/65 hover:bg-black/90 text-white border border-white/15 transition">
+            <button id="btn-play-pause" type="button" onclick="togglePlayPause()" title="Reproducir / Pausar (Espacio)" class="p-1.5 rounded-full bg-black/65 hover:bg-black/90 text-white border border-white/15">
               <svg id="icon-pause" class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M6 5h4v14H6V5zm8 0h4v14h-4V5z" /></svg>
               <svg id="icon-play" class="w-3.5 h-3.5 hidden" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" /></svg>
             </button>
 
-            <button id="btn-mute" type="button" onclick="toggleMute()" title="Silenciar / Activar audio (M)" class="p-1.5 rounded-full bg-black/65 hover:bg-black/90 text-white border border-white/15 transition">
+            <button id="btn-mute" type="button" onclick="toggleMute()" title="Silenciar / Activar audio (M)" class="p-1.5 rounded-full bg-black/65 hover:bg-black/90 text-white border border-white/15">
               <svg id="icon-vol-off" class="w-3.5 h-3.5 text-red-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM23 9l-6 6M17 9l6 6"/></svg>
               <svg id="icon-vol-on" class="w-3.5 h-3.5 hidden text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14"/></svg>
             </button>
 
-            <button id="btn-fullscreen" type="button" onclick="toggleFullscreen()" title="Pantalla completa (F)" class="p-1.5 rounded-full bg-black/65 hover:bg-black/90 text-white border border-white/15 transition">
+            <button id="btn-fullscreen" type="button" onclick="toggleFullscreen()" title="Pantalla completa (F)" class="p-1.5 rounded-full bg-black/65 hover:bg-black/90 text-white border border-white/15">
               <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 3H5a2 2 0 00-2 2v3m18 0V5a2 2 0 00-2-2h-3m0 18h3a2 2 0 002-2v-3M3 16v3a2 2 0 002 2h3"/></svg>
             </button>
 
-            <button type="button" onclick="togglePlayerCollapse()" title="Minimizar / Ocultar reproductor" class="px-2 py-1 rounded-full bg-black/65 hover:bg-black/90 text-[10px] font-bold text-gray-200 border border-white/15 transition">
+            <button type="button" onclick="togglePlayerCollapse()" title="Minimizar / Ocultar reproductor" class="px-2 py-1 rounded-full bg-black/65 hover:bg-black/90 text-[10px] font-bold text-gray-200 border border-white/15">
               <span id="playerToggleText">Ocultar</span>
             </button>
           </div>
         </div>
 
-        <!-- Botón flotante en pantalla completa (visible solo cuando hay acción) -->
-        <button id="fsChannelsTrigger" type="button" onclick="event.stopPropagation(); toggleFullscreenChannelsDrawer();" class="hidden fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-full bg-[#2f6bff]/95 hover:bg-[#2f6bff] text-white text-xs font-extrabold shadow-2xl border border-white/25 backdrop-blur-md flex items-center gap-2 transition">
+        <!-- Botón flotante en pantalla completa -->
+        <button id="fsChannelsTrigger" type="button" onclick="event.stopPropagation(); toggleFullscreenChannelsDrawer();" class="hidden fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-full bg-[#2f6bff]/95 hover:bg-[#2f6bff] text-white text-xs font-extrabold shadow-2xl border border-white/25 backdrop-blur-md flex items-center gap-2">
           <span>Canales y Eventos</span>
         </button>
 
@@ -737,12 +732,11 @@
               <span id="fsChannelsCount" class="text-[11px] font-semibold text-blue-300"></span>
             </div>
             <div class="flex items-center gap-2">
-              <button type="button" onclick="toggleFullscreen()" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[11px] font-bold text-gray-200 transition">Salir pantalla completa</button>
+              <button type="button" onclick="toggleFullscreen()" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[11px] font-bold text-gray-200">Salir pantalla completa</button>
               <button type="button" onclick="closeFullscreenChannelsDrawer()" aria-label="Cerrar panel" class="w-7 h-7 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-xs font-bold text-white">✕</button>
             </div>
           </div>
 
-          <!-- Eventos desplegables en pantalla completa -->
           <div id="fsEventsSection" class="hidden space-y-1.5">
             <div class="px-1 flex items-center justify-between gap-2">
               <div class="flex items-center gap-1.5">
@@ -754,11 +748,10 @@
             <div id="fsEventsList" class="flex items-stretch gap-2.5 overflow-x-auto no-scrollbar pb-0.5"></div>
           </div>
 
-          <!-- Canales en pantalla completa -->
           <div class="space-y-1.5">
             <div class="px-1 flex items-center justify-between">
               <span class="text-[10px] font-black uppercase tracking-wider text-sky-400">Canales</span>
-              <span class="text-[10px] text-gray-400">1 clic: sintonizar • 2 clics: asegurar</span>
+              <span class="text-[10px] text-gray-400">OK: sintonizar • Doble OK o F: pantalla completa</span>
             </div>
             <div id="fsChannelsList" class="flex items-stretch gap-2.5 overflow-x-auto no-scrollbar pb-1"></div>
           </div>
@@ -774,9 +767,9 @@
           <p id="error-title" class="text-xs sm:text-sm font-extrabold text-red-400">No se pudo reproducir el canal</p>
           <p id="error-desc" class="text-[10px] sm:text-xs text-gray-300 max-w-md mt-1">La transmisión no responde o el servidor bloquea la reproducción externa (CORS / Referer / Geobloqueo).</p>
           <div class="flex flex-wrap items-center justify-center gap-2 mt-2.5">
-            <button id="btn-retry-stream" type="button" onclick="retryActiveChannel()" class="px-3 py-1 rounded-lg bg-[#2f6bff] hover:bg-blue-500 text-white text-[11px] font-bold transition">Reintentar</button>
-            <a id="btn-open-external" href="#" target="_blank" rel="noopener noreferrer" class="px-3 py-1 rounded-lg bg-[#1c2135] hover:bg-[#272e48] text-gray-200 text-[11px] font-bold border border-white/10 transition">Abrir enlace directo</a>
-            <button type="button" onclick="openAddChannelModal()" class="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold transition">Cambiar / Agregar canal</button>
+            <button id="btn-retry-stream" type="button" onclick="retryActiveChannel()" class="px-3 py-1 rounded-lg bg-[#2f6bff] hover:bg-blue-500 text-white text-[11px] font-bold">Reintentar</button>
+            <a id="btn-open-external" href="#" target="_blank" rel="noopener noreferrer" class="px-3 py-1 rounded-lg bg-[#1c2135] hover:bg-[#272e48] text-gray-200 text-[11px] font-bold border border-white/10">Abrir enlace directo</a>
+            <button type="button" onclick="openAddChannelModal()" class="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold">Cambiar / Agregar canal</button>
           </div>
         </div>
       </div>
@@ -847,7 +840,7 @@
           <div class="bg-[#091024] p-3 rounded-2xl border border-sky-400/20 space-y-2.5">
             <div class="flex items-center justify-between gap-2">
               <label class="block text-xs font-extrabold text-sky-400">Señales del Evento (1 o más) *</label>
-              <button type="button" onclick="addEventSignalRow()" class="px-2.5 py-1 rounded-lg bg-[#1d4ed8] hover:bg-blue-500 text-white text-[11px] font-extrabold transition">+ Agregar señal</button>
+              <button type="button" onclick="addEventSignalRow()" class="px-2.5 py-1 rounded-lg bg-[#1d4ed8] hover:bg-blue-500 text-white text-[11px] font-extrabold">+ Agregar señal</button>
             </div>
 
             <div>
@@ -865,8 +858,8 @@
           </div>
 
           <div class="pt-2 flex items-center justify-end gap-2.5">
-            <button type="button" onclick="closeEventModal()" class="px-4 py-2.5 rounded-xl bg-[#222942] hover:bg-[#2c3554] text-gray-200 text-xs font-bold transition">Cancelar</button>
-            <button type="submit" class="px-5 py-2.5 rounded-xl bg-[#2f6bff] hover:bg-blue-500 text-white text-xs font-extrabold transition shadow-lg">Guardar Partido</button>
+            <button type="button" onclick="closeEventModal()" class="px-4 py-2.5 rounded-xl bg-[#222942] hover:bg-[#2c3554] text-gray-200 text-xs font-bold">Cancelar</button>
+            <button type="submit" class="px-5 py-2.5 rounded-xl bg-[#2f6bff] hover:bg-blue-500 text-white text-xs font-extrabold shadow-lg">Guardar Partido</button>
           </div>
         </form>
       </div>
@@ -910,8 +903,8 @@
             <input id="inputChannelLogo" type="url" placeholder="https://.../logo.png" class="w-full bg-[#07090f] border border-white/15 focus:border-[#2f6bff] rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-gray-500 outline-none" />
           </div>
           <div class="pt-2 flex items-center justify-end gap-2.5">
-            <button type="button" onclick="closeChannelModal()" class="px-4 py-2.5 rounded-xl bg-[#222942] hover:bg-[#2c3554] text-gray-200 text-xs font-bold transition">Cancelar</button>
-            <button type="submit" class="px-5 py-2.5 rounded-xl bg-[#2f6bff] hover:bg-blue-500 text-white text-xs font-extrabold transition shadow-lg">Guardar Canal</button>
+            <button type="button" onclick="closeChannelModal()" class="px-4 py-2.5 rounded-xl bg-[#222942] hover:bg-[#2c3554] text-gray-200 text-xs font-bold">Cancelar</button>
+            <button type="submit" class="px-5 py-2.5 rounded-xl bg-[#2f6bff] hover:bg-blue-500 text-white text-xs font-extrabold shadow-lg">Guardar Canal</button>
           </div>
         </form>
       </div>
@@ -931,7 +924,7 @@
           <label for="inputM3uUrl" class="block text-xs font-bold text-gray-300 mb-1">URL de lista (.m3u)</label>
           <div class="flex gap-2">
             <input id="inputM3uUrl" type="url" placeholder="https://iptv-org.github.io/iptv/countries/co.m3u" class="flex-1 bg-[#07090f] border border-white/15 focus:border-[#2f6bff] rounded-xl px-3.5 py-2 text-xs text-white placeholder-gray-500 outline-none" />
-            <button type="button" onclick="handleFetchM3u()" class="px-3.5 py-2 rounded-xl bg-[#222942] hover:bg-[#2c3554] text-blue-300 text-xs font-bold border border-white/10 transition shrink-0">Descargar</button>
+            <button type="button" onclick="handleFetchM3u()" class="px-3.5 py-2 rounded-xl bg-[#222942] hover:bg-[#2c3554] text-blue-300 text-xs font-bold border border-white/10 shrink-0">Descargar</button>
           </div>
         </div>
 
@@ -1022,7 +1015,7 @@
       if (creatorAccessGranted) return true;
       switchBottomNav('perfil');
       showToast('Ingresa el PIN en Perfil para habilitar la edición');
-      setTimeout(() => document.getElementById('creatorPinInput').focus(), 60);
+      setTimeout(() => document.getElementById('creatorPinInput').focus(), 40);
       return false;
     }
 
@@ -1181,13 +1174,16 @@
       eventFilter: 'todos',
       focusedIndex: 0,
       lastFocusedEl: null,
+      lastFocusSignature: null,
       hlsInstance: null,
       mpegtsInstance: null,
       wakeLockSentinel: null,
       confirmCallback: null,
       isFullscreen: false,
       fsActionIdleTimer: null,
-      fsHasRecentAction: false
+      fsHasRecentAction: false,
+      lastChannelClickMeta: { id: null, time: 0 },
+      lastWatchClickTime: 0
     };
 
     const dom = {
@@ -1222,7 +1218,6 @@
       fsChannelsCount: document.getElementById('fsChannelsCount')
     };
 
-    // --- ACCIÓN EN PANTALLA COMPLETA PARA MOSTRAR/OCULTAR BOTÓN FLOTANTE ---
     function hasFullscreenAction() {
       if (!state.isFullscreen) return false;
       const drawerOpen = Boolean(dom.fsChannelsOverlay && !dom.fsChannelsOverlay.classList.contains('hidden'));
@@ -1253,9 +1248,7 @@
       }, durationMs);
     }
 
-    // --- DOBLE CLIC EN CANAL Y EN "VER" PARA PANTALLA COMPLETA ---
-    let channelClickTimer = null;
-    const CHANNEL_CLICK_DELAY_MS = 210;
+    const DOUBLE_TAP_WINDOW_MS = 320;
 
     async function enterFullscreen() {
       const box = document.getElementById('activePlayerSection');
@@ -1277,14 +1270,21 @@
     }
 
     function handleChannelClick(channelId) {
-      clearTimeout(channelClickTimer);
-      channelClickTimer = setTimeout(() => {
-        playChannel(channelId);
-      }, CHANNEL_CLICK_DELAY_MS);
+      const now = Date.now();
+      const isDoubleTap = state.lastChannelClickMeta.id === channelId && (now - state.lastChannelClickMeta.time) <= DOUBLE_TAP_WINDOW_MS;
+      state.lastChannelClickMeta = { id: channelId, time: now };
+
+      if (isDoubleTap) {
+        state.lastChannelClickMeta = { id: null, time: 0 };
+        handleChannelDoubleClick(channelId);
+        return;
+      }
+
+      playChannel(channelId);
     }
 
     async function handleChannelDoubleClick(channelId) {
-      clearTimeout(channelClickTimer);
+      state.lastChannelClickMeta = { id: null, time: 0 };
       const isSameChannel = state.activeChannelId === channelId && !state.activeEventId;
       if (!isSameChannel) {
         playChannel(channelId);
@@ -1295,10 +1295,21 @@
     }
 
     function handleWatchClick() {
+      const now = Date.now();
+      const isDoubleTap = (now - state.lastWatchClickTime) <= DOUBLE_TAP_WINDOW_MS;
+      state.lastWatchClickTime = now;
+
+      if (isDoubleTap) {
+        state.lastWatchClickTime = 0;
+        handleWatchDoubleClick();
+        return;
+      }
+
       playHeroCurrent();
     }
 
     async function handleWatchDoubleClick() {
+      state.lastWatchClickTime = 0;
       const items = getHeroItems();
       const current = items[state.heroIndex] || items[0];
       const alreadyPlayingHero = current && (
@@ -1712,7 +1723,7 @@
       if (dotsEl) {
         dotsEl.innerHTML = items.slice(0, 6).map((_, idx) => {
           const active = idx === state.heroIndex;
-          return `<button type="button" onclick="setHeroSlide(${idx})" aria-label="Destacado ${idx + 1}" class="h-2 rounded-full transition-all ${active ? 'w-6 bg-white' : 'w-2 bg-white/35 hover:bg-white/60'}"></button>`;
+          return `<button type="button" onclick="setHeroSlide(${idx})" aria-label="Destacado ${idx + 1}" class="h-2 rounded-full ${active ? 'w-6 bg-white' : 'w-2 bg-white/35 hover:bg-white/60'}"></button>`;
         }).join('');
       }
     }
@@ -1733,7 +1744,7 @@
     function scrollToAllChannels() {
       switchBottomNav('canales');
       const el = document.getElementById('allChannelsSection');
-      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      if (el) el.scrollIntoView({ behavior: 'auto', block: 'start' });
     }
 
     function cleanupPlayerInstances() {
@@ -1958,7 +1969,15 @@
 
     function renderStarButton(channelId) {
       const isFav = state.favorites.includes(channelId);
-      return `<button type="button" onclick="event.stopPropagation(); toggleFavorite('${escapeHtml(channelId)}')" class="p-1 rounded-full hover:bg-white/10 transition shrink-0"><svg class="w-4 h-4 ${isFav ? 'text-amber-400 fill-amber-400' : 'text-gray-400 hover:text-gray-200'}" fill="${isFav ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11.48 3.499a.562.562 0 011.04 0l2.125 5.111a.563.563 0 00.475.345l5.518.442c.499.04.701.663.321.988l-4.204 3.602a.563.563 0 00-.182.557l1.285 5.385a.562.562 0 01-.84.61l-4.725-2.885a.563.563 0 00-.586 0L6.982 20.54a.562.562 0 01-.84-.61l1.285-5.386a.562.562 0 00-.182-.557l-4.204-3.602a.563.563 0 01.321-.988l5.518-.442a.563.563 0 00.475-.345L11.48 3.5z"/></svg></button>`;
+      return `<button type="button" data-fav-id="${escapeHtml(channelId)}" onclick="event.stopPropagation(); toggleFavorite('${escapeHtml(channelId)}')" class="p-1 rounded-full hover:bg-white/10 shrink-0"><svg class="w-4 h-4 ${isFav ? 'text-amber-400 fill-amber-400' : 'text-gray-400 hover:text-gray-200'}" fill="${isFav ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11.48 3.499a.562.562 0 011.04 0l2.125 5.111a.563.563 0 00.475.345l5.518.442c.499.04.701.663.321.988l-4.204 3.602a.563.563 0 00-.182.557l1.285 5.385a.562.562 0 01-.84.61l-4.725-2.885a.563.563 0 00-.586 0L6.982 20.54a.562.562 0 01-.84-.61l1.285-5.386a.562.562 0 00-.182-.557l-4.204-3.602a.563.563 0 01.321-.988l5.518-.442a.563.563 0 00.475-.345L11.48 3.5z"/></svg></button>`;
+    }
+
+    function prepareRemoteTargets(root = document) {
+      root.querySelectorAll('[onclick]').forEach(el => {
+        if (el.matches('button, a, input, select, textarea') || el.hasAttribute('tabindex')) return;
+        el.tabIndex = 0;
+        el.setAttribute('role', 'button');
+      });
     }
 
     function renderAll() {
@@ -1973,9 +1992,12 @@
         renderAllChannelsGrid(countryChannels);
         renderFullscreenChannelsDrawer(countryChannels);
         renderEventsTab();
+        prepareRemoteTargets();
+        restoreFocusAfterRender();
       } catch (_e) {
         renderFeaturedCarousel(DEFAULT_CHANNELS);
         renderAllChannelsGrid(DEFAULT_CHANNELS);
+        prepareRemoteTargets();
       }
     }
 
@@ -2001,7 +2023,7 @@
         const centerText = (ev.score && ev.score.trim()) || 'VS';
 
         return `
-          <div onclick="playEvent('${escapeHtml(ev.id)}', 0)" class="w-[290px] shrink-0 rounded-2xl p-3.5 cursor-pointer flex flex-col justify-between gap-2.5 ${isPlaying ? 'match-card-active' : 'match-card-bg'}">
+          <div data-home-event="${escapeHtml(ev.id)}" onclick="playEvent('${escapeHtml(ev.id)}', 0)" class="w-[290px] shrink-0 rounded-2xl p-3.5 cursor-pointer flex flex-col justify-between gap-2.5 ${isPlaying ? 'match-card-active' : 'match-card-bg'}">
             <div class="flex items-center justify-between gap-2">
               <span class="text-[11px] font-extrabold text-sky-300 truncate">${escapeHtml(ev.competition || 'Deportes')}</span>
               <span class="px-2 py-0.5 rounded-full text-[10px] font-black ${meta.badgeClass} shrink-0">${meta.label}${minuteOrTime ? ` • ${escapeHtml(minuteOrTime)}` : ''}</span>
@@ -2055,7 +2077,7 @@
               : '';
 
             return `
-              <button type="button" onclick="playEvent('${escapeHtml(ev.id)}', ${isPlaying ? state.activeEventSignalIndex : 0})" class="w-[214px] shrink-0 rounded-2xl p-2.5 flex flex-col gap-1.5 text-left transition ${isPlaying ? 'bg-[#172a5c] ring-2 ring-[#38bdf8]' : 'bg-[#111c3d] hover:bg-[#182754] border border-sky-400/25'}">
+              <button type="button" data-fs-event="${escapeHtml(ev.id)}" onclick="playEvent('${escapeHtml(ev.id)}', ${isPlaying ? state.activeEventSignalIndex : 0})" class="w-[214px] shrink-0 rounded-2xl p-2.5 flex flex-col gap-1.5 text-left ${isPlaying ? 'bg-[#172a5c] ring-2 ring-[#38bdf8]' : 'bg-[#111c3d] hover:bg-[#182754] border border-sky-400/25'}">
                 <div class="flex items-center justify-between gap-1">
                   <span class="text-[9px] font-black uppercase text-sky-300 truncate">${escapeHtml(ev.competition || 'Evento')}</span>
                   <span class="px-1.5 py-0.5 rounded text-[9px] font-black shrink-0 ${meta.badgeClass}">${escapeHtml(timeOrMin || meta.label)}</span>
@@ -2082,7 +2104,7 @@
       dom.fsChannelsList.innerHTML = channels.map(ch => {
         const isActive = ch.id === state.activeChannelId && !state.activeEventId;
         return `
-          <button type="button" onclick="handleChannelClick('${escapeHtml(ch.id)}')" ondblclick="handleChannelDoubleClick('${escapeHtml(ch.id)}')" class="w-[144px] shrink-0 rounded-2xl p-2 flex flex-col gap-1.5 text-left transition ${isActive ? 'bg-[#172a5c] ring-2 ring-[#38bdf8]' : 'bg-[#141a2e] hover:bg-[#1c2440] border border-white/10'}">
+          <button type="button" data-fs-channel="${escapeHtml(ch.id)}" onclick="handleChannelClick('${escapeHtml(ch.id)}')" ondblclick="handleChannelDoubleClick('${escapeHtml(ch.id)}')" class="w-[144px] shrink-0 rounded-2xl p-2 flex flex-col gap-1.5 text-left ${isActive ? 'bg-[#172a5c] ring-2 ring-[#38bdf8]' : 'bg-[#141a2e] hover:bg-[#1c2440] border border-white/10'}">
             <div class="h-[60px] w-full rounded-xl bg-[#f3f4f6] flex items-center justify-center overflow-hidden px-1.5">
               ${renderCardLogoInner(ch)}
             </div>
@@ -2103,6 +2125,8 @@
         renderFullscreenChannelsDrawer(getChannelsByCountry());
         dom.fsChannelsOverlay.classList.remove('hidden');
         markFullscreenAction(6000);
+        const firstCard = dom.fsChannelsOverlay.querySelector('button[onclick]');
+        if (firstCard) focusRemoteElement(firstCard);
       } else {
         closeFullscreenChannelsDrawer();
       }
@@ -2124,7 +2148,7 @@
         const isActive = ch.id === state.activeChannelId && !state.activeEventId;
         return `
           <div class="w-[210px] shrink-0 flex flex-col gap-2">
-            <div onclick="handleChannelClick('${escapeHtml(ch.id)}')" ondblclick="handleChannelDoubleClick('${escapeHtml(ch.id)}')" class="jp-logo-box ${isActive ? 'is-active' : ''} h-[116px] w-full cursor-pointer relative">
+            <div data-featured-channel="${escapeHtml(ch.id)}" onclick="handleChannelClick('${escapeHtml(ch.id)}')" ondblclick="handleChannelDoubleClick('${escapeHtml(ch.id)}')" class="jp-logo-box ${isActive ? 'is-active' : ''} h-[116px] w-full cursor-pointer relative">
               ${renderCardLogoInner(ch)}
               ${isActive ? '<span class="absolute top-2 left-2 bg-[#2f6bff] text-white text-[10px] font-black px-2 py-0.5 rounded">EN VIVO</span>' : ''}
             </div>
@@ -2149,7 +2173,7 @@
       }
       container.innerHTML = `<div class="flex items-stretch gap-4 overflow-x-auto no-scrollbar py-1">${favChannels.map(ch => {
         const isActive = ch.id === state.activeChannelId && !state.activeEventId;
-        return `<div class="w-[200px] shrink-0 flex flex-col gap-2"><div onclick="handleChannelClick('${escapeHtml(ch.id)}')" ondblclick="handleChannelDoubleClick('${escapeHtml(ch.id)}')" class="jp-logo-box ${isActive ? 'is-active' : ''} h-[104px] w-full cursor-pointer">${renderCardLogoInner(ch)}</div><div class="flex items-center justify-between gap-1.5"><span onclick="handleChannelClick('${escapeHtml(ch.id)}')" ondblclick="handleChannelDoubleClick('${escapeHtml(ch.id)}')" class="text-xs font-bold text-white truncate cursor-pointer">${escapeHtml(ch.name)}</span>${renderStarButton(ch.id)}</div></div>`;
+        return `<div class="w-[200px] shrink-0 flex flex-col gap-2"><div data-fav-channel="${escapeHtml(ch.id)}" onclick="handleChannelClick('${escapeHtml(ch.id)}')" ondblclick="handleChannelDoubleClick('${escapeHtml(ch.id)}')" class="jp-logo-box ${isActive ? 'is-active' : ''} h-[104px] w-full cursor-pointer">${renderCardLogoInner(ch)}</div><div class="flex items-center justify-between gap-1.5"><span onclick="handleChannelClick('${escapeHtml(ch.id)}')" ondblclick="handleChannelDoubleClick('${escapeHtml(ch.id)}')" class="text-xs font-bold text-white truncate cursor-pointer">${escapeHtml(ch.name)}</span>${renderStarButton(ch.id)}</div></div>`;
       }).join('')}</div>`;
     }
 
@@ -2160,7 +2184,7 @@
       grid.innerHTML = list.map((ch, idx) => {
         const isActive = ch.id === state.activeChannelId && !state.activeEventId;
         return `
-          <div data-grid-index="${idx}" onclick="state.focusedIndex = ${idx}; handleChannelClick('${escapeHtml(ch.id)}')" ondblclick="state.focusedIndex = ${idx}; handleChannelDoubleClick('${escapeHtml(ch.id)}')" class="flex flex-col gap-2 cursor-pointer">
+          <div data-grid-index="${idx}" data-grid-channel="${escapeHtml(ch.id)}" onclick="state.focusedIndex = ${idx}; handleChannelClick('${escapeHtml(ch.id)}')" ondblclick="state.focusedIndex = ${idx}; handleChannelDoubleClick('${escapeHtml(ch.id)}')" class="flex flex-col gap-2 cursor-pointer">
             <div class="jp-logo-box ${isActive ? 'is-active' : ''} relative h-[112px] w-full">
               ${renderCardLogoInner(ch)}
               ${isActive ? '<span class="absolute top-2 left-2 bg-[#2f6bff] text-white text-[10px] font-black px-2 py-0.5 rounded">EN VIVO</span>' : ''}
@@ -2168,9 +2192,9 @@
             <div class="flex items-center justify-between gap-1.5">
               <span class="text-xs font-bold truncate ${isActive ? 'text-[#6c92ff]' : 'text-white'}">${escapeHtml(ch.name)}</span>
               <div class="flex items-center gap-1 shrink-0" onclick="event.stopPropagation()">
-                ${creatorAccessGranted ? `<button type="button" onclick="openEditChannelModal('${escapeHtml(ch.id)}')" aria-label="Editar canal" title="Editar canal" class="p-1 rounded-full text-gray-400 hover:text-white transition"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931z"/></svg></button>` : ''}
+                ${creatorAccessGranted ? `<button type="button" onclick="openEditChannelModal('${escapeHtml(ch.id)}')" aria-label="Editar canal" title="Editar canal" class="p-1 rounded-full text-gray-400 hover:text-white"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931z"/></svg></button>` : ''}
                 ${renderStarButton(ch.id)}
-                ${creatorAccessGranted ? `<button type="button" onclick="requestDeleteChannel('${escapeHtml(ch.id)}')" aria-label="Eliminar canal" title="Eliminar canal" class="p-1 rounded-full text-gray-400 hover:text-red-400 transition"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg></button>` : ''}
+                ${creatorAccessGranted ? `<button type="button" onclick="requestDeleteChannel('${escapeHtml(ch.id)}')" aria-label="Eliminar canal" title="Eliminar canal" class="p-1 rounded-full text-gray-400 hover:text-red-400"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg></button>` : ''}
               </div>
             </div>
           </div>
@@ -2199,7 +2223,7 @@
       countEl.textContent = `${signals.length} opciones`;
       btnsEl.innerHTML = signals.map((sig, idx) => {
         const isSelected = idx === state.activeEventSignalIndex;
-        return `<button type="button" onclick="playEvent('${escapeHtml(activeEv.id)}', ${idx})" class="px-3 py-1.5 rounded-xl text-xs font-extrabold transition shrink-0 ${isSelected ? 'bg-[#2f6bff] text-white shadow-md' : 'bg-[#161f3d] hover:bg-[#1e2a52] text-sky-200 border border-white/10'}">${escapeHtml(sig.label || `Señal ${idx + 1}`)}</button>`;
+        return `<button type="button" onclick="playEvent('${escapeHtml(activeEv.id)}', ${idx})" class="px-3 py-1.5 rounded-xl text-xs font-extrabold shrink-0 ${isSelected ? 'bg-[#2f6bff] text-white shadow-md' : 'bg-[#161f3d] hover:bg-[#1e2a52] text-sky-200 border border-white/10'}">${escapeHtml(sig.label || `Señal ${idx + 1}`)}</button>`;
       }).join('');
     }
 
@@ -2216,7 +2240,7 @@
       const filtered = enriched.filter(ev => state.eventFilter === 'todos' || ev.computedStatus === state.eventFilter);
 
       if (!filtered.length) {
-        box.innerHTML = `<div class="col-span-full match-card-bg rounded-2xl p-6 text-center space-y-2.5"><p class="text-sm font-bold text-white">No hay partidos en esta categoría</p><button type="button" onclick="openAddEventModal()" class="mt-1 px-4 py-2 rounded-xl bg-[#2f6bff] hover:bg-blue-500 text-white text-xs font-extrabold transition">+ Agregar partido</button></div>`;
+        box.innerHTML = `<div class="col-span-full match-card-bg rounded-2xl p-6 text-center space-y-2.5"><p class="text-sm font-bold text-white">No hay partidos en esta categoría</p><button type="button" onclick="openAddEventModal()" class="mt-1 px-4 py-2 rounded-xl bg-[#2f6bff] hover:bg-blue-500 text-white text-xs font-extrabold">+ Agregar partido</button></div>`;
         return;
       }
 
@@ -2256,12 +2280,12 @@
         const signalsButtonsHtml = !isFinished && signals.length > 0
           ? `<div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-0.5" onclick="event.stopPropagation()">${signals.map((sig, sIdx) => {
               const sigActive = isPlaying && state.activeEventSignalIndex === sIdx;
-              return `<button type="button" onclick="playEvent('${escapeHtml(ev.id)}', ${sIdx})" class="px-2.5 py-1 rounded-lg text-[10px] font-extrabold transition shrink-0 ${sigActive ? 'bg-[#2f6bff] text-white' : 'bg-white/10 hover:bg-white/20 text-sky-200 border border-white/10'}">${escapeHtml(sig.label || `Señal ${sIdx + 1}`)}</button>`;
+              return `<button type="button" onclick="playEvent('${escapeHtml(ev.id)}', ${sIdx})" class="px-2.5 py-1 rounded-lg text-[10px] font-extrabold shrink-0 ${sigActive ? 'bg-[#2f6bff] text-white' : 'bg-white/10 hover:bg-white/20 text-sky-200 border border-white/10'}">${escapeHtml(sig.label || `Señal ${sIdx + 1}`)}</button>`;
             }).join('')}</div>`
           : '';
 
         return `
-          <div onclick="playEvent('${escapeHtml(ev.id)}', ${isPlaying ? state.activeEventSignalIndex : 0})" class="${cardContainerClass} rounded-2xl p-4 transition-all flex flex-col justify-between gap-2.5 select-none">
+          <div data-tab-event="${escapeHtml(ev.id)}" onclick="playEvent('${escapeHtml(ev.id)}', ${isPlaying ? state.activeEventSignalIndex : 0})" class="${cardContainerClass} rounded-2xl p-4 flex flex-col justify-between gap-2.5 select-none">
             <div class="flex items-center justify-between gap-2">
               <span class="text-xs font-extrabold text-[#4ea8ff] truncate">${escapeHtml(ev.competition || 'Deportes en Vivo')}</span>
               ${rightPillHtml}
@@ -2292,9 +2316,9 @@
               </div>
 
               <div class="flex items-center gap-2 shrink-0" onclick="event.stopPropagation()">
-                ${!isFinished ? `<button type="button" onclick="playEvent('${escapeHtml(ev.id)}', ${isPlaying ? state.activeEventSignalIndex : 0})" class="inline-flex items-center gap-1 text-[11px] font-extrabold transition ${isPlaying ? 'text-emerald-400' : 'text-[#38bdf8] hover:text-white'}"><span>${isPlaying ? 'Viendo' : isLive ? 'Ver señal' : 'Probar'}</span></button>` : `<span class="text-[10px] font-bold text-slate-400">Finalizado</span>`}
-                ${creatorAccessGranted ? `<button type="button" onclick="openEditEventModal('${escapeHtml(ev.id)}')" aria-label="Editar evento" title="Editar evento" class="p-1 rounded-md text-gray-400 hover:text-white hover:bg-white/10 transition"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931z"/></svg></button>` : ''}
-                ${creatorAccessGranted ? `<button type="button" onclick="requestDeleteEvent('${escapeHtml(ev.id)}')" aria-label="Eliminar evento" title="Eliminar evento" class="p-1 rounded-md text-gray-400 hover:text-red-400 hover:bg-red-500/15 transition"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg></button>` : ''}
+                ${!isFinished ? `<button type="button" onclick="playEvent('${escapeHtml(ev.id)}', ${isPlaying ? state.activeEventSignalIndex : 0})" class="inline-flex items-center gap-1 text-[11px] font-extrabold ${isPlaying ? 'text-emerald-400' : 'text-[#38bdf8] hover:text-white'}"><span>${isPlaying ? 'Viendo' : isLive ? 'Ver señal' : 'Probar'}</span></button>` : `<span class="text-[10px] font-bold text-slate-400">Finalizado</span>`}
+                ${creatorAccessGranted ? `<button type="button" onclick="openEditEventModal('${escapeHtml(ev.id)}')" aria-label="Editar evento" title="Editar evento" class="p-1 rounded-md text-gray-400 hover:text-white hover:bg-white/10"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931z"/></svg></button>` : ''}
+                ${creatorAccessGranted ? `<button type="button" onclick="requestDeleteEvent('${escapeHtml(ev.id)}')" aria-label="Eliminar evento" title="Eliminar evento" class="p-1 rounded-md text-gray-400 hover:text-red-400 hover:bg-red-500/15"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg></button>` : ''}
               </div>
             </div>
           </div>
@@ -2306,7 +2330,7 @@
       state.eventFilter = filter;
       document.querySelectorAll('.ev-filter-btn').forEach(btn => {
         const active = btn.dataset.evfilter === filter;
-        btn.className = active ? 'ev-filter-btn px-4 py-2 rounded-xl bg-[#2f6bff] text-white text-xs font-bold transition shrink-0' : 'ev-filter-btn px-4 py-2 rounded-xl bg-[#161b2c] text-gray-300 border border-white/10 text-xs font-bold transition shrink-0';
+        btn.className = active ? 'ev-filter-btn px-4 py-2 rounded-xl bg-[#2f6bff] text-white text-xs font-bold shrink-0' : 'ev-filter-btn px-4 py-2 rounded-xl bg-[#161b2c] text-gray-300 border border-white/10 text-xs font-bold shrink-0';
       });
       renderEventsTab();
     }
@@ -2391,7 +2415,7 @@
       renderEventSignalRows([{ label: 'Señal 1', url: '' }]);
       document.getElementById('inputEventChannelLabel').value = '';
       document.getElementById('eventModal').classList.remove('hidden');
-      setTimeout(() => document.getElementById('inputEventTeam1').focus(), 50);
+      setTimeout(() => document.getElementById('inputEventTeam1').focus(), 40);
     }
 
     function openEditEventModal(eventId) {
@@ -2492,6 +2516,8 @@
       renderFeaturedCarousel(getChannelsByCountry());
       renderAllChannelsGrid(getChannelsByCountry());
       renderFullscreenChannelsDrawer(getChannelsByCountry());
+      prepareRemoteTargets();
+      restoreFocusAfterRender();
     }
 
     function handleCountryChange(country) { state.selectedCountry = country; state.focusedIndex = 0; state.heroIndex = 0; renderAll(); }
@@ -2507,7 +2533,7 @@
       document.getElementById('inputChannelCategory').value = 'Deportes';
       document.getElementById('inputChannelLogo').value = '';
       document.getElementById('channelModal').classList.remove('hidden');
-      setTimeout(() => document.getElementById('inputChannelName').focus(), 50);
+      setTimeout(() => document.getElementById('inputChannelName').focus(), 40);
     }
 
     function openEditChannelModal(id) {
@@ -2595,7 +2621,7 @@
       if (!requireCreatorAccess()) return;
       state.lastFocusedEl = document.activeElement;
       document.getElementById('m3uModal').classList.remove('hidden');
-      setTimeout(() => document.getElementById('inputM3uUrl').focus(), 50);
+      setTimeout(() => document.getElementById('inputM3uUrl').focus(), 40);
     }
     function closeM3uModal() {
       document.getElementById('m3uModal').classList.add('hidden');
@@ -2716,6 +2742,14 @@
       } catch (_e) { showToast('No se pudo leer la copia; el archivo no es válido'); }
     }
 
+    function getCurrentViewName() {
+      const found = ['canales', 'eventos', 'buscar', 'perfil'].find(v => {
+        const el = document.getElementById(`view-${v}`);
+        return el && !el.classList.contains('hidden');
+      });
+      return found || 'canales';
+    }
+
     function switchBottomNav(viewName) {
       ['canales', 'eventos', 'buscar', 'perfil'].forEach(v => document.getElementById(`view-${v}`).classList.toggle('hidden', v !== viewName));
       document.querySelectorAll('.tv-sidebar .nav-btn[data-nav]').forEach(btn => {
@@ -2725,8 +2759,23 @@
         btn.classList.toggle('shadow-lg', active);
         btn.classList.toggle('text-gray-400', !active);
       });
-      if (viewName === 'eventos') renderEventsTab();
-      else if (viewName === 'buscar') { handleSearch(document.getElementById('searchInput').value); setTimeout(() => document.getElementById('searchInput').focus(), 50); }
+      if (viewName === 'eventos') {
+        renderEventsTab();
+        prepareRemoteTargets(document.getElementById('view-eventos'));
+        const firstCard = document.querySelector('#eventsListContainer [data-tab-event], #view-eventos button[onclick]');
+        if (firstCard) focusRemoteElement(firstCard);
+      } else if (viewName === 'buscar') {
+        handleSearch(document.getElementById('searchInput').value);
+        prepareRemoteTargets(document.getElementById('view-buscar'));
+        setTimeout(() => document.getElementById('searchInput').focus(), 30);
+      } else if (viewName === 'perfil') {
+        prepareRemoteTargets(document.getElementById('view-perfil'));
+        const firstBtn = document.querySelector('#view-perfil button, #view-perfil input');
+        if (firstBtn) focusRemoteElement(firstBtn);
+      } else {
+        prepareRemoteTargets(document.getElementById('view-canales'));
+        focusInitialNavOrCard();
+      }
     }
 
     function handleSearch(query) {
@@ -2753,6 +2802,7 @@
       const channelsHtml = filteredChannels.map(ch => `<div onclick="handleChannelClick('${escapeHtml(ch.id)}'); switchBottomNav('canales');" ondblclick="handleChannelDoubleClick('${escapeHtml(ch.id)}'); switchBottomNav('canales');" class="flex flex-col gap-2 cursor-pointer"><div class="jp-logo-box h-[104px] w-full">${renderCardLogoInner(ch)}</div><div class="flex items-center justify-between gap-1.5"><span class="text-xs font-bold text-white truncate">${escapeHtml(ch.name)}</span>${renderStarButton(ch.id)}</div></div>`).join('');
 
       box.innerHTML = eventsHtml + channelsHtml;
+      prepareRemoteTargets(box);
     }
 
     let playerControlsTimeout = null;
@@ -2822,6 +2872,7 @@
         updateFullscreenTriggerVisibility();
       } else {
         renderFullscreenChannelsDrawer(getChannelsByCountry());
+        prepareRemoteTargets(dom.fsChannelsOverlay);
         markFullscreenAction(4500);
         showPlayerControls();
         updateFullscreenTriggerVisibility();
@@ -2867,59 +2918,300 @@
     function acceptConfirmModal() { if (typeof state.confirmCallback === 'function') state.confirmCallback(); closeConfirmModal(); }
 
     let toastTimeout = null;
-    function showToast(msg) { const box = document.getElementById('toastBox'); document.getElementById('toastMsg').textContent = msg; box.classList.remove('hidden'); clearTimeout(toastTimeout); toastTimeout = setTimeout(() => box.classList.add('hidden'), 2600); }
+    function showToast(msg) { const box = document.getElementById('toastBox'); document.getElementById('toastMsg').textContent = msg; box.classList.remove('hidden'); clearTimeout(toastTimeout); toastTimeout = setTimeout(() => box.classList.add('hidden'), 2400); }
     function escapeHtml(str) { return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
 
-    function getRemoteFocusableElements() {
+    // --- NAVEGACIÓN RÁPIDA POR ZONAS PARA CONTROL REMOTO DE TV ---
+    function getElementFocusSignature(el) {
+      if (!el) return null;
+      if (el.id) return `id:${el.id}`;
+      if (el.dataset.nav) return `nav:${el.dataset.nav}`;
+      if (el.dataset.featuredChannel) return `feat:${el.dataset.featuredChannel}`;
+      if (el.dataset.homeEvent) return `hevt:${el.dataset.homeEvent}`;
+      if (el.dataset.favChannel) return `fav:${el.dataset.favChannel}`;
+      if (el.dataset.gridChannel) return `grid:${el.dataset.gridChannel}`;
+      if (el.dataset.tabEvent) return `tevt:${el.dataset.tabEvent}`;
+      if (el.dataset.fsEvent) return `fsevt:${el.dataset.fsEvent}`;
+      if (el.dataset.fsChannel) return `fschan:${el.dataset.fsChannel}`;
+      return null;
+    }
+
+    function findElementBySignature(sig) {
+      if (!sig) return null;
+      const [kind, val] = sig.split(/:(.+)/);
+      if (!val) return null;
+      if (kind === 'id') return document.getElementById(val);
+      if (kind === 'nav') return document.querySelector(`.tv-sidebar .nav-btn[data-nav="${CSS.escape(val)}"]`);
+      if (kind === 'feat') return document.querySelector(`[data-featured-channel="${CSS.escape(val)}"]`);
+      if (kind === 'hevt') return document.querySelector(`[data-home-event="${CSS.escape(val)}"]`);
+      if (kind === 'fav') return document.querySelector(`[data-fav-channel="${CSS.escape(val)}"]`);
+      if (kind === 'grid') return document.querySelector(`[data-grid-channel="${CSS.escape(val)}"]`);
+      if (kind === 'tevt') return document.querySelector(`[data-tab-event="${CSS.escape(val)}"]`);
+      if (kind === 'fsevt') return document.querySelector(`[data-fs-event="${CSS.escape(val)}"]`);
+      if (kind === 'fschan') return document.querySelector(`[data-fs-channel="${CSS.escape(val)}"]`);
+      return null;
+    }
+
+    function ensureVisibleInContainers(element) {
+      if (!element) return;
+      const row = element.closest('.overflow-x-auto');
+      if (row) {
+        const rowRect = row.getBoundingClientRect();
+        const elRect = element.getBoundingClientRect();
+        if (elRect.left < rowRect.left + 12) {
+          row.scrollLeft = Math.max(0, row.scrollLeft + (elRect.left - rowRect.left) - 16);
+        } else if (elRect.right > rowRect.right - 12) {
+          row.scrollLeft = Math.max(0, row.scrollLeft + (elRect.right - rowRect.right) + 16);
+        }
+      }
+      const mainScroll = document.getElementById('tvMainScroll');
+      if (mainScroll && mainScroll.contains(element)) {
+        const viewRect = mainScroll.getBoundingClientRect();
+        const elRect = element.getBoundingClientRect();
+        if (elRect.top < viewRect.top + 60) {
+          mainScroll.scrollTop = Math.max(0, mainScroll.scrollTop + (elRect.top - viewRect.top) - 72);
+        } else if (elRect.bottom > viewRect.bottom - 140) {
+          mainScroll.scrollTop = Math.max(0, mainScroll.scrollTop + (elRect.bottom - viewRect.bottom) + 150);
+        }
+      }
+    }
+
+    function isNodeInteractable(el) {
+      if (!el || !el.isConnected) return false;
+      if (el.closest('.hidden') || el.closest('[inert]') || el.closest('[aria-hidden="true"]')) return false;
+      const style = getComputedStyle(el);
+      return style.visibility !== 'hidden' && style.display !== 'none';
+    }
+
+    function getNavigationGroups() {
       const modal = [...document.querySelectorAll('#eventModal, #channelModal, #m3uModal, #confirmModal')]
         .find(el => !el.classList.contains('hidden'));
-      const root = modal || document;
-      return [...root.querySelectorAll('button:not(:disabled), a[href], input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [role="button"][tabindex="0"]')]
-        .filter(el => {
-          const rect = el.getBoundingClientRect();
-          const style = getComputedStyle(el);
-          return rect.width > 0 && rect.height > 0 && style.visibility !== 'hidden' && style.display !== 'none' && !el.closest('[inert]') && !el.closest('[aria-hidden="true"]');
-        });
+      if (modal) {
+        const items = [...modal.querySelectorAll('button:not(:disabled), a[href], input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [role="button"][tabindex="0"]')].filter(isNodeInteractable);
+        return items.length ? [items] : [];
+      }
+
+      if (state.isFullscreen && dom.fsChannelsOverlay && !dom.fsChannelsOverlay.classList.contains('hidden')) {
+        const groups = [];
+        const topBar = [...dom.fsChannelsOverlay.querySelectorAll(':scope > div:first-child button')].filter(isNodeInteractable);
+        if (topBar.length) groups.push(topBar);
+        const fsEvs = [...dom.fsChannelsOverlay.querySelectorAll('#fsEventsList [data-fs-event]')].filter(isNodeInteractable);
+        if (fsEvs.length) groups.push(fsEvs);
+        const fsChs = [...dom.fsChannelsOverlay.querySelectorAll('#fsChannelsList [data-fs-channel]')].filter(isNodeInteractable);
+        if (fsChs.length) groups.push(fsChs);
+        return groups;
+      }
+
+      const groups = [];
+      const sidebarItems = [...document.querySelectorAll('.tv-sidebar button:not(:disabled)')].filter(isNodeInteractable);
+      if (sidebarItems.length) groups.push({ type: 'sidebar', items: sidebarItems });
+
+      const currentView = getCurrentViewName();
+      if (currentView === 'canales') {
+        const heroItems = [...document.querySelectorAll('#tvHeroSection button:not(:disabled)')].filter(isNodeInteractable);
+        if (heroItems.length) groups.push({ type: 'row', items: heroItems });
+
+        const filterRowItems = [...document.querySelectorAll('section[aria-label="Selector de país y herramientas"] button:not(:disabled), section[aria-label="Selector de país y herramientas"] select:not(:disabled)')].filter(isNodeInteractable);
+        if (filterRowItems.length) groups.push({ type: 'row', items: filterRowItems });
+
+        const featItems = [...document.querySelectorAll('#featuredCarousel [data-featured-channel]')].filter(isNodeInteractable);
+        if (featItems.length) groups.push({ type: 'row', items: featItems });
+
+        const homeEvItems = [...document.querySelectorAll('#homeEventsRow [data-home-event]')].filter(isNodeInteractable);
+        if (homeEvItems.length) groups.push({ type: 'row', items: homeEvItems });
+
+        const favItems = [...document.querySelectorAll('#favoritesContainer [data-fav-channel]')].filter(isNodeInteractable);
+        if (favItems.length) groups.push({ type: 'row', items: favItems });
+
+        const gridItems = [...document.querySelectorAll('#allChannelsGrid [data-grid-channel]')].filter(isNodeInteractable);
+        if (gridItems.length) groups.push({ type: 'grid', items: gridItems });
+      } else {
+        const viewEl = document.getElementById(`view-${currentView}`);
+        if (viewEl) {
+          const cards = [...viewEl.querySelectorAll('[data-tab-event], #searchResultsContainer > div[onclick]')].filter(isNodeInteractable);
+          const controls = [...viewEl.querySelectorAll('button:not(:disabled), input:not(:disabled), select:not(:disabled)')].filter(isNodeInteractable);
+          if (controls.length) groups.push({ type: 'row', items: controls.slice(0, 6) });
+          if (cards.length) groups.push({ type: 'grid', items: cards });
+          const restControls = controls.slice(6);
+          if (restControls.length) groups.push({ type: 'row', items: restControls });
+        }
+      }
+
+      return groups;
+    }
+
+    function getFlatGroupList(groups) {
+      return groups.map(g => (Array.isArray(g) ? g : g.items));
     }
 
     function focusRemoteElement(element) {
-      if (!element) return;
-      document.querySelectorAll('.remote-focused').forEach(node => node.classList.remove('remote-focused'));
+      if (!element || !isNodeInteractable(element)) return;
+      const prev = document.querySelector('.remote-focused');
+      if (prev && prev !== element) prev.classList.remove('remote-focused');
       element.classList.add('remote-focused');
+      state.lastFocusSignature = getElementFocusSignature(element);
+      ensureVisibleInContainers(element);
       try { element.focus({ preventScroll: true }); } catch (_e) { try { element.focus(); } catch (_e2) {} }
-      try { element.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (_e) {}
+    }
+
+    function restoreFocusAfterRender() {
+      const currentActive = document.activeElement;
+      if (currentActive && isNodeInteractable(currentActive) && currentActive !== document.body) {
+        currentActive.classList.add('remote-focused');
+        return;
+      }
+      const target = findElementBySignature(state.lastFocusSignature);
+      if (target && isNodeInteractable(target)) {
+        focusRemoteElement(target);
+      }
+    }
+
+    function getGridColumnCount(items) {
+      if (items.length < 2) return 1;
+      const firstTop = items[0].getBoundingClientRect().top;
+      let cols = 0;
+      for (const el of items) {
+        if (Math.abs(el.getBoundingClientRect().top - firstTop) < 12) cols++;
+        else break;
+      }
+      return Math.max(1, cols);
     }
 
     function moveRemoteFocus(direction) {
-      const items = getRemoteFocusableElements();
-      if (!items.length) return;
-      const current = document.activeElement;
-      if (!items.includes(current)) {
-        const start = direction === 'ArrowUp' || direction === 'ArrowLeft' ? items[items.length - 1] : items[0];
-        focusRemoteElement(start);
+      const groups = getNavigationGroups();
+      if (!groups.length) return;
+
+      const flatGroups = getFlatGroupList(groups);
+      const activeEl = document.querySelector('.remote-focused') || document.activeElement;
+
+      let gIdx = -1;
+      let iIdx = -1;
+      for (let g = 0; g < flatGroups.length; g++) {
+        const idx = flatGroups[g].indexOf(activeEl);
+        if (idx !== -1) { gIdx = g; iIdx = idx; break; }
+      }
+
+      if (gIdx === -1) {
+        const fallback = findElementBySignature(state.lastFocusSignature);
+        if (fallback) {
+          for (let g = 0; g < flatGroups.length; g++) {
+            const idx = flatGroups[g].indexOf(fallback);
+            if (idx !== -1) { gIdx = g; iIdx = idx; break; }
+          }
+        }
+      }
+
+      if (gIdx === -1) {
+        const startItem = flatGroups[1]?.[0] || flatGroups[0]?.[0];
+        if (startItem) focusRemoteElement(startItem);
         return;
       }
-      const from = current.getBoundingClientRect();
-      const cx = from.left + from.width / 2;
-      const cy = from.top + from.height / 2;
-      let best = null;
-      let bestScore = Infinity;
-      items.forEach(item => {
-        if (item === current) return;
-        const rect = item.getBoundingClientRect();
-        const dx = rect.left + rect.width / 2 - cx;
-        const dy = rect.top + rect.height / 2 - cy;
-        const primary = direction === 'ArrowRight' ? dx : direction === 'ArrowLeft' ? -dx : direction === 'ArrowDown' ? dy : -dy;
-        if (primary <= 2) return;
-        const cross = direction === 'ArrowRight' || direction === 'ArrowLeft' ? Math.abs(dy) : Math.abs(dx);
-        const score = primary + cross * 2.2;
-        if (score < bestScore) { best = item; bestScore = score; }
-      });
-      if (best) focusRemoteElement(best);
+
+      const currentGroupMeta = groups[gIdx];
+      const currentList = flatGroups[gIdx];
+      const isSidebar = !Array.isArray(currentGroupMeta) && currentGroupMeta.type === 'sidebar';
+      const isGrid = !Array.isArray(currentGroupMeta) && currentGroupMeta.type === 'grid';
+
+      if (isSidebar) {
+        if (direction === 'ArrowDown' && iIdx + 1 < currentList.length) {
+          focusRemoteElement(currentList[iIdx + 1]);
+          return;
+        }
+        if (direction === 'ArrowUp' && iIdx - 1 >= 0) {
+          focusRemoteElement(currentList[iIdx - 1]);
+          return;
+        }
+        if (direction === 'ArrowRight') {
+          const contentGroup = flatGroups[1] || flatGroups[0];
+          if (contentGroup?.[0]) focusRemoteElement(contentGroup[0]);
+          return;
+        }
+        return;
+      }
+
+      if (direction === 'ArrowLeft') {
+        if (iIdx > 0) {
+          focusRemoteElement(currentList[iIdx - 1]);
+        } else {
+          const sidebarGroup = flatGroups.find((_, idx) => !Array.isArray(groups[idx]) && groups[idx].type === 'sidebar');
+          if (sidebarGroup) {
+            const activeNav = sidebarGroup.find(btn => btn.classList.contains('bg-white')) || sidebarGroup[1] || sidebarGroup[0];
+            if (activeNav) focusRemoteElement(activeNav);
+          }
+        }
+        return;
+      }
+
+      if (direction === 'ArrowRight') {
+        if (iIdx + 1 < currentList.length) {
+          focusRemoteElement(currentList[iIdx + 1]);
+        }
+        return;
+      }
+
+      if (isGrid) {
+        const cols = getGridColumnCount(currentList);
+        if (direction === 'ArrowDown') {
+          if (iIdx + cols < currentList.length) {
+            focusRemoteElement(currentList[iIdx + cols]);
+          }
+          return;
+        }
+        if (direction === 'ArrowUp') {
+          if (iIdx - cols >= 0) {
+            focusRemoteElement(currentList[iIdx - cols]);
+          } else if (gIdx > 0) {
+            const prevList = flatGroups[gIdx - 1];
+            focusRemoteElement(prevList[Math.min(iIdx, prevList.length - 1)]);
+          }
+          return;
+        }
+      }
+
+      if (direction === 'ArrowDown') {
+        for (let nextG = gIdx + 1; nextG < flatGroups.length; nextG++) {
+          const nextList = flatGroups[nextG];
+          if (nextList.length) {
+            focusRemoteElement(nextList[Math.min(iIdx, nextList.length - 1)]);
+            return;
+          }
+        }
+      } else if (direction === 'ArrowUp') {
+        for (let prevG = gIdx - 1; prevG >= 0; prevG--) {
+          if (!Array.isArray(groups[prevG]) && groups[prevG].type === 'sidebar') continue;
+          const prevList = flatGroups[prevG];
+          if (prevList.length) {
+            focusRemoteElement(prevList[Math.min(iIdx, prevList.length - 1)]);
+            return;
+          }
+        }
+      }
+    }
+
+    function handleBackNavigation() {
+      const openModal = [...document.querySelectorAll('#eventModal, #channelModal, #m3uModal, #confirmModal')]
+        .find(el => !el.classList.contains('hidden'));
+      if (openModal) {
+        if (openModal.id === 'eventModal') closeEventModal();
+        else if (openModal.id === 'channelModal') closeChannelModal();
+        else if (openModal.id === 'm3uModal') closeM3uModal();
+        else if (openModal.id === 'confirmModal') closeConfirmModal();
+        return true;
+      }
+      if (dom.fsChannelsOverlay && !dom.fsChannelsOverlay.classList.contains('hidden')) {
+        closeFullscreenChannelsDrawer();
+        return true;
+      }
+      if (getCurrentViewName() !== 'canales') {
+        switchBottomNav('canales');
+        focusInitialNavOrCard();
+        return true;
+      }
+      return false;
     }
 
     function handleKeyDown(e) {
-      const keyMap = { 37: 'ArrowLeft', 38: 'ArrowUp', 39: 'ArrowRight', 40: 'ArrowDown', 13: 'Enter', 27: 'Escape', 32: ' ' };
+      const keyMap = { 37: 'ArrowLeft', 38: 'ArrowUp', 39: 'ArrowRight', 40: 'ArrowDown', 13: 'Enter', 27: 'Escape', 32: ' ', 8: 'Backspace', 461: 'BrowserBack' };
       const key = e.key || keyMap[e.keyCode];
       if (!splashDismissed && (key === 'Enter' || key === 'Escape' || key === ' ' || key === 'ArrowDown' || key === 'ArrowRight')) {
         e.preventDefault();
@@ -2939,7 +3231,7 @@
         e.preventDefault();
         moveRemoteFocus(key);
       } else if (key === 'Enter') {
-        const focused = document.activeElement;
+        const focused = document.querySelector('.remote-focused') || document.activeElement;
         if (focused && typeof focused.click === 'function') {
           e.preventDefault();
           focused.click();
@@ -2958,23 +3250,12 @@
         e.preventDefault(); stepChannel(-1);
       } else if (key === 'MediaPlayPause') {
         e.preventDefault(); togglePlayPause();
-      } else if (key === 'Escape') {
-        closeFullscreenChannelsDrawer();
-        closeEventModal(); closeChannelModal(); closeM3uModal(); closeConfirmModal();
+      } else if (key === 'Escape' || key === 'Backspace' || key === 'BrowserBack' || key === 'GoBack') {
+        if (handleBackNavigation()) {
+          e.preventDefault();
+        }
       }
     }
-
-    function enableRemoteFocusOnCards(root = document) {
-      root.querySelectorAll('[onclick]').forEach(el => {
-        if (el.matches('button, a, input, select, textarea') || el.hasAttribute('tabindex')) return;
-        el.tabIndex = 0;
-        el.setAttribute('role', 'button');
-      });
-    }
-
-    const remoteFocusObserver = new MutationObserver(() => enableRemoteFocusOnCards());
-    remoteFocusObserver.observe(document.body, { childList: true, subtree: true });
-    enableRemoteFocusOnCards();
 
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible' && !dom.video.paused) {
