@@ -1,0 +1,12 @@
+{
+  "appId": "com.juniorplaysmart.tv",
+  "appName": "JUNIOR PLAY SMART",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https",
+    "cleartext": true
+  },
+  "android": {
+    "allowMixedContent": true
+  }
+}
