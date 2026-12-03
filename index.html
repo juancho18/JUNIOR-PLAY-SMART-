@@ -3,6 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="screen-orientation" content="landscape" />
+  <meta name="x5-orientation" content="landscape" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" href="./icon-192.png" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
@@ -58,6 +60,19 @@
       user-select: none;
     }
 
+    /* Fuerza encuadre horizontal si el dispositivo arranca en vertical */
+    @media (orientation: portrait) {
+      body.jp-force-landscape #app {
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        width: 100vh;
+        height: 100vw;
+        transform: translate(-50%, -50%) rotate(90deg);
+        transform-origin: center center;
+      }
+    }
+
     .no-scrollbar::-webkit-scrollbar {
       display: none;
     }
@@ -72,6 +87,7 @@
       height: 100vh;
       overflow: hidden;
       background: #05070d;
+      contain: layout style;
     }
 
     .tv-sidebar {
@@ -94,6 +110,7 @@
       overflow-y: auto;
       overflow-x: hidden;
       position: relative;
+      contain: layout style;
     }
 
     .tv-hero {
@@ -146,7 +163,6 @@
       box-shadow: 0 0 22px rgba(56, 189, 248, 0.35);
     }
 
-    /* Enfoque rápido y claro para D-pad de TV sin animaciones pesadas */
     .remote-focused,
     :focus-visible {
       outline: 3px solid #38bdf8 !important;
@@ -167,6 +183,7 @@
       border: 2px solid rgba(56, 189, 248, 0.45);
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.9);
       z-index: 45;
+      transform: translateZ(0);
     }
 
     .is-fullscreen-active.tv-player-floating {
@@ -189,10 +206,10 @@
       align-items: center;
       justify-content: center;
       background:
-        radial-gradient(circle at 30% 25%, rgba(16, 185, 129, 0.24) 0%, transparent 55%),
-        radial-gradient(circle at 75% 75%, rgba(6, 182, 212, 0.22) 0%, transparent 60%),
+        radial-gradient(circle at 30% 25%, rgba(16, 185, 129, 0.22) 0%, transparent 55%),
+        radial-gradient(circle at 75% 75%, rgba(6, 182, 212, 0.2) 0%, transparent 60%),
         radial-gradient(circle at center, #082923 0%, #051614 70%, #020a09 100%);
-      transition: opacity 0.25s ease, visibility 0.25s ease;
+      transition: opacity 0.2s ease, visibility 0.2s ease;
     }
 
     #jpSplashScreen.jp-splash-hide {
@@ -208,8 +225,7 @@
       border-radius: 50%;
       background: conic-gradient(from 0deg, transparent 0%, #10b981 25%, #2dd4bf 55%, #a3e635 80%, transparent 95%);
       filter: blur(22px);
-      opacity: 0.65;
-      animation: jpSpinRing 7s linear infinite;
+      opacity: 0.55;
     }
 
     .jp-logo-wrapper {
@@ -224,7 +240,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 0 36px rgba(16, 185, 129, 0.45);
+      box-shadow: 0 0 36px rgba(16, 185, 129, 0.4);
     }
 
     .jp-logo-wrapper img {
@@ -242,20 +258,11 @@
     }
 
     .jp-loader-bar {
-      width: 45%;
+      width: 100%;
       height: 100%;
       border-radius: 999px;
       background: linear-gradient(90deg, #10b981, #2dd4bf, #a3e635);
-      animation: jpProgressSlide 1.4s ease-in-out infinite;
-    }
-
-    @keyframes jpSpinRing {
-      to { transform: rotate(360deg); }
-    }
-
-    @keyframes jpProgressSlide {
-      0% { transform: translateX(-110%); }
-      100% { transform: translateX(260%); }
+      opacity: 0.85;
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -267,7 +274,7 @@
     }
   </style>
 </head>
-<body class="bg-[#05070d] text-white antialiased selection:bg-[#2f6bff] selection:text-white">
+<body class="jp-force-landscape bg-[#05070d] text-white antialiased selection:bg-[#2f6bff] selection:text-white">
 
   <!-- SPLASH SCREEN -->
   <div id="jpSplashScreen" role="dialog" aria-label="Cargando JUNIOR PLAY SMART">
@@ -306,8 +313,17 @@
   </div>
 
   <script>
-    const SPLASH_DURATION_MS = 1800;
+    const SPLASH_DURATION_MS = 1200;
     let splashDismissed = false;
+
+    function lockLandscapeOrientation() {
+      try {
+        if (screen.orientation && typeof screen.orientation.lock === 'function') {
+          const promise = screen.orientation.lock('landscape');
+          if (promise && typeof promise.catch === 'function') promise.catch(() => {});
+        }
+      } catch (_e) {}
+    }
 
     function focusInitialNavOrCard() {
       const heroPlay = document.getElementById('heroPlayBtn')
@@ -320,6 +336,7 @@
     function dismissSplashScreen() {
       if (splashDismissed) return;
       splashDismissed = true;
+      lockLandscapeOrientation();
       try { clearTimeout(window.__jpSplashTimer); } catch (_e) {}
 
       const splash = document.getElementById('jpSplashScreen');
@@ -331,7 +348,7 @@
         setTimeout(() => {
           try { splash.remove(); } catch (_e) {}
           focusInitialNavOrCard();
-        }, 120);
+        }, 100);
       }
 
       try {
@@ -377,7 +394,7 @@
           </button>
 
           <button type="button" onclick="switchBottomNav('eventos')" data-nav="eventos" title="Eventos en Vivo" class="nav-btn relative w-12 h-12 rounded-2xl flex items-center justify-center text-gray-400 hover:text-white hover:bg-white/10">
-            <span id="liveEventNavDot" class="hidden absolute top-2 right-2 w-2.5 h-2.5 rounded-full bg-rose-500 animate-ping"></span>
+            <span id="liveEventNavDot" class="hidden absolute top-2 right-2 w-2.5 h-2.5 rounded-full bg-rose-500"></span>
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 21h8m-4-4v4m-5-8a5 5 0 01-3-4.5V6h3m10 7a5 5 0 003-4.5V6h-3M7 4h10v6a5 5 0 01-10 0V4z"/></svg>
           </button>
 
@@ -398,8 +415,8 @@
     <div id="tvMainScroll" class="tv-main-scroll pb-40">
 
       <!-- Reloj Superior Derecho + Indicador Wake Lock -->
-      <div class="fixed top-5 right-7 z-30 flex items-center gap-2.5 bg-[#0a0f1d]/85 backdrop-blur-md border border-white/10 px-3.5 py-1.5 rounded-full pointer-events-none">
-        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+      <div class="fixed top-5 right-7 z-30 flex items-center gap-2.5 bg-[#0a0f1d]/95 border border-white/10 px-3.5 py-1.5 rounded-full pointer-events-none">
+        <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
         <span id="liveClockBadge" class="text-xs font-mono font-bold text-white tracking-wider">00:00:00</span>
         <span id="wakeLockBadge" class="hidden text-[10px] font-extrabold uppercase px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">Pantalla activa</span>
       </div>
@@ -414,7 +431,7 @@
 
           <div class="relative z-10 max-w-xl space-y-3.5">
             <div class="flex items-center gap-2">
-              <span class="w-2.5 h-2.5 rounded-full bg-[#ff1e56] animate-pulse"></span>
+              <span class="w-2.5 h-2.5 rounded-full bg-[#ff1e56]"></span>
               <span id="heroEyebrow" class="text-xs font-black uppercase tracking-widest text-rose-400">EN VIVO AHORA</span>
               <span id="heroCountryPill" class="px-2 py-0.5 rounded bg-white/10 text-[11px] font-bold text-sky-300">JUNIOR PLAY SMART</span>
             </div>
@@ -439,7 +456,7 @@
                 <span>▶ Ver</span>
               </button>
 
-              <button id="heroAllChannelsBtn" type="button" onclick="scrollToAllChannels()" class="px-5 py-3 rounded-xl bg-[#182034]/90 hover:bg-[#222d48] text-white text-sm font-bold border border-white/15 backdrop-blur-md">
+              <button id="heroAllChannelsBtn" type="button" onclick="scrollToAllChannels()" class="px-5 py-3 rounded-xl bg-[#182034]/95 hover:bg-[#222d48] text-white text-sm font-bold border border-white/15">
                 Todos los canales
               </button>
 
@@ -681,50 +698,50 @@
         <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-transparent to-black/65 pointer-events-none z-10"></div>
 
         <!-- OSD de Canal / Señal -->
-        <div id="channelOsdBanner" class="hidden absolute bottom-3 left-3 z-20 bg-[#070b16]/90 backdrop-blur-md border border-sky-400/35 px-3 py-1.5 rounded-xl pointer-events-none max-w-[85%]">
+        <div id="channelOsdBanner" class="hidden absolute bottom-3 left-3 z-20 bg-[#070b16]/95 border border-sky-400/35 px-3 py-1.5 rounded-xl pointer-events-none max-w-[85%]">
           <p id="osdTitleText" class="text-xs font-black text-white truncate">Win Sports · Colombia</p>
           <p id="osdMetaText" class="text-[10px] font-semibold text-sky-300 truncate">JUNIOR PLAY SMART • En vivo</p>
         </div>
 
         <div id="playerControls" aria-hidden="true" inert class="absolute top-2.5 left-3 right-3 z-20 flex items-center justify-between gap-2 opacity-0 invisible pointer-events-none">
-          <div class="flex items-center gap-2 bg-black/75 backdrop-blur-sm border border-white/15 px-2.5 py-1 rounded-xl min-w-0">
-            <span class="w-2 h-2 rounded-full bg-red-500 animate-pulse shrink-0"></span>
+          <div class="flex items-center gap-2 bg-black/80 border border-white/15 px-2.5 py-1 rounded-xl min-w-0">
+            <span class="w-2 h-2 rounded-full bg-red-500 shrink-0"></span>
             <span id="playerChannelName" class="text-xs font-extrabold text-white truncate">Win Sports · Colombia</span>
             <span id="playerChannelCountry" class="text-[10px] font-semibold text-blue-300 shrink-0">• Colombia</span>
           </div>
 
           <div class="flex items-center gap-1.5 shrink-0">
-            <button type="button" onclick="cycleAspectRatio()" title="Cambiar aspecto / zoom (V)" class="px-2 py-1 rounded-full bg-black/65 hover:bg-black/90 text-[10px] font-bold text-sky-200 border border-white/15">
+            <button type="button" onclick="cycleAspectRatio()" title="Cambiar aspecto / zoom (V)" class="px-2 py-1 rounded-full bg-black/75 hover:bg-black/95 text-[10px] font-bold text-sky-200 border border-white/15">
               <span id="playerAspectBadge">Ajustar</span>
             </button>
 
-            <button id="btn-play-pause" type="button" onclick="togglePlayPause()" title="Reproducir / Pausar (Espacio)" class="p-1.5 rounded-full bg-black/65 hover:bg-black/90 text-white border border-white/15">
+            <button id="btn-play-pause" type="button" onclick="togglePlayPause()" title="Reproducir / Pausar (Espacio)" class="p-1.5 rounded-full bg-black/75 hover:bg-black/95 text-white border border-white/15">
               <svg id="icon-pause" class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M6 5h4v14H6V5zm8 0h4v14h-4V5z" /></svg>
               <svg id="icon-play" class="w-3.5 h-3.5 hidden" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" /></svg>
             </button>
 
-            <button id="btn-mute" type="button" onclick="toggleMute()" title="Silenciar / Activar audio (M)" class="p-1.5 rounded-full bg-black/65 hover:bg-black/90 text-white border border-white/15">
+            <button id="btn-mute" type="button" onclick="toggleMute()" title="Silenciar / Activar audio (M)" class="p-1.5 rounded-full bg-black/75 hover:bg-black/95 text-white border border-white/15">
               <svg id="icon-vol-off" class="w-3.5 h-3.5 text-red-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM23 9l-6 6M17 9l6 6"/></svg>
               <svg id="icon-vol-on" class="w-3.5 h-3.5 hidden text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14"/></svg>
             </button>
 
-            <button id="btn-fullscreen" type="button" onclick="toggleFullscreen()" title="Pantalla completa (F)" class="p-1.5 rounded-full bg-black/65 hover:bg-black/90 text-white border border-white/15">
+            <button id="btn-fullscreen" type="button" onclick="toggleFullscreen()" title="Pantalla completa (F)" class="p-1.5 rounded-full bg-black/75 hover:bg-black/95 text-white border border-white/15">
               <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 3H5a2 2 0 00-2 2v3m18 0V5a2 2 0 00-2-2h-3m0 18h3a2 2 0 002-2v-3M3 16v3a2 2 0 002 2h3"/></svg>
             </button>
 
-            <button type="button" onclick="togglePlayerCollapse()" title="Minimizar / Ocultar reproductor" class="px-2 py-1 rounded-full bg-black/65 hover:bg-black/90 text-[10px] font-bold text-gray-200 border border-white/15">
+            <button type="button" onclick="togglePlayerCollapse()" title="Minimizar / Ocultar reproductor" class="px-2 py-1 rounded-full bg-black/75 hover:bg-black/95 text-[10px] font-bold text-gray-200 border border-white/15">
               <span id="playerToggleText">Ocultar</span>
             </button>
           </div>
         </div>
 
-        <!-- Botón flotante en pantalla completa -->
-        <button id="fsChannelsTrigger" type="button" onclick="event.stopPropagation(); toggleFullscreenChannelsDrawer();" class="hidden fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-full bg-[#2f6bff]/95 hover:bg-[#2f6bff] text-white text-xs font-extrabold shadow-2xl border border-white/25 backdrop-blur-md flex items-center gap-2">
+        <!-- Botón flotante en pantalla completa (se auto-oculta por inactividad) -->
+        <button id="fsChannelsTrigger" type="button" onclick="event.stopPropagation(); toggleFullscreenChannelsDrawer();" class="hidden fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-full bg-[#2f6bff] hover:bg-blue-500 text-white text-xs font-extrabold shadow-2xl border border-white/25 flex items-center gap-2">
           <span>Canales y Eventos</span>
         </button>
 
         <!-- Cajón desplegable en pantalla completa: Eventos + Canales -->
-        <div id="fsChannelsOverlay" onclick="event.stopPropagation();" class="hidden fixed inset-x-0 bottom-0 z-50 bg-[#0b1020]/95 backdrop-blur-xl border-t border-white/15 p-3.5 shadow-2xl space-y-3 max-h-[58vh] overflow-y-auto no-scrollbar">
+        <div id="fsChannelsOverlay" onclick="event.stopPropagation();" class="hidden fixed inset-x-0 bottom-0 z-50 bg-[#0b1020]/98 border-t border-white/15 p-3.5 shadow-2xl space-y-3 max-h-[58vh] overflow-y-auto no-scrollbar">
           <div class="flex items-center justify-between gap-2 px-1">
             <div class="flex items-center gap-2">
               <span class="w-2 h-2 rounded-full bg-[#38bdf8]"></span>
@@ -740,7 +757,7 @@
           <div id="fsEventsSection" class="hidden space-y-1.5">
             <div class="px-1 flex items-center justify-between gap-2">
               <div class="flex items-center gap-1.5">
-                <span class="w-1.5 h-1.5 rounded-full bg-[#ff1e56] animate-pulse"></span>
+                <span class="w-1.5 h-1.5 rounded-full bg-[#ff1e56]"></span>
                 <span class="text-[10px] font-black uppercase tracking-wider text-rose-400">Eventos deportivos (En vivo / Próximos)</span>
               </div>
               <span id="fsEventsCountBadge" class="text-[10px] font-bold text-sky-300"></span>
@@ -757,13 +774,13 @@
           </div>
         </div>
 
-        <div id="loading-overlay" class="hidden absolute inset-0 z-30 bg-black/75 flex flex-col items-center justify-center text-center px-4">
-          <div class="w-8 h-8 border-4 border-[#2f6bff]/30 border-t-[#2f6bff] rounded-full animate-spin mb-2"></div>
+        <div id="loading-overlay" class="hidden absolute inset-0 z-30 bg-black/80 flex flex-col items-center justify-center text-center px-4">
+          <div class="w-8 h-8 border-4 border-[#2f6bff]/30 border-t-[#2f6bff] rounded-full mb-2"></div>
           <p id="loading-text" class="text-xs font-bold text-white">Conectando con la señal...</p>
           <p id="loading-subtext" class="text-[10px] text-gray-400">Cargando transmisión en vivo</p>
         </div>
 
-        <div id="error-overlay" class="hidden absolute inset-0 z-30 bg-[#07090f]/95 backdrop-blur-sm flex flex-col items-center justify-center p-3 text-center">
+        <div id="error-overlay" class="hidden absolute inset-0 z-30 bg-[#07090f]/95 flex flex-col items-center justify-center p-3 text-center">
           <p id="error-title" class="text-xs sm:text-sm font-extrabold text-red-400">No se pudo reproducir el canal</p>
           <p id="error-desc" class="text-[10px] sm:text-xs text-gray-300 max-w-md mt-1">La transmisión no responde o el servidor bloquea la reproducción externa (CORS / Referer / Geobloqueo).</p>
           <div class="flex flex-wrap items-center justify-center gap-2 mt-2.5">
@@ -776,14 +793,14 @@
     </section>
 
     <!-- Barra mini cuando se oculta el reproductor -->
-    <div id="collapsedPlayerBar" class="hidden fixed bottom-5 right-6 z-40 bg-[#0d111d]/95 backdrop-blur-md border border-white/15 px-4 py-2.5 rounded-2xl shadow-2xl flex items-center gap-3">
+    <div id="collapsedPlayerBar" class="hidden fixed bottom-5 right-6 z-40 bg-[#0d111d]/95 border border-white/15 px-4 py-2.5 rounded-2xl shadow-2xl flex items-center gap-3">
       <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
       <span id="collapsedChannelTitle" class="text-xs font-bold text-white max-w-[200px] truncate">Win Sports · Colombia</span>
       <button type="button" onclick="togglePlayerCollapse()" class="text-xs font-extrabold text-[#5b87ff] hover:underline">Mostrar TV</button>
     </div>
 
     <!-- MODALES -->
-    <div id="eventModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div id="eventModal" class="hidden fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-4">
       <div class="bg-[#111936] border border-sky-400/25 rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
         <div class="flex items-center justify-between">
           <div>
@@ -865,7 +882,7 @@
       </div>
     </div>
 
-    <div id="channelModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div id="channelModal" class="hidden fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-4">
       <div class="bg-[#161b2c] border border-white/15 rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-2xl space-y-4">
         <div class="flex items-center justify-between">
           <h3 id="channelModalTitle" class="text-lg font-extrabold text-white">Agregar Nuevo Canal</h3>
@@ -910,7 +927,7 @@
       </div>
     </div>
 
-    <div id="m3uModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div id="m3uModal" class="hidden fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-4">
       <div class="bg-[#161b2c] border border-white/15 rounded-3xl max-w-xl w-full p-5 sm:p-6 shadow-2xl space-y-4">
         <div class="flex items-center justify-between">
           <div>
@@ -943,7 +960,7 @@
       </div>
     </div>
 
-    <div id="confirmModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div id="confirmModal" class="hidden fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-4">
       <div class="bg-[#161b2c] border border-white/15 rounded-3xl max-w-sm w-full p-5 shadow-2xl text-center space-y-4">
         <h3 id="confirmTitle" class="text-base font-extrabold text-white">¿Confirmar acción?</h3>
         <p id="confirmDesc" class="text-xs text-gray-300">Esta acción modificará tu lista guardada.</p>
@@ -954,7 +971,7 @@
       </div>
     </div>
 
-    <div id="toastBox" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-50 bg-[#161b2c]/95 border border-[#2f6bff]/50 text-white px-4 py-2 rounded-full shadow-2xl text-xs font-bold backdrop-blur-md">
+    <div id="toastBox" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-50 bg-[#161b2c] border border-[#2f6bff]/50 text-white px-4 py-2 rounded-full shadow-2xl text-xs font-bold">
       <span id="toastMsg"></span>
     </div>
 
@@ -968,7 +985,8 @@
     const EVENTS_STORAGE_KEY = 'junior_play_smart_events_v4';
     const EVENTS_FEED_URL_KEY = 'junior_play_smart_events_feed_url_v1';
     const DEFAULT_EVENTS_FEED_URL = './eventos.json';
-    const EVENTS_SYNC_INTERVAL_MS = 30000;
+    const CLOCK_TICK_MS = 5000;
+    const FS_IDLE_HIDE_MS = 2800;
     const CREATOR_PIN = '301418';
     let creatorAccessGranted = false;
     let eventsFeedUrl = DEFAULT_EVENTS_FEED_URL;
@@ -982,7 +1000,7 @@
 
     const EVENT_STATUS_META = {
       proximamente: { key: 'proximamente', label: 'PRÓXIMAMENTE', badgeClass: 'bg-[#172a5c] text-sky-300 border border-sky-400/30', dotClass: 'bg-sky-400' },
-      envivo: { key: 'envivo', label: 'EN VIVO', badgeClass: 'bg-[#ff1e56] text-white', dotClass: 'bg-white animate-pulse' },
+      envivo: { key: 'envivo', label: 'EN VIVO', badgeClass: 'bg-[#ff1e56] text-white', dotClass: 'bg-white' },
       finalizado: { key: 'finalizado', label: 'FINALIZADO', badgeClass: 'bg-slate-800/95 text-slate-300 border border-white/15', dotClass: 'bg-slate-400' }
     };
 
@@ -1180,8 +1198,8 @@
       wakeLockSentinel: null,
       confirmCallback: null,
       isFullscreen: false,
-      fsActionIdleTimer: null,
-      fsHasRecentAction: false,
+      fsIdleTimer: null,
+      fsHudVisible: false,
       lastChannelClickMeta: { id: null, time: 0 },
       lastWatchClickTime: 0
     };
@@ -1218,39 +1236,47 @@
       fsChannelsCount: document.getElementById('fsChannelsCount')
     };
 
-    function hasFullscreenAction() {
-      if (!state.isFullscreen) return false;
-      const drawerOpen = Boolean(dom.fsChannelsOverlay && !dom.fsChannelsOverlay.classList.contains('hidden'));
-      const isPlaying = Boolean(dom.video && !dom.video.paused && !dom.video.ended && dom.video.src);
-      const isLoading = Boolean(dom.loadingOverlay && !dom.loadingOverlay.classList.contains('hidden'));
-      const hasError = Boolean(dom.errorOverlay && !dom.errorOverlay.classList.contains('hidden'));
-      return drawerOpen || isPlaying || isLoading || hasError || state.fsHasRecentAction;
-    }
-
-    function updateFullscreenTriggerVisibility() {
+    function applyFullscreenHudVisibility(visible) {
       if (!dom.fsChannelsTrigger) return;
-      const shouldShow = hasFullscreenAction();
-      dom.fsChannelsTrigger.classList.toggle('hidden', !shouldShow);
+      const drawerOpen = Boolean(dom.fsChannelsOverlay && !dom.fsChannelsOverlay.classList.contains('hidden'));
+      const showTrigger = Boolean(state.isFullscreen && (visible || drawerOpen));
+
+      if (!showTrigger && dom.fsChannelsTrigger.contains(document.activeElement)) {
+        document.activeElement.blur();
+      }
+      dom.fsChannelsTrigger.classList.toggle('hidden', !showTrigger);
     }
 
-    function markFullscreenAction(durationMs = 3500) {
-      if (!state.isFullscreen) {
-        state.fsHasRecentAction = false;
-        updateFullscreenTriggerVisibility();
+    function hideFullscreenIdleHud() {
+      clearTimeout(state.fsIdleTimer);
+      state.fsIdleTimer = null;
+      const drawerOpen = Boolean(dom.fsChannelsOverlay && !dom.fsChannelsOverlay.classList.contains('hidden'));
+      if (drawerOpen) {
+        state.fsHudVisible = true;
+        applyFullscreenHudVisibility(true);
         return;
       }
-      state.fsHasRecentAction = true;
-      updateFullscreenTriggerVisibility();
-      clearTimeout(state.fsActionIdleTimer);
-      state.fsActionIdleTimer = setTimeout(() => {
-        state.fsHasRecentAction = false;
-        updateFullscreenTriggerVisibility();
-      }, durationMs);
+      state.fsHudVisible = false;
+      hidePlayerControls();
+      applyFullscreenHudVisibility(false);
+    }
+
+    function wakeFullscreenHud(durationMs = FS_IDLE_HIDE_MS) {
+      if (!state.isFullscreen) {
+        state.fsHudVisible = false;
+        clearTimeout(state.fsIdleTimer);
+        applyFullscreenHudVisibility(false);
+        return;
+      }
+      state.fsHudVisible = true;
+      showPlayerControlsInternal(durationMs);
+      applyFullscreenHudVisibility(true);
     }
 
     const DOUBLE_TAP_WINDOW_MS = 320;
 
     async function enterFullscreen() {
+      lockLandscapeOrientation();
       const box = document.getElementById('activePlayerSection');
       const fsElement = document.fullscreenElement || document.webkitFullscreenElement || null;
       if (fsElement) {
@@ -1331,7 +1357,7 @@
       dom.osdMetaText.textContent = meta || APP_NAME;
       dom.osdBanner.classList.remove('hidden');
       clearTimeout(osdTimer);
-      osdTimer = setTimeout(() => dom.osdBanner.classList.add('hidden'), 3200);
+      osdTimer = setTimeout(() => dom.osdBanner.classList.add('hidden'), 3000);
     }
 
     async function requestScreenWakeLock() {
@@ -1368,7 +1394,7 @@
     function cycleAspectRatio() {
       state.aspectIndex = (state.aspectIndex + 1) % ASPECT_MODES.length;
       applyAspectMode();
-      markFullscreenAction();
+      if (state.isFullscreen) wakeFullscreenHud(FS_IDLE_HIDE_MS);
       showToast(`Aspecto: ${ASPECT_MODES[state.aspectIndex].label}`);
     }
 
@@ -1521,7 +1547,7 @@
         return;
       }
       const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 6000);
+      const timeoutId = setTimeout(() => controller.abort(), 5000);
       try {
         const res = await fetch(targetUrl, { cache: 'no-store', signal: controller.signal });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -1563,7 +1589,7 @@
       const now = new Date();
       const nowMs = now.getTime();
       const clockEl = document.getElementById('liveClockBadge');
-      if (clockEl) clockEl.textContent = now.toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      if (clockEl) clockEl.textContent = now.toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' });
 
       let liveCount = 0;
       let statusChanged = false;
@@ -1583,13 +1609,7 @@
       const navDot = document.getElementById('liveEventNavDot');
       if (navDot) navDot.classList.toggle('hidden', liveCount === 0);
 
-      if (state.isFullscreen && dom.fsChannelsOverlay && !dom.fsChannelsOverlay.classList.contains('hidden')) {
-        renderFullscreenChannelsDrawer(getChannelsByCountry());
-      }
-
-      const eventsViewVisible = !document.getElementById('view-eventos').classList.contains('hidden');
-      const canalesViewVisible = !document.getElementById('view-canales').classList.contains('hidden');
-      if (eventsViewVisible || canalesViewVisible || statusChanged) {
+      if (statusChanged) {
         renderEventsTab();
         renderHomeEventsRow();
       }
@@ -1767,7 +1787,7 @@
       dom.video.onerror = null;
       dom.video.removeAttribute('src');
       dom.video.load();
-      updateFullscreenTriggerVisibility();
+      applyFullscreenHudVisibility(state.fsHudVisible);
     }
 
     function playStreamSource({ url, title, subtitle, channelId = null, eventId = null, signalIndex = 0, isFailover = false }) {
@@ -1788,7 +1808,7 @@
       dom.loadingOverlay.classList.remove('hidden');
       dom.loadingText.textContent = `Sintonizando ${title}...`;
       dom.qualitySelect.innerHTML = '<option value="-1">Auto (HD)</option>';
-      markFullscreenAction(4500);
+      if (state.isFullscreen) wakeFullscreenHud(FS_IDLE_HIDE_MS);
 
       cleanupPlayerInstances();
 
@@ -1800,7 +1820,7 @@
 
       if (isHlsStream && window.Hls && Hls.isSupported()) {
         dom.loadingSubtext.textContent = 'Conectando con el stream HLS (.m3u8)';
-        const hls = new Hls({ enableWorker: true, lowLatencyMode: true, backBufferLength: 60, maxBufferLength: 30, manifestLoadingMaxRetry: 2, levelLoadingMaxRetry: 2 });
+        const hls = new Hls({ enableWorker: true, lowLatencyMode: false, backBufferLength: 30, maxBufferLength: 20, manifestLoadingMaxRetry: 2, levelLoadingMaxRetry: 2 });
         state.hlsInstance = hls;
         hls.loadSource(cleanUrl);
         hls.attachMedia(dom.video);
@@ -1828,7 +1848,7 @@
         try {
           const player = mpegts.createPlayer(
             { type: 'mpegts', isLive: true, url: cleanUrl },
-            { enableWorker: true, stashInitialSize: 128 * 1024, liveBufferLatencyChasing: true }
+            { enableWorker: true, stashInitialSize: 64 * 1024, liveBufferLatencyChasing: true }
           );
           state.mpegtsInstance = player;
           player.attachMediaElement(dom.video);
@@ -1883,8 +1903,12 @@
     function playChannel(channelId, customTitle = null, customSubtitle = null) {
       const channel = state.channels.find(c => c.id === channelId);
       if (!channel) return;
+      const wasInDrawer = Boolean(state.isFullscreen && dom.fsChannelsOverlay && !dom.fsChannelsOverlay.classList.contains('hidden'));
       playStreamSource({ url: channel.url, title: customTitle || channel.name, subtitle: customSubtitle || channel.country || 'TV', channelId: channel.id, eventId: null, signalIndex: 0 });
-      if (state.isFullscreen) closeFullscreenChannelsDrawer();
+      if (wasInDrawer) {
+        closeFullscreenChannelsDrawer(false);
+        hideFullscreenIdleHud();
+      }
     }
 
     function playEvent(eventId, signalIndex = 0, isFailover = false) {
@@ -1898,11 +1922,15 @@
       }
       const picked = getEventSignalByIndex(ev, signalIndex);
       if (!picked || !picked.signal?.url) { showToast('Este evento no tiene una señal válida configurada'); return; }
+      const wasInDrawer = Boolean(state.isFullscreen && dom.fsChannelsOverlay && !dom.fsChannelsOverlay.classList.contains('hidden'));
       const teams = parseTeamsFromEvent(ev);
       const statusTag = getEventStatusMeta(status).label;
       const sigLabel = picked.signal.label || `Señal ${picked.index + 1}`;
       playStreamSource({ url: picked.signal.url, title: `${teams.team1} vs ${teams.team2}`, subtitle: `${statusTag} • ${sigLabel}`, channelId: null, eventId: ev.id, signalIndex: picked.index, isFailover });
-      if (state.isFullscreen) closeFullscreenChannelsDrawer();
+      if (wasInDrawer) {
+        closeFullscreenChannelsDrawer(false);
+        hideFullscreenIdleHud();
+      }
     }
 
     function retryActiveChannel() {
@@ -1917,14 +1945,13 @@
         p.then(() => {
           updatePlayPauseIcon();
           requestScreenWakeLock();
-          updateFullscreenTriggerVisibility();
+          if (state.isFullscreen && !state.fsHudVisible) applyFullscreenHudVisibility(false);
         }).catch(() => {
           updatePlayPauseIcon();
-          updateFullscreenTriggerVisibility();
+          if (state.isFullscreen) wakeFullscreenHud(FS_IDLE_HIDE_MS);
         });
       } else {
         updatePlayPauseIcon();
-        updateFullscreenTriggerVisibility();
       }
     }
 
@@ -1944,7 +1971,7 @@
       dom.errorDesc.textContent = desc;
       dom.btnOpenExternal.href = streamObj.url;
       dom.errorOverlay.classList.remove('hidden');
-      updateFullscreenTriggerVisibility();
+      if (state.isFullscreen) wakeFullscreenHud(FS_IDLE_HIDE_MS);
     }
 
     function renderCardLogoInner(channel) {
@@ -2124,18 +2151,22 @@
         state.lastFocusedEl = document.activeElement;
         renderFullscreenChannelsDrawer(getChannelsByCountry());
         dom.fsChannelsOverlay.classList.remove('hidden');
-        markFullscreenAction(6000);
+        wakeFullscreenHud(FS_IDLE_HIDE_MS * 2);
         const firstCard = dom.fsChannelsOverlay.querySelector('button[onclick]');
         if (firstCard) focusRemoteElement(firstCard);
       } else {
-        closeFullscreenChannelsDrawer();
+        closeFullscreenChannelsDrawer(true);
       }
     }
 
-    function closeFullscreenChannelsDrawer() {
+    function closeFullscreenChannelsDrawer(restoreFocus = true) {
       if (dom.fsChannelsOverlay) dom.fsChannelsOverlay.classList.add('hidden');
-      updateFullscreenTriggerVisibility();
-      if (state.lastFocusedEl && state.lastFocusedEl.isConnected) {
+      if (state.isFullscreen) {
+        wakeFullscreenHud(FS_IDLE_HIDE_MS);
+      } else {
+        applyFullscreenHudVisibility(false);
+      }
+      if (restoreFocus && state.lastFocusedEl && state.lastFocusedEl.isConnected) {
         focusRemoteElement(state.lastFocusedEl);
       }
     }
@@ -2805,7 +2836,6 @@
       prepareRemoteTargets(box);
     }
 
-    let playerControlsTimeout = null;
     function hidePlayerControls() {
       const controls = document.getElementById('playerControls');
       if (!controls) return;
@@ -2816,16 +2846,29 @@
       controls.inert = true;
     }
 
-    function showPlayerControls() {
+    function showPlayerControlsInternal(durationMs = FS_IDLE_HIDE_MS) {
       const controls = document.getElementById('playerControls');
       if (!controls) return;
       controls.classList.remove('opacity-0', 'invisible', 'pointer-events-none');
       controls.classList.add('opacity-100', 'visible', 'pointer-events-auto');
       controls.setAttribute('aria-hidden', 'false');
       controls.inert = false;
-      markFullscreenAction(3500);
-      clearTimeout(playerControlsTimeout);
-      playerControlsTimeout = setTimeout(hidePlayerControls, 3000);
+      clearTimeout(state.fsIdleTimer);
+      state.fsIdleTimer = setTimeout(() => {
+        if (state.isFullscreen) {
+          hideFullscreenIdleHud();
+        } else {
+          hidePlayerControls();
+        }
+      }, durationMs);
+    }
+
+    function showPlayerControls() {
+      if (state.isFullscreen) {
+        wakeFullscreenHud(FS_IDLE_HIDE_MS);
+      } else {
+        showPlayerControlsInternal(3000);
+      }
     }
 
     function togglePlayPause() {
@@ -2835,22 +2878,20 @@
           try { state.mpegtsInstance.play(); } catch (_e) {}
         }
         requestScreenWakeLock();
-        markFullscreenAction(4500);
+        if (state.isFullscreen) wakeFullscreenHud(FS_IDLE_HIDE_MS);
       } else {
         dom.video.pause();
         if (state.mpegtsInstance && typeof state.mpegtsInstance.pause === 'function') {
           try { state.mpegtsInstance.pause(); } catch (_e) {}
         }
         releaseScreenWakeLock();
-        state.fsHasRecentAction = false;
+        if (state.isFullscreen) wakeFullscreenHud(FS_IDLE_HIDE_MS);
       }
       updatePlayPauseIcon();
-      updateFullscreenTriggerVisibility();
     }
     function updatePlayPauseIcon() {
       dom.iconPause.classList.toggle('hidden', dom.video.paused);
       dom.iconPlay.classList.toggle('hidden', !dom.video.paused);
-      updateFullscreenTriggerVisibility();
     }
     function toggleMute() { dom.video.muted = !dom.video.muted; updateMuteIcon(); showToast(dom.video.muted ? 'Audio silenciado' : 'Audio activado'); }
     function updateMuteIcon() { const muted = dom.video.muted || dom.video.volume === 0; dom.iconVolOff.classList.toggle('hidden', !muted); dom.iconVolOn.classList.toggle('hidden', muted); }
@@ -2866,16 +2907,17 @@
       if (box) box.classList.toggle('is-fullscreen-active', active);
 
       if (!active) {
-        state.fsHasRecentAction = false;
-        clearTimeout(state.fsActionIdleTimer);
-        closeFullscreenChannelsDrawer();
-        updateFullscreenTriggerVisibility();
+        state.fsHudVisible = false;
+        clearTimeout(state.fsIdleTimer);
+        state.fsIdleTimer = null;
+        closeFullscreenChannelsDrawer(false);
+        hidePlayerControls();
+        applyFullscreenHudVisibility(false);
       } else {
+        lockLandscapeOrientation();
         renderFullscreenChannelsDrawer(getChannelsByCountry());
         prepareRemoteTargets(dom.fsChannelsOverlay);
-        markFullscreenAction(4500);
-        showPlayerControls();
-        updateFullscreenTriggerVisibility();
+        wakeFullscreenHud(FS_IDLE_HIDE_MS);
       }
     }
 
@@ -2886,7 +2928,7 @@
       if (!fsElement) {
         await enterFullscreen();
       } else {
-        closeFullscreenChannelsDrawer();
+        closeFullscreenChannelsDrawer(false);
         const exitFn = document.exitFullscreen || document.webkitExitFullscreen;
         if (exitFn) {
           try { const res = exitFn.call(document); if (res && typeof res.then === 'function') await res; } catch (_e) {}
@@ -3000,6 +3042,16 @@
         const fsChs = [...dom.fsChannelsOverlay.querySelectorAll('#fsChannelsList [data-fs-channel]')].filter(isNodeInteractable);
         if (fsChs.length) groups.push(fsChs);
         return groups;
+      }
+
+      if (state.isFullscreen) {
+        const fsControls = [];
+        const topBtns = [...document.querySelectorAll('#playerControls button:not(:disabled)')].filter(isNodeInteractable);
+        if (topBtns.length) fsControls.push({ type: 'row', items: topBtns });
+        if (dom.fsChannelsTrigger && isNodeInteractable(dom.fsChannelsTrigger)) {
+          fsControls.push({ type: 'row', items: [dom.fsChannelsTrigger] });
+        }
+        return fsControls;
       }
 
       const groups = [];
@@ -3199,7 +3251,7 @@
         return true;
       }
       if (dom.fsChannelsOverlay && !dom.fsChannelsOverlay.classList.contains('hidden')) {
-        closeFullscreenChannelsDrawer();
+        closeFullscreenChannelsDrawer(true);
         return true;
       }
       if (getCurrentViewName() !== 'canales') {
@@ -3225,16 +3277,20 @@
         return;
       }
       if (state.isFullscreen && ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Enter'].includes(key)) {
-        markFullscreenAction(4500);
+        wakeFullscreenHud(FS_IDLE_HIDE_MS);
       }
       if (key === 'ArrowUp' || key === 'ArrowDown' || key === 'ArrowLeft' || key === 'ArrowRight') {
         e.preventDefault();
         moveRemoteFocus(key);
       } else if (key === 'Enter') {
+        const drawerOpen = Boolean(state.isFullscreen && dom.fsChannelsOverlay && !dom.fsChannelsOverlay.classList.contains('hidden'));
         const focused = document.querySelector('.remote-focused') || document.activeElement;
-        if (focused && typeof focused.click === 'function') {
+        if (focused && isNodeInteractable(focused) && typeof focused.click === 'function') {
           e.preventDefault();
           focused.click();
+        } else if (state.isFullscreen && !drawerOpen) {
+          e.preventDefault();
+          toggleFullscreenChannelsDrawer();
         }
       } else if (key === ' ' && !e.target.closest('button, a')) {
         e.preventDefault(); togglePlayPause();
@@ -3258,8 +3314,9 @@
     }
 
     document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible' && !dom.video.paused) {
-        requestScreenWakeLock();
+      if (document.visibilityState === 'visible') {
+        lockLandscapeOrientation();
+        if (!dom.video.paused) requestScreenWakeLock();
       }
     });
     document.addEventListener('pointerdown', event => {
@@ -3269,19 +3326,19 @@
     document.addEventListener('webkitfullscreenchange', syncFullscreenState);
 
     window.addEventListener('DOMContentLoaded', () => {
+      lockLandscapeOrientation();
       try {
         dom.video.volume = 0.5;
         dom.video.muted = true;
         applyAspectMode();
         updateMuteIcon();
-        updateFullscreenTriggerVisibility();
+        applyFullscreenHudVisibility(false);
         loadState();
         document.getElementById('countrySelect').value = state.selectedCountry;
         renderAll();
         runEventAutomationTick();
         syncExternalEvents(false);
-        setInterval(runEventAutomationTick, 1000);
-        setInterval(() => syncExternalEvents(false), EVENTS_SYNC_INTERVAL_MS);
+        setInterval(runEventAutomationTick, CLOCK_TICK_MS);
         window.addEventListener('keydown', handleKeyDown);
         const playerSection = document.getElementById('activePlayerSection');
         ['pointermove', 'pointerdown', 'touchstart'].forEach(eventName => {
@@ -3297,7 +3354,6 @@
         });
         dom.video.addEventListener('ended', () => {
           updatePlayPauseIcon();
-          updateFullscreenTriggerVisibility();
         });
         const initial = getActiveChannel();
         if (initial) playChannel(initial.id);
