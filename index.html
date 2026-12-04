@@ -641,10 +641,10 @@
           <div class="p-4 flex items-center justify-between gap-3">
             <div>
               <p class="text-sm font-bold text-white">Calidad HLS</p>
-              <p class="text-xs text-gray-400">Resolución de transmisión</p>
+              <p class="text-xs text-gray-400">Prioriza la mayor resolución disponible o ajusta ABR</p>
             </div>
             <select id="qualitySelect" onchange="handleQualityChange(this.value)" class="bg-[#0a0f1d] text-white text-xs font-bold px-3 py-2 rounded-xl border border-white/15 outline-none">
-              <option value="-1">Auto (HD)</option>
+              <option value="-1">Auto (ABR)</option>
             </select>
           </div>
 
@@ -777,7 +777,7 @@
         <div id="loading-overlay" class="hidden absolute inset-0 z-30 bg-black/80 flex flex-col items-center justify-center text-center px-4">
           <div class="w-8 h-8 border-4 border-[#2f6bff]/30 border-t-[#2f6bff] rounded-full mb-2"></div>
           <p id="loading-text" class="text-xs font-bold text-white">Conectando con la señal...</p>
-          <p id="loading-subtext" class="text-[10px] text-gray-400">Cargando transmisión en vivo</p>
+          <p id="loading-subtext" class="text-[10px] text-gray-400">Cargando transmisión en alta calidad</p>
         </div>
 
         <div id="error-overlay" class="hidden absolute inset-0 z-30 bg-[#07090f]/95 flex flex-col items-center justify-center p-3 text-center">
@@ -1807,7 +1807,7 @@
       dom.errorOverlay.classList.add('hidden');
       dom.loadingOverlay.classList.remove('hidden');
       dom.loadingText.textContent = `Sintonizando ${title}...`;
-      dom.qualitySelect.innerHTML = '<option value="-1">Auto (HD)</option>';
+      dom.qualitySelect.innerHTML = '<option value="-1">Auto (ABR)</option>';
       if (state.isFullscreen) wakeFullscreenHud(FS_IDLE_HIDE_MS);
 
       cleanupPlayerInstances();
@@ -1819,15 +1819,29 @@
       const nativeHlsType = 'application/vnd.apple.mpegurl';
 
       if (isHlsStream && window.Hls && Hls.isSupported()) {
-        dom.loadingSubtext.textContent = 'Conectando con el stream HLS (.m3u8)';
-        const hls = new Hls({ enableWorker: true, lowLatencyMode: false, backBufferLength: 30, maxBufferLength: 20, manifestLoadingMaxRetry: 2, levelLoadingMaxRetry: 2 });
+        dom.loadingSubtext.textContent = 'Priorizando máxima calidad HLS (.m3u8)';
+        const hls = new Hls({
+          enableWorker: true,
+          lowLatencyMode: false,
+          startLevel: -1,
+          capLevelToPlayerSize: false,
+          maxBufferLength: 35,
+          maxMaxBufferLength: 60,
+          backBufferLength: 30,
+          manifestLoadingMaxRetry: 3,
+          levelLoadingMaxRetry: 3,
+          fragLoadingMaxRetry: 4
+        });
         state.hlsInstance = hls;
         hls.loadSource(cleanUrl);
         hls.attachMedia(dom.video);
 
         hls.on(Hls.Events.MANIFEST_PARSED, (_ev, data) => {
           dom.loadingOverlay.classList.add('hidden');
-          populateQualityLevels(data.levels);
+          const highestIdx = populateQualityLevels(data.levels);
+          if (highestIdx !== null && highestIdx >= 0) {
+            hls.currentLevel = highestIdx;
+          }
           attemptPlayback();
         });
 
@@ -1956,14 +1970,25 @@
     }
 
     function populateQualityLevels(levels) {
-      dom.qualitySelect.innerHTML = '<option value="-1">Auto (HD)</option>';
-      if (!levels || levels.length <= 1) return;
-      levels.forEach((lvl, i) => {
+      dom.qualitySelect.innerHTML = '<option value="-1">Auto (ABR)</option>';
+      if (!levels || levels.length === 0) return null;
+
+      const indexed = levels
+        .map((lvl, idx) => ({ idx, height: lvl.height || 0, bitrate: lvl.bitrate || 0 }))
+        .sort((a, b) => (b.height - a.height) || (b.bitrate - a.bitrate));
+
+      indexed.forEach((item, rank) => {
         const opt = document.createElement('option');
-        opt.value = i;
-        opt.textContent = lvl.height ? `${lvl.height}p` : `Nivel ${i + 1}`;
+        opt.value = String(item.idx);
+        const resLabel = item.height ? `${item.height}p` : `Calidad ${item.idx + 1}`;
+        const kbps = item.bitrate ? ` · ${Math.round(item.bitrate / 1000)}k` : '';
+        opt.textContent = rank === 0 ? `${resLabel} (Máx)${kbps}` : `${resLabel}${kbps}`;
         dom.qualitySelect.appendChild(opt);
       });
+
+      const bestIdx = indexed[0].idx;
+      dom.qualitySelect.value = String(bestIdx);
+      return bestIdx;
     }
 
     function showStreamError(streamObj, title, desc) {
@@ -2896,7 +2921,12 @@
     function toggleMute() { dom.video.muted = !dom.video.muted; updateMuteIcon(); showToast(dom.video.muted ? 'Audio silenciado' : 'Audio activado'); }
     function updateMuteIcon() { const muted = dom.video.muted || dom.video.volume === 0; dom.iconVolOff.classList.toggle('hidden', !muted); dom.iconVolOn.classList.toggle('hidden', muted); }
     function handleVolumeChange(val) { const num = parseFloat(val); dom.video.volume = num; dom.video.muted = num === 0; updateMuteIcon(); }
-    function handleQualityChange(val) { if (state.hlsInstance) state.hlsInstance.currentLevel = parseInt(val, 10); showToast('Calidad de video actualizada'); }
+    function handleQualityChange(val) {
+      if (state.hlsInstance) {
+        state.hlsInstance.currentLevel = parseInt(val, 10);
+      }
+      showToast('Calidad de video actualizada');
+    }
 
     function syncFullscreenState() {
       const box = document.getElementById('activePlayerSection');
