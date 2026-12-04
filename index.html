@@ -544,9 +544,9 @@
           <div>
             <div class="flex items-center gap-2.5 flex-wrap">
               <h2 class="text-2xl font-black uppercase tracking-wide text-white">Deportes en Vivo</h2>
-              <span id="eventsSyncBadge" class="text-xs font-semibold text-gray-300 bg-[#111522] border border-white/10 px-2.5 py-1 rounded-lg">Respaldo local</span>
+              <span id="eventsSyncBadge" class="text-xs font-semibold text-gray-300 bg-[#111522] border border-white/10 px-2.5 py-1 rounded-lg">Sincronizando eventos.json</span>
             </div>
-            <p class="text-xs text-gray-400 mt-1">Conmutación automática entre señales si una falla • Estados: Próximamente, En vivo y Finalizado</p>
+            <p class="text-xs text-gray-400 mt-1">Sincronizado desde eventos.json • Conmutación automática entre señales • Estados: Próximamente, En vivo y Finalizado</p>
           </div>
 
           <div class="flex items-center gap-2">
@@ -608,13 +608,13 @@
         <section class="bg-[#131a2c] border border-white/10 rounded-2xl p-4 space-y-3" aria-label="Fuente externa de eventos">
           <div>
             <h3 class="text-sm font-extrabold text-white">Fuente externa eventos.json</h3>
-            <p class="text-xs text-gray-400 mt-1">Consulta un archivo JSON con CORS habilitado y usa los datos locales guardados si no responde.</p>
+            <p class="text-xs text-gray-400 mt-1">Sincroniza eventos desde eventos.json con CORS habilitado y conserva los datos locales guardados si no responde.</p>
           </div>
           <div class="flex gap-2">
             <input id="eventsFeedUrlInput" type="url" placeholder="./eventos.json o https://.../eventos.json" onkeydown="if(event.key === 'Enter') saveAndSyncEventsFeed()" class="min-w-0 flex-1 bg-[#05070d] border border-white/15 focus:border-[#2f6bff] rounded-xl px-3.5 py-2 text-xs font-mono text-white placeholder-gray-500 outline-none" />
             <button type="button" onclick="saveAndSyncEventsFeed()" class="px-3.5 py-2 rounded-xl bg-[#2f6bff] hover:bg-blue-500 text-white text-xs font-extrabold shrink-0">Sincronizar</button>
           </div>
-          <p id="eventsFeedStatusText" class="text-xs text-gray-400" aria-live="polite">Respaldo local activo</p>
+          <p id="eventsFeedStatusText" class="text-xs text-gray-400" aria-live="polite">Sincronizando eventos.json</p>
         </section>
 
         <div class="bg-[#131a2c] border border-white/10 rounded-2xl divide-y divide-white/10 overflow-hidden">
@@ -990,7 +990,7 @@
     const CREATOR_PIN = '301418';
     let creatorAccessGranted = false;
     let eventsFeedUrl = DEFAULT_EVENTS_FEED_URL;
-    let eventsSyncSourceLabel = 'Respaldo local';
+    let eventsSyncSourceLabel = 'Sincronizando eventos.json';
 
     const ASPECT_MODES = [
       { key: 'contain', label: 'Ajustar (Contain)', badge: 'Ajustar', videoClass: 'object-contain' },
@@ -1105,61 +1105,9 @@
       return fallbackHtml;
     }
 
+    // Los eventos se sincronizan desde eventos.json; no hay eventos incrustados por defecto.
     function buildDefaultEvents() {
-      const today = getTodayDateStr();
-      return [
-        {
-          id: 'ev-boca-platense',
-          team1: 'Boca Juniors',
-          team2: 'Platense',
-          logo1: 'https://img.icons8.com/color/1200/club-atletico-boca-juniors.jpg',
-          logo2: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ92DfezOg_8YNlcyWpu_4hmt6DxBTBKFOQ-gd6ZVmr1A&s=10',
-          score: '',
-          title: 'Boca Juniors vs Platense',
-          competition: 'Copa Argentina',
-          date: today,
-          startTime: formatTimeHHMM('18:00'),
-          endTime: formatTimeHHMM('19:50'),
-          channelLabel: 'TyC Sports',
-          signals: [{ label: 'TyC Sports', url: 'https://dglvz29s.fubo18.com/tycsports/mono.m3u8?token=8d0bcee3393de00aa72ad5beb3eb1aba0c9327dd-7-1796269401-1796251401' }],
-          url: 'https://dglvz29s.fubo18.com/tycsports/mono.m3u8?token=8d0bcee3393de00aa72ad5beb3eb1aba0c9327dd-7-1796269401-1796251401'
-        },
-        {
-          id: 'ev-once-caldas-medellin',
-          team1: 'Once Caldas',
-          team2: 'Independiente Medellín',
-          logo1: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTCnVMqXsdeV7iASUgqM_dpmZ_2nLdsLxwAVJVfrYObWw&s=10',
-          logo2: 'https://paladarnegro.net/escudoteca/colombia/primeraa/png/dim.png',
-          score: '',
-          title: 'Once Caldas vs Independiente Medellín',
-          competition: 'Liga BetPlay',
-          date: today,
-          startTime: formatTimeHHMM('18:20'),
-          endTime: formatTimeHHMM('20:10'),
-          channelLabel: 'Win Sports+ • Win Sports',
-          signals: [
-            { label: 'Win Sports+', url: 'https://bufaloweb.com/bufalo56/tracks-v1a1/mono.ts.m3u8' },
-            { label: 'Win Sports', url: 'https://bufaloweb.com/bufalo56/tracks-v1a1/mono.ts.m3u8' }
-          ],
-          url: 'https://bufaloweb.com/bufalo56/tracks-v1a1/mono.ts.m3u8'
-        },
-        {
-          id: 'ev-nacional-santa-fe',
-          team1: 'Atlético Nacional',
-          team2: 'Independiente Santa Fe',
-          logo1: 'https://paladarnegro.net/escudoteca/colombia/primeraa/png/atlnacional.png',
-          logo2: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTQLjIfGn9teT7mM5_OXFkLcmk45r2yb9-uL7-9imLWNQ&s=10',
-          score: '',
-          title: 'Atlético Nacional vs Independiente Santa Fe',
-          competition: 'Liga BetPlay',
-          date: today,
-          startTime: formatTimeHHMM('20:30'),
-          endTime: formatTimeHHMM('22:20'),
-          channelLabel: 'Win Sports+',
-          signals: [{ label: 'Win Sports+', url: 'https://bufaloweb.com/bufalo56/tracks-v1a1/mono.ts.m3u8' }],
-          url: 'https://bufaloweb.com/bufalo56/tracks-v1a1/mono.ts.m3u8'
-        }
-      ];
+      return [];
     }
 
     const DEFAULT_CHANNELS = [
@@ -1542,7 +1490,7 @@
     async function syncExternalEvents(notifyOnManual = false) {
       const targetUrl = (eventsFeedUrl || DEFAULT_EVENTS_FEED_URL).trim();
       if (!targetUrl) {
-        eventsSyncSourceLabel = 'Respaldo local';
+        eventsSyncSourceLabel = state.events.length ? 'Respaldo local' : 'Sin eventos en JSON';
         updateEventsSyncUi();
         return;
       }
@@ -1555,18 +1503,24 @@
         const list = Array.isArray(data) ? data : Array.isArray(data?.events) ? data.events : null;
         if (!list) throw new Error('JSON sin arreglo de eventos');
         const applied = mergeExternalEvents(list);
-        if (!applied) throw new Error('Sin eventos válidos en el JSON');
+        if (!applied) {
+          eventsSyncSourceLabel = state.events.length ? 'Respaldo local' : 'Sin eventos en JSON';
+          updateEventsSyncUi();
+          renderAll();
+          if (notifyOnManual) showToast('eventos.json no contiene eventos válidos');
+          return;
+        }
         eventsSyncSourceLabel = 'Sincronizado JSON';
         updateEventsSyncUi();
         renderAll();
         if (state.isFullscreen && dom.fsChannelsOverlay && !dom.fsChannelsOverlay.classList.contains('hidden')) {
           renderFullscreenChannelsDrawer(getChannelsByCountry());
         }
-        if (notifyOnManual) showToast('Eventos sincronizados desde JSON');
+        if (notifyOnManual) showToast('Eventos sincronizados desde eventos.json');
       } catch (_e) {
-        eventsSyncSourceLabel = 'Respaldo local';
+        eventsSyncSourceLabel = state.events.length ? 'Respaldo local' : 'Sin conexión a eventos.json';
         updateEventsSyncUi();
-        if (notifyOnManual) showToast('Sin conexión al JSON; se mantiene el respaldo local');
+        if (notifyOnManual) showToast('Sin conexión a eventos.json; se mantiene el respaldo local');
       } finally {
         clearTimeout(timeoutId);
       }
@@ -2066,6 +2020,11 @@
       const liveCount = sorted.filter(e => e.computedStatus === 'envivo').length;
       if (countBadge) countBadge.textContent = liveCount > 0 ? `${liveCount} EN VIVO` : `${sorted.length} PARTIDOS`;
 
+      if (!sorted.length) {
+        row.innerHTML = `<div class="match-card-bg rounded-2xl px-5 py-4 text-xs text-gray-300 flex items-center gap-3"><span>No hay eventos cargados desde eventos.json.</span><button type="button" onclick="syncExternalEvents(true)" class="px-3 py-1.5 rounded-xl bg-[#2f6bff] text-white font-extrabold shrink-0">↻ Sincronizar</button></div>`;
+        return;
+      }
+
       row.innerHTML = sorted.map(ev => {
         const isPlaying = state.activeEventId === ev.id;
         const status = ev.computedStatus;
@@ -2296,7 +2255,7 @@
       const filtered = enriched.filter(ev => state.eventFilter === 'todos' || ev.computedStatus === state.eventFilter);
 
       if (!filtered.length) {
-        box.innerHTML = `<div class="col-span-full match-card-bg rounded-2xl p-6 text-center space-y-2.5"><p class="text-sm font-bold text-white">No hay partidos en esta categoría</p><button type="button" onclick="openAddEventModal()" class="mt-1 px-4 py-2 rounded-xl bg-[#2f6bff] hover:bg-blue-500 text-white text-xs font-extrabold">+ Agregar partido</button></div>`;
+        box.innerHTML = `<div class="col-span-full match-card-bg rounded-2xl p-6 text-center space-y-2.5"><p class="text-sm font-bold text-white">No hay partidos en esta categoría o en eventos.json</p><div class="flex items-center justify-center gap-2 pt-1"><button type="button" onclick="syncExternalEvents(true)" class="px-3.5 py-2 rounded-xl bg-[#161b2c] hover:bg-[#1f263d] border border-white/15 text-sky-300 text-xs font-bold">↻ Sincronizar eventos.json</button><button type="button" onclick="openAddEventModal()" class="px-4 py-2 rounded-xl bg-[#2f6bff] hover:bg-blue-500 text-white text-xs font-extrabold">+ Agregar partido</button></div></div>`;
         return;
       }
 
