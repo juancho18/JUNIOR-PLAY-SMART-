@@ -1,0 +1,214 @@
+[
+  {
+    "id": "evt-nfl-rams-chiefs",
+    "team1": "Los Angeles Rams",
+    "team2": "Kansas City Chiefs",
+    "score": "",
+    "title": "NFL: Los Angeles Rams vs Kansas City Chiefs",
+    "competition": "NFL",
+    "date": "2026-12-03",
+    "startTime": "20:15",
+    "endTime": "23:45",
+    "status": "envivo",
+    "channelLabel": "Disney 3",
+    "signals": [
+      {
+        "label": "Disney 3",
+        "url": "https://la18hd.su/vivo/canales.php?stream=disney3"
+      }
+    ],
+    "url": "https://la18hd.su/vivo/canales.php?stream=disney3"
+  },
+  {
+    "id": "evt-ligamx-monterrey-chivas",
+    "team1": "Monterrey",
+    "team2": "Chivas",
+    "score": "",
+    "title": "Liga MX: Monterrey vs Chivas",
+    "competition": "Liga MX",
+    "date": "2026-12-03",
+    "startTime": "22:00",
+    "endTime": "23:59",
+    "status": "envivo",
+    "channelLabel": "Azteca 7 • Azteca Deportes • TUDN • Foxone 1 • Canal 5 • TUDN MX • Tudnusatv • Canal5mx • Univisión",
+    "signals": [
+      {
+        "label": "Azteca 7",
+        "url": "https://la18hd.su/vivo/canales.php?stream=azteca7"
+      },
+      {
+        "label": "Azteca Deportes",
+        "url": "https://la18hd.su/vivo/canales.php?stream=azteca_deportes"
+      },
+      {
+        "label": "TUDN",
+        "url": "https://la18hd.su/vivo/canales.php?stream=tudn"
+      },
+      {
+        "label": "Foxone 1",
+        "url": "https://la18hd.su/vivo/canales.php?stream=foxone1"
+      },
+      {
+        "label": "Canal 5",
+        "url": "https://la18hd.su/vivo/canales.php?stream=canal5"
+      },
+      {
+        "label": "TUDN MX",
+        "url": "https://la18hd.su/vivo/canales.php?stream=tudn_mx"
+      },
+      {
+        "label": "Tudnusatv",
+        "url": "https://www.golperutv.xyz/sw3.html?get=https://www.golperutv.xyz/repro/tudnusatv.html"
+      },
+      {
+        "label": "Canal5mx",
+        "url": "https://fubolazo.com/drm/canal5mx.php"
+      },
+      {
+        "label": "Univisión",
+        "url": "https://la18hd.su/vivo/canales.php?stream=univision"
+      }
+    ],
+    "url": "https://la18hd.su/vivo/canales.php?stream=azteca7"
+  },
+  {
+    "id": "evt-nba-blazers-jazz",
+    "team1": "Portland Trail Blazers",
+    "team2": "Utah Jazz",
+    "score": "",
+    "title": "NBA: Portland Trail Blazers vs Utah Jazz",
+    "competition": "NBA",
+    "date": "2026-12-03",
+    "startTime": "22:00",
+    "endTime": "23:59",
+    "status": "envivo",
+    "channelLabel": "Nba 03",
+    "signals": [
+      {
+        "label": "Nba 03",
+        "url": "https://la18hd.su/vivo/canales.php?stream=nba03"
+      }
+    ],
+    "url": "https://la18hd.su/vivo/canales.php?stream=nba03"
+  },
+  {
+    "id": "evt-nhl-kraken-stars",
+    "team1": "Seattle Kraken",
+    "team2": "Dallas Stars",
+    "score": "",
+    "title": "NHL: Seattle Kraken vs Dallas Stars",
+    "competition": "NHL",
+    "date": "2026-12-03",
+    "startTime": "22:00",
+    "endTime": "23:59",
+    "status": "envivo",
+    "channelLabel": "Disney 13",
+    "signals": [
+      {
+        "label": "Disney 13",
+        "url": "https://la18hd.su/vivo/canales.php?stream=disney13"
+      }
+    ],
+    "url": "https://la18hd.su/vivo/canales.php?stream=disney13"
+  },
+  {
+    "id": "evt-nhl-kings-wild",
+    "team1": "Los Angeles Kings",
+    "team2": "Minnesota Wild",
+    "score": "",
+    "title": "NHL: Los Angeles Kings vs Minnesota Wild",
+    "competition": "NHL",
+    "date": "2026-12-03",
+    "startTime": "22:00",
+    "endTime": "23:59",
+    "status": "envivo",
+    "channelLabel": "Disney 14",
+    "signals": [
+      {
+        "label": "Disney 14",
+        "url": "https://la18hd.su/vivo/canales.php?stream=disney14"
+      }
+    ],
+    "url": "https://la18hd.su/vivo/canales.php?stream=disney14"
+  },
+  {
+    "id": "evt-nhl-knights-mammoth",
+    "team1": "Vegas Golden Knights",
+    "team2": "Utah Mammoth",
+    "score": "",
+    "title": "NHL: Vegas Golden Knights vs Utah Mammoth",
+    "competition": "NHL",
+    "date": "2026-12-03",
+    "startTime": "22:00",
+    "endTime": "23:59",
+    "status": "envivo",
+    "channelLabel": "Disney 15",
+    "signals": [
+      {
+        "label": "Disney 15",
+        "url": "https://la18hd.su/vivo/canales.php?stream=disney15"
+      }
+    ],
+    "url": "https://la18hd.su/vivo/canales.php?stream=disney15"
+  },
+  {
+    "id": "evt-nhl-flames-sabres",
+    "team1": "Calgary Flames",
+    "team2": "Buffalo Sabres",
+    "score": "",
+    "title": "NHL: Calgary Flames vs Buffalo Sabres",
+    "competition": "NHL",
+    "date": "2026-12-03",
+    "startTime": "20:00",
+    "endTime": "21:50",
+    "status": "finalizado",
+    "channelLabel": "Disney 10",
+    "signals": [
+      {
+        "label": "Disney 10",
+        "url": "https://la18hd.su/vivo/canales.php?stream=disney10"
+      }
+    ],
+    "url": "https://la18hd.su/vivo/canales.php?stream=disney10"
+  },
+  {
+    "id": "evt-nhl-oilers-capitals",
+    "team1": "Edmonton Oilers",
+    "team2": "Washington Capitals",
+    "score": "",
+    "title": "NHL: Edmonton Oilers vs Washington Capitals",
+    "competition": "NHL",
+    "date": "2026-12-03",
+    "startTime": "20:00",
+    "endTime": "21:50",
+    "status": "finalizado",
+    "channelLabel": "Disney 11",
+    "signals": [
+      {
+        "label": "Disney 11",
+        "url": "https://la18hd.su/vivo/canales.php?stream=disney11"
+      }
+    ],
+    "url": "https://la18hd.su/vivo/canales.php?stream=disney11"
+  },
+  {
+    "id": "evt-nhl-predators-blackhawks",
+    "team1": "Nashville Predators",
+    "team2": "Chicago Blackhawks",
+    "score": "",
+    "title": "NHL: Nashville Predators vs Chicago Blackhawks",
+    "competition": "NHL",
+    "date": "2026-12-03",
+    "startTime": "20:00",
+    "endTime": "21:50",
+    "status": "finalizado",
+    "channelLabel": "Disney 12",
+    "signals": [
+      {
+        "label": "Disney 12",
+        "url": "https://la18hd.su/vivo/canales.php?stream=disney12"
+      }
+    ],
+    "url": "https://la18hd.su/vivo/canales.php?stream=disney12"
+  }
+]
