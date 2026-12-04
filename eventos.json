@@ -1,583 +1,531 @@
 [
   {
-    "id": "evt-20261204-01",
-    "time": "08:00",
-    "league": "World Cup - U17",
-    "category": "Fútbol",
-    "home": "Mali Sub-17",
-    "away": "Venezuela Sub-17",
-    "homeColor": "#10b981",
-    "awayColor": "#eab308",
-    "status": "LIVE",
+    "id": "wc-u17-mali-vs-venezuela-20261204",
+    "team1": "Mali Sub-17",
+    "team2": "Venezuela Sub-17",
+    "logo1": "",
+    "logo2": "",
+    "competition": "World Cup - U17",
     "score": "",
-    "channels": [
+    "date": "2026-12-04",
+    "startTime": "08:00",
+    "endTime": "10:00",
+    "signals": [
       {
-        "name": "DSports 2",
-        "url": "https://la18hd.su/vivo/canales.php?stream=dsports2",
-        "quality": "720p"
+        "label": "DSports 2",
+        "url": "https://la18hd.su/vivo/canales.php?stream=dsports2"
       },
       {
-        "name": "DSports 2 (GolPeru)",
-        "url": "https://www.golperutv.xyz/sw3.html?get=https://www.golperutv.xyz/repro/dsports2.html",
-        "quality": "720p"
+        "label": "DSports 2 (Op 2)",
+        "url": "https://www.golperutv.xyz/sw3.html?get=https://www.golperutv.xyz/repro/dsports2.html"
       },
       {
-        "name": "Dsports2 Op 2",
-        "url": "https://la18hd.su/vivo/canales.php?stream=dsports2_op2",
-        "quality": "720p"
+        "label": "DSports 2 (Op 3)",
+        "url": "https://la18hd.su/vivo/canales.php?stream=dsports2_op2"
       },
       {
-        "name": "Fox Sports 2",
-        "url": "https://la18hd.su/vivo/canales.php?stream=foxsports2_usa",
-        "quality": "720p"
+        "label": "Fox Sports 2",
+        "url": "https://la18hd.su/vivo/canales.php?stream=foxsports2_usa"
       }
     ]
   },
   {
-    "id": "evt-20261204-02",
-    "time": "08:00",
-    "league": "Formula 1: Abu Dhabi Grand Prix",
-    "category": "NBA/Otros",
-    "home": "2nd Practice",
-    "away": "Abu Dhabi GP",
-    "homeColor": "#3b82f6",
-    "awayColor": "#ef4444",
-    "status": "LIVE",
+    "id": "f1-abu-dhabi-gp-2nd-practice-20261204",
+    "team1": "Abu Dhabi Grand Prix",
+    "team2": "2nd Practice",
+    "logo1": "",
+    "logo2": "",
+    "competition": "Formula 1",
     "score": "",
-    "channels": [
+    "date": "2026-12-04",
+    "startTime": "08:00",
+    "endTime": "09:30",
+    "signals": [
       {
-        "name": "Disney 1",
-        "url": "https://la18hd.su/vivo/canales.php?stream=disney1",
-        "quality": "720p"
+        "label": "Disney 1",
+        "url": "https://la18hd.su/vivo/canales.php?stream=disney1"
       },
       {
-        "name": "Fox Sports",
-        "url": "https://la18hd.su/vivo/canales.php?stream=foxsports",
-        "quality": "720p"
+        "label": "Fox Sports",
+        "url": "https://la18hd.su/vivo/canales.php?stream=foxsports"
       },
       {
-        "name": "Disney 2",
-        "url": "https://la18hd.su/vivo/canales.php?stream=disney2",
-        "quality": "720p"
+        "label": "Disney 2",
+        "url": "https://la18hd.su/vivo/canales.php?stream=disney2"
       }
     ]
   },
   {
-    "id": "evt-20261204-03",
-    "time": "10:15",
-    "league": "Pro League",
-    "category": "Fútbol",
-    "home": "Al-Ahli Jeddah",
-    "away": "Al-Faisaly FC",
-    "homeColor": "#10b981",
-    "awayColor": "#3b82f6",
-    "status": "UPCOMING",
+    "id": "pro-league-al-ahli-vs-al-faisaly-20261204",
+    "team1": "Al-Ahli Jeddah",
+    "team2": "Al-Faisaly FC",
+    "logo1": "",
+    "logo2": "",
+    "competition": "Pro League",
     "score": "",
-    "channels": [
+    "date": "2026-12-04",
+    "startTime": "10:15",
+    "endTime": "12:15",
+    "signals": [
       {
-        "name": "Fox Deportes",
-        "url": "https://la18hd.su/vivo/canales.php?stream=foxdeportes",
-        "quality": "720p"
+        "label": "Fox Deportes",
+        "url": "https://la18hd.su/vivo/canales.php?stream=foxdeportes"
       },
       {
-        "name": "Sportv 2",
-        "url": "https://la18hd.su/vivo/canales.php?stream=sportv2",
-        "quality": "720p"
+        "label": "Sportv 2",
+        "url": "https://la18hd.su/vivo/canales.php?stream=sportv2"
       },
       {
-        "name": "Foxdeportestv",
-        "url": "https://www.golperutv.xyz/sw3.html?get=https://www.golperutv.xyz/repro/foxdeportestv.html",
-        "quality": "720p"
+        "label": "Foxdeportestv",
+        "url": "https://www.golperutv.xyz/sw3.html?get=https://www.golperutv.xyz/repro/foxdeportestv.html"
       },
       {
-        "name": "Foxone",
-        "url": "https://fubolazo.com/drm/foxone.php",
-        "quality": "720p"
+        "label": "Foxone",
+        "url": "https://fubolazo.com/drm/foxone.php"
       }
     ]
   },
   {
-    "id": "evt-20261204-04",
-    "time": "11:00",
-    "league": "World Cup - U17",
-    "category": "Fútbol",
-    "home": "Japón Sub-17",
-    "away": "Colombia Sub-17",
-    "homeColor": "#f8fafc",
-    "awayColor": "#eab308",
-    "status": "UPCOMING",
+    "id": "wc-u17-japon-vs-colombia-20261204",
+    "team1": "Japón Sub-17",
+    "team2": "Colombia Sub-17",
+    "logo1": "",
+    "logo2": "",
+    "competition": "World Cup - U17",
     "score": "",
-    "channels": [
+    "date": "2026-12-04",
+    "startTime": "11:00",
+    "endTime": "13:00",
+    "signals": [
       {
-        "name": "Dsportsar",
-        "url": "https://la18hd.su/vivo/canales.php?stream=dsportsar",
-        "quality": "720p"
+        "label": "DSports AR",
+        "url": "https://la18hd.su/vivo/canales.php?stream=dsportsar"
       },
       {
-        "name": "Dsports Op 2",
-        "url": "https://la18hd.su/vivo/canales.php?stream=dsports_op2",
-        "quality": "720p"
+        "label": "DSports Op 2",
+        "url": "https://la18hd.su/vivo/canales.php?stream=dsports_op2"
       },
       {
-        "name": "Dsportstv",
-        "url": "https://www.golperutv.xyz/sw3.html?get=https://www.golperutv.xyz/repro/dsportstv.html",
-        "quality": "720p"
+        "label": "Dsportstv",
+        "url": "https://www.golperutv.xyz/sw3.html?get=https://www.golperutv.xyz/repro/dsportstv.html"
       },
       {
-        "name": "DSports",
-        "url": "https://la18hd.su/vivo/canales.php?stream=dsports",
-        "quality": "720p"
+        "label": "DSports",
+        "url": "https://la18hd.su/vivo/canales.php?stream=dsports"
       }
     ]
   },
   {
-    "id": "evt-20261204-05",
-    "time": "12:00",
-    "league": "Süper Lig",
-    "category": "Fútbol",
-    "home": "Galatasaray",
-    "away": "Rizespor",
-    "homeColor": "#ef4444",
-    "awayColor": "#10b981",
-    "status": "UPCOMING",
+    "id": "super-lig-galatasaray-vs-rizespor-20261204",
+    "team1": "Galatasaray",
+    "team2": "Rizespor",
+    "logo1": "",
+    "logo2": "",
+    "competition": "Süper Lig",
     "score": "",
-    "channels": [
+    "date": "2026-12-04",
+    "startTime": "12:00",
+    "endTime": "14:00",
+    "signals": [
       {
-        "name": "Disney 3",
-        "url": "https://la18hd.su/vivo/canales.php?stream=disney3",
-        "quality": "720p"
+        "label": "Disney 3",
+        "url": "https://la18hd.su/vivo/canales.php?stream=disney3"
       },
       {
-        "name": "BeIN Sports Español",
-        "url": "https://la18hd.su/vivo/canales.php?stream=beinsportes",
-        "quality": "720p"
+        "label": "BeIN Sports Español",
+        "url": "https://la18hd.su/vivo/canales.php?stream=beinsportes"
       },
       {
-        "name": "ESPN 2",
-        "url": "https://la18hd.su/vivo/canales.php?stream=espn2mx",
-        "quality": "720p"
+        "label": "ESPN 2",
+        "url": "https://la18hd.su/vivo/canales.php?stream=espn2mx"
       }
     ]
   },
   {
-    "id": "evt-20261204-06",
-    "time": "12:30",
-    "league": "2. Bundesliga",
-    "category": "Fútbol",
-    "home": "Arminia Bielefeld",
-    "away": "Dynamo Dresden",
-    "homeColor": "#3b82f6",
-    "awayColor": "#eab308",
-    "status": "UPCOMING",
+    "id": "2-bundesliga-arminia-vs-dynamo-dresden-20261204",
+    "team1": "Arminia Bielefeld",
+    "team2": "Dynamo Dresden",
+    "logo1": "",
+    "logo2": "",
+    "competition": "2. Bundesliga",
     "score": "",
-    "channels": [
+    "date": "2026-12-04",
+    "startTime": "12:30",
+    "endTime": "14:30",
+    "signals": [
       {
-        "name": "Disney 4",
-        "url": "https://la18hd.su/vivo/canales.php?stream=disney4",
-        "quality": "720p"
+        "label": "Disney 4",
+        "url": "https://la18hd.su/vivo/canales.php?stream=disney4"
       },
       {
-        "name": "Fox Sports 2",
-        "url": "https://la18hd.su/vivo/canales.php?stream=foxsports2",
-        "quality": "720p"
+        "label": "Fox Sports 2",
+        "url": "https://la18hd.su/vivo/canales.php?stream=foxsports2"
       }
     ]
   },
   {
-    "id": "evt-20261204-07",
-    "time": "12:30",
-    "league": "2. Bundesliga",
-    "category": "Fútbol",
-    "home": "Energie Cottbus",
-    "away": "VfL Osnabrück",
-    "homeColor": "#ef4444",
-    "awayColor": "#a855f7",
-    "status": "UPCOMING",
+    "id": "2-bundesliga-cottbus-vs-osnabruck-20261204",
+    "team1": "Energie Cottbus",
+    "team2": "VfL Osnabrück",
+    "logo1": "",
+    "logo2": "",
+    "competition": "2. Bundesliga",
     "score": "",
-    "channels": [
+    "date": "2026-12-04",
+    "startTime": "12:30",
+    "endTime": "14:30",
+    "signals": [
       {
-        "name": "Disney 5",
-        "url": "https://la18hd.su/vivo/canales.php?stream=disney5",
-        "quality": "720p"
+        "label": "Disney 5",
+        "url": "https://la18hd.su/vivo/canales.php?stream=disney5"
       }
     ]
   },
   {
-    "id": "evt-20261204-08",
-    "time": "14:00",
-    "league": "Eredivisie",
-    "category": "Fútbol",
-    "home": "Telstar",
-    "away": "Groningen",
-    "homeColor": "#f97316",
-    "awayColor": "#10b981",
-    "status": "UPCOMING",
+    "id": "eredivisie-telstar-vs-groningen-20261204",
+    "team1": "Telstar",
+    "team2": "Groningen",
+    "logo1": "",
+    "logo2": "",
+    "competition": "Eredivisie",
     "score": "",
-    "channels": [
+    "date": "2026-12-04",
+    "startTime": "14:00",
+    "endTime": "16:00",
+    "signals": [
       {
-        "name": "ESPN 2 NL",
-        "url": "https://la18hd.su/vivo/canales.php?stream=espn2_nl",
-        "quality": "720p"
+        "label": "ESPN 2 NL",
+        "url": "https://la18hd.su/vivo/canales.php?stream=espn2_nl"
       }
     ]
   },
   {
-    "id": "evt-20261204-09",
-    "time": "14:30",
-    "league": "Bundesliga",
-    "category": "Fútbol",
-    "home": "Bayern Múnich",
-    "away": "SC Paderborn 07",
-    "homeColor": "#ef4444",
-    "awayColor": "#3b82f6",
-    "status": "UPCOMING",
+    "id": "bundesliga-bayern-vs-paderborn-20261204",
+    "team1": "Bayern Múnich",
+    "team2": "SC Paderborn 07",
+    "logo1": "",
+    "logo2": "",
+    "competition": "Bundesliga",
     "score": "",
-    "channels": [
+    "date": "2026-12-04",
+    "startTime": "14:30",
+    "endTime": "16:30",
+    "signals": [
       {
-        "name": "ESPN",
-        "url": "https://la18hd.su/vivo/canales.php?stream=espn",
-        "quality": "720p"
+        "label": "ESPN",
+        "url": "https://la18hd.su/vivo/canales.php?stream=espn"
       },
       {
-        "name": "Disney 6",
-        "url": "https://la18hd.su/vivo/canales.php?stream=disney6",
-        "quality": "720p"
+        "label": "Disney 6",
+        "url": "https://la18hd.su/vivo/canales.php?stream=disney6"
       },
       {
-        "name": "Espnmovil",
-        "url": "https://www.golperutv.xyz/sw3.html?get=https://www.golperutv.xyz/repro/espnmovil.html",
-        "quality": "720p"
+        "label": "Espnmovil",
+        "url": "https://www.golperutv.xyz/sw3.html?get=https://www.golperutv.xyz/repro/espnmovil.html"
       },
       {
-        "name": "Sportv",
-        "url": "https://la18hd.su/vivo/canales.php?stream=sportv",
-        "quality": "720p"
+        "label": "Sportv",
+        "url": "https://la18hd.su/vivo/canales.php?stream=sportv"
       },
       {
-        "name": "Universo",
-        "url": "https://la18hd.su/vivo/canales.php?stream=universo",
-        "quality": "720p"
+        "label": "Universo",
+        "url": "https://la18hd.su/vivo/canales.php?stream=universo"
       }
     ]
   },
   {
-    "id": "evt-20261204-10",
-    "time": "14:30",
-    "league": "FA Cup",
-    "category": "Fútbol",
-    "home": "Wimborne Town",
-    "away": "Bradford",
-    "homeColor": "#10b981",
-    "awayColor": "#881337",
-    "status": "UPCOMING",
+    "id": "fa-cup-wimborne-vs-bradford-20261204",
+    "team1": "Wimborne Town",
+    "team2": "Bradford",
+    "logo1": "",
+    "logo2": "",
+    "competition": "FA Cup",
     "score": "",
-    "channels": [
+    "date": "2026-12-04",
+    "startTime": "14:30",
+    "endTime": "16:30",
+    "signals": [
       {
-        "name": "Tntsports1uk",
-        "url": "https://fubolazo.com/drm/tntsports1uk.php",
-        "quality": "720p"
+        "label": "TNT Sports 1 UK",
+        "url": "https://fubolazo.com/drm/tntsports1uk.php"
       }
     ]
   },
   {
-    "id": "evt-20261204-11",
-    "time": "14:45",
-    "league": "Ligue 1",
-    "category": "Fútbol",
-    "home": "Toulouse",
-    "away": "París Saint-Germain",
-    "homeColor": "#a855f7",
-    "awayColor": "#1e3a8a",
-    "status": "UPCOMING",
+    "id": "ligue-1-toulouse-vs-psg-20261204",
+    "team1": "Toulouse",
+    "team2": "París Saint-Germain",
+    "logo1": "",
+    "logo2": "",
+    "competition": "Ligue 1",
     "score": "",
-    "channels": [
+    "date": "2026-12-04",
+    "startTime": "14:45",
+    "endTime": "16:45",
+    "signals": [
       {
-        "name": "Disney 7",
-        "url": "https://la18hd.su/vivo/canales.php?stream=disney7",
-        "quality": "720p"
+        "label": "Disney 7",
+        "url": "https://la18hd.su/vivo/canales.php?stream=disney7"
       },
       {
-        "name": "ESPN 2",
-        "url": "https://la18hd.su/vivo/canales.php?stream=espn2",
-        "quality": "720p"
+        "label": "ESPN 2",
+        "url": "https://la18hd.su/vivo/canales.php?stream=espn2"
       },
       {
-        "name": "Espn2tv",
-        "url": "https://www.golperutv.xyz/sw3.html?get=https://www.golperutv.xyz/repro/espn2tv.html",
-        "quality": "720p"
+        "label": "Espn2tv",
+        "url": "https://www.golperutv.xyz/sw3.html?get=https://www.golperutv.xyz/repro/espn2tv.html"
       }
     ]
   },
   {
-    "id": "evt-20261204-12",
-    "time": "14:45",
-    "league": "Serie A",
-    "category": "Fútbol",
-    "home": "Bologna",
-    "away": "Roma",
-    "homeColor": "#dc2626",
-    "awayColor": "#eab308",
-    "status": "UPCOMING",
+    "id": "serie-a-bologna-vs-roma-20261204",
+    "team1": "Bologna",
+    "team2": "Roma",
+    "logo1": "",
+    "logo2": "",
+    "competition": "Serie A",
     "score": "",
-    "channels": [
+    "date": "2026-12-04",
+    "startTime": "14:45",
+    "endTime": "16:45",
+    "signals": [
       {
-        "name": "Disney 8",
-        "url": "https://la18hd.su/vivo/canales.php?stream=disney8",
-        "quality": "720p"
+        "label": "Disney 8",
+        "url": "https://la18hd.su/vivo/canales.php?stream=disney8"
       }
     ]
   },
   {
-    "id": "evt-20261204-13",
-    "time": "15:00",
-    "league": "Friendlies Women",
-    "category": "Fútbol",
-    "home": "España Femenil",
-    "away": "Venezuela Femenil",
-    "homeColor": "#ef4444",
-    "awayColor": "#881337",
-    "status": "UPCOMING",
+    "id": "friendlies-women-espana-vs-venezuela-20261204",
+    "team1": "España Femenil",
+    "team2": "Venezuela Femenil",
+    "logo1": "",
+    "logo2": "",
+    "competition": "Friendlies Women",
     "score": "",
-    "channels": [
+    "date": "2026-12-04",
+    "startTime": "15:00",
+    "endTime": "17:00",
+    "signals": [
       {
-        "name": "ESPN 2",
-        "url": "https://la18hd.su/vivo/canales.php?stream=espn2mx",
-        "quality": "720p"
+        "label": "ESPN 2",
+        "url": "https://la18hd.su/vivo/canales.php?stream=espn2mx"
       }
     ]
   },
   {
-    "id": "evt-20261204-14",
-    "time": "15:00",
-    "league": "LaLiga",
-    "category": "Fútbol",
-    "home": "Alavés",
-    "away": "Espanyol",
-    "homeColor": "#3b82f6",
-    "awayColor": "#f8fafc",
-    "status": "UPCOMING",
+    "id": "laliga-alaves-vs-espanyol-20261204",
+    "team1": "Alavés",
+    "team2": "Espanyol",
+    "logo1": "",
+    "logo2": "",
+    "competition": "LaLiga",
     "score": "",
-    "channels": [
+    "date": "2026-12-04",
+    "startTime": "15:00",
+    "endTime": "17:00",
+    "signals": [
       {
-        "name": "ESPN 3",
-        "url": "https://la18hd.su/vivo/canales.php?stream=espn3",
-        "quality": "720p"
+        "label": "ESPN 3",
+        "url": "https://la18hd.su/vivo/canales.php?stream=espn3"
       },
       {
-        "name": "Disney 9",
-        "url": "https://la18hd.su/vivo/canales.php?stream=disney9",
-        "quality": "720p"
+        "label": "Disney 9",
+        "url": "https://la18hd.su/vivo/canales.php?stream=disney9"
       },
       {
-        "name": "Espn3tv",
-        "url": "https://www.golperutv.xyz/sw3.html?get=https://www.golperutv.xyz/repro/espn3tv.html",
-        "quality": "720p"
+        "label": "Espn3tv",
+        "url": "https://www.golperutv.xyz/sw3.html?get=https://www.golperutv.xyz/repro/espn3tv.html"
       },
       {
-        "name": "ESPN Deportes",
-        "url": "https://la18hd.su/vivo/canales.php?stream=espndeportes",
-        "quality": "720p"
+        "label": "ESPN Deportes",
+        "url": "https://la18hd.su/vivo/canales.php?stream=espndeportes"
       }
     ]
   },
   {
-    "id": "evt-20261204-15",
-    "time": "15:00",
-    "league": "Championship",
-    "category": "Fútbol",
-    "home": "Sheffield Utd",
-    "away": "West Ham",
-    "homeColor": "#ef4444",
-    "awayColor": "#881337",
-    "status": "UPCOMING",
+    "id": "championship-sheffield-utd-vs-west-ham-20261204",
+    "team1": "Sheffield Utd",
+    "team2": "West Ham",
+    "logo1": "",
+    "logo2": "",
+    "competition": "Championship",
     "score": "",
-    "channels": [
+    "date": "2026-12-04",
+    "startTime": "15:00",
+    "endTime": "17:00",
+    "signals": [
       {
-        "name": "Fox Sports 2",
-        "url": "https://la18hd.su/vivo/canales.php?stream=foxsports2",
-        "quality": "720p"
+        "label": "Fox Sports 2",
+        "url": "https://la18hd.su/vivo/canales.php?stream=foxsports2"
       },
       {
-        "name": "Disney 10",
-        "url": "https://la18hd.su/vivo/canales.php?stream=disney10",
-        "quality": "720p"
+        "label": "Disney 10",
+        "url": "https://la18hd.su/vivo/canales.php?stream=disney10"
       }
     ]
   },
   {
-    "id": "evt-20261204-16",
-    "time": "15:15",
-    "league": "Primeira Liga",
-    "category": "Fútbol",
-    "home": "Sporting de Lisboa",
-    "away": "Maritimo",
-    "homeColor": "#10b981",
-    "awayColor": "#dc2626",
-    "status": "UPCOMING",
+    "id": "primeira-liga-sporting-vs-maritimo-20261204",
+    "team1": "Sporting de Lisboa",
+    "team2": "Maritimo",
+    "logo1": "",
+    "logo2": "",
+    "competition": "Primeira Liga",
     "score": "",
-    "channels": [
+    "date": "2026-12-04",
+    "startTime": "15:15",
+    "endTime": "17:15",
+    "signals": [
       {
-        "name": "Clarosports 1",
-        "url": "https://fubolazo.com/drm/clarosports1.php",
-        "quality": "720p"
+        "label": "Claro Sports 1",
+        "url": "https://fubolazo.com/drm/clarosports1.php"
       },
       {
-        "name": "DSports 2",
-        "url": "https://la18hd.su/vivo/canales.php?stream=dsports2",
-        "quality": "720p"
+        "label": "DSports 2",
+        "url": "https://la18hd.su/vivo/canales.php?stream=dsports2"
       },
       {
-        "name": "DSports 2 (GolPeru)",
-        "url": "https://www.golperutv.xyz/sw3.html?get=https://www.golperutv.xyz/repro/dsports2.html",
-        "quality": "720p"
+        "label": "DSports 2 (Op 2)",
+        "url": "https://www.golperutv.xyz/sw3.html?get=https://www.golperutv.xyz/repro/dsports2.html"
       },
       {
-        "name": "Dsports2 Op 2",
-        "url": "https://la18hd.su/vivo/canales.php?stream=dsports2_op2",
-        "quality": "720p"
+        "label": "DSports 2 (Op 3)",
+        "url": "https://la18hd.su/vivo/canales.php?stream=dsports2_op2"
       }
     ]
   },
   {
-    "id": "evt-20261204-17",
-    "time": "19:00",
-    "league": "NBA",
-    "category": "NBA/Otros",
-    "home": "Atlanta Hawks",
-    "away": "Philadelphia 76ers",
-    "homeColor": "#ef4444",
-    "awayColor": "#3b82f6",
-    "status": "UPCOMING",
+    "id": "nba-hawks-vs-76ers-20261204",
+    "team1": "Atlanta Hawks",
+    "team2": "Philadelphia 76ers",
+    "logo1": "",
+    "logo2": "",
+    "competition": "NBA",
     "score": "",
-    "channels": [
+    "date": "2026-12-04",
+    "startTime": "19:00",
+    "endTime": "21:30",
+    "signals": [
       {
-        "name": "Nba 01",
-        "url": "https://la18hd.su/vivo/canales.php?stream=nba01",
-        "quality": "720p"
+        "label": "NBA 01",
+        "url": "https://la18hd.su/vivo/canales.php?stream=nba01"
       }
     ]
   },
   {
-    "id": "evt-20261204-18",
-    "time": "19:00",
-    "league": "NHL",
-    "category": "NBA/Otros",
-    "home": "New York Islanders",
-    "away": "San Jose Sharks",
-    "homeColor": "#3b82f6",
-    "awayColor": "#06b6d4",
-    "status": "UPCOMING",
+    "id": "nhl-islanders-vs-sharks-20261204",
+    "team1": "New York Islanders",
+    "team2": "San Jose Sharks",
+    "logo1": "",
+    "logo2": "",
+    "competition": "NHL",
     "score": "",
-    "channels": [
+    "date": "2026-12-04",
+    "startTime": "19:00",
+    "endTime": "21:30",
+    "signals": [
       {
-        "name": "Disney 11",
-        "url": "https://la18hd.su/vivo/canales.php?stream=disney11",
-        "quality": "720p"
+        "label": "Disney 11",
+        "url": "https://la18hd.su/vivo/canales.php?stream=disney11"
       }
     ]
   },
   {
-    "id": "evt-20261204-19",
-    "time": "20:00",
-    "league": "NHL",
-    "category": "NBA/Otros",
-    "home": "St. Louis Blues",
-    "away": "Chicago Blackhawks",
-    "homeColor": "#3b82f6",
-    "awayColor": "#ef4444",
-    "status": "UPCOMING",
+    "id": "nhl-blues-vs-blackhawks-20261204",
+    "team1": "St. Louis Blues",
+    "team2": "Chicago Blackhawks",
+    "logo1": "",
+    "logo2": "",
+    "competition": "NHL",
     "score": "",
-    "channels": [
+    "date": "2026-12-04",
+    "startTime": "20:00",
+    "endTime": "22:30",
+    "signals": [
       {
-        "name": "Disney 12",
-        "url": "https://la18hd.su/vivo/canales.php?stream=disney12",
-        "quality": "720p"
+        "label": "Disney 12",
+        "url": "https://la18hd.su/vivo/canales.php?stream=disney12"
       }
     ]
   },
   {
-    "id": "evt-20261204-20",
-    "time": "20:30",
-    "league": "Liga 1",
-    "category": "Fútbol",
-    "home": "Universitario",
-    "away": "Sport Huancayo",
-    "homeColor": "#f8fafc",
-    "awayColor": "#ef4444",
-    "status": "UPCOMING",
+    "id": "liga-1-universitario-vs-sport-huancayo-20261204",
+    "team1": "Universitario",
+    "team2": "Sport Huancayo",
+    "logo1": "",
+    "logo2": "",
+    "competition": "Liga 1",
     "score": "",
-    "channels": [
+    "date": "2026-12-04",
+    "startTime": "20:30",
+    "endTime": "22:30",
+    "signals": [
       {
-        "name": "Liga1 MAX",
-        "url": "https://la18hd.su/vivo/canales.php?stream=liga1max",
-        "quality": "720p"
+        "label": "Liga1 MAX",
+        "url": "https://la18hd.su/vivo/canales.php?stream=liga1max"
       },
       {
-        "name": "Liga1max Op 2",
-        "url": "https://la18hd.su/vivo/canales.php?stream=liga1max_op2",
-        "quality": "720p"
+        "label": "Liga1 MAX (Op 2)",
+        "url": "https://la18hd.su/vivo/canales.php?stream=liga1max_op2"
       },
       {
-        "name": "Liga1maxtv",
-        "url": "https://www.golperutv.xyz/sw3.html?get=https://www.golperutv.xyz/repro/liga1maxtv.html",
-        "quality": "720p"
+        "label": "Liga1maxtv",
+        "url": "https://www.golperutv.xyz/sw3.html?get=https://www.golperutv.xyz/repro/liga1maxtv.html"
       }
     ]
   },
   {
-    "id": "evt-20261204-21",
-    "time": "21:00",
-    "league": "NHL",
-    "category": "NBA/Otros",
-    "home": "Vancouver Canucks",
-    "away": "Buffalo Sabres",
-    "homeColor": "#10b981",
-    "awayColor": "#eab308",
-    "status": "UPCOMING",
+    "id": "nhl-canucks-vs-sabres-20261204",
+    "team1": "Vancouver Canucks",
+    "team2": "Buffalo Sabres",
+    "logo1": "",
+    "logo2": "",
+    "competition": "NHL",
     "score": "",
-    "channels": [
+    "date": "2026-12-04",
+    "startTime": "21:00",
+    "endTime": "23:30",
+    "signals": [
       {
-        "name": "Disney 13",
-        "url": "https://la18hd.su/vivo/canales.php?stream=disney13",
-        "quality": "720p"
+        "label": "Disney 13",
+        "url": "https://la18hd.su/vivo/canales.php?stream=disney13"
       }
     ]
   },
   {
-    "id": "evt-20261204-22",
-    "time": "21:30",
-    "league": "NBA",
-    "category": "NBA/Otros",
-    "home": "Dallas Mavericks",
-    "away": "San Antonio Spurs",
-    "homeColor": "#3b82f6",
-    "awayColor": "#94a3b8",
-    "status": "UPCOMING",
+    "id": "nba-mavericks-vs-spurs-20261204",
+    "team1": "Dallas Mavericks",
+    "team2": "San Antonio Spurs",
+    "logo1": "",
+    "logo2": "",
+    "competition": "NBA",
     "score": "",
-    "channels": [
+    "date": "2026-12-04",
+    "startTime": "21:30",
+    "endTime": "23:59",
+    "signals": [
       {
-        "name": "Nba 02",
-        "url": "https://la18hd.su/vivo/canales.php?stream=nba02",
-        "quality": "720p"
+        "label": "NBA 02",
+        "url": "https://la18hd.su/vivo/canales.php?stream=nba02"
       }
     ]
   },
   {
-    "id": "evt-20261204-23",
-    "time": "22:00",
-    "league": "NHL",
-    "category": "NBA/Otros",
-    "home": "Anaheim Ducks",
-    "away": "Seattle Kraken",
-    "homeColor": "#f97316",
-    "awayColor": "#06b6d4",
-    "status": "UPCOMING",
+    "id": "nhl-ducks-vs-kraken-20261204",
+    "team1": "Anaheim Ducks",
+    "team2": "Seattle Kraken",
+    "logo1": "",
+    "logo2": "",
+    "competition": "NHL",
     "score": "",
-    "channels": [
+    "date": "2026-12-04",
+    "startTime": "22:00",
+    "endTime": "00:30",
+    "signals": [
       {
-        "name": "Disney 14",
-        "url": "https://la18hd.su/vivo/canales.php?stream=disney14",
-        "quality": "720p"
+        "label": "Disney 14",
+        "url": "https://la18hd.su/vivo/canales.php?stream=disney14"
       }
     ]
   }
