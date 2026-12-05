@@ -33,8 +33,9 @@
           colors: {
             tvbg: '#05070d',
             tvrail: '#070a12',
-            tvsurface: '#0f1422',
-            tvcard: '#131a2c',
+            tvsurface: '#0d1324',
+            tvcard: '#121a30',
+            tvaccent: '#00d2ff',
             tvblue: '#2f6bff',
           }
         }
@@ -93,8 +94,8 @@
       width: 78px;
       min-width: 78px;
       height: 100vh;
-      background: linear-gradient(180deg, #070b14 0%, #05070d 100%);
-      border-right: 1px solid rgba(255, 255, 255, 0.06);
+      background: linear-gradient(180deg, #070c18 0%, #05070d 100%);
+      border-right: 1px solid rgba(255, 255, 255, 0.07);
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -115,56 +116,64 @@
     .tv-hero {
       position: relative;
       width: 100%;
-      min-height: 44vh;
-      max-height: 54vh;
+      min-height: 45vh;
+      max-height: 55vh;
       display: flex;
       align-items: flex-end;
       overflow: hidden;
-      background: radial-gradient(circle at 72% 35%, rgba(47, 107, 255, 0.22), transparent 55%),
-                  linear-gradient(90deg, #05070d 0%, rgba(5, 7, 13, 0.88) 44%, rgba(5, 7, 13, 0.35) 100%);
+      background:
+        radial-gradient(circle at 78% 30%, rgba(0, 210, 255, 0.22), transparent 48%),
+        radial-gradient(circle at 58% 65%, rgba(47, 107, 255, 0.28), transparent 55%),
+        linear-gradient(90deg, #05070d 0%, rgba(5, 7, 13, 0.9) 46%, rgba(5, 7, 13, 0.35) 100%);
     }
 
     .tv-hero-vignette {
       position: absolute;
       inset: 0;
       background:
-        linear-gradient(90deg, #05070d 0%, rgba(5, 7, 13, 0.84) 42%, rgba(5, 7, 13, 0.22) 100%),
-        linear-gradient(180deg, rgba(5, 7, 13, 0.35) 0%, transparent 32%, #05070d 100%);
+        linear-gradient(90deg, #05070d 0%, rgba(5, 7, 13, 0.86) 44%, rgba(5, 7, 13, 0.22) 100%),
+        linear-gradient(180deg, rgba(5, 7, 13, 0.4) 0%, transparent 32%, #05070d 100%);
       pointer-events: none;
       z-index: 2;
     }
 
     .jp-logo-box {
-      background: linear-gradient(180deg, #f8fafc 0%, #e5e7eb 100%);
+      background: linear-gradient(180deg, #f8fafc 0%, #e2e8f0 100%);
       color: #0f172a;
-      border-radius: 14px;
+      border-radius: 16px;
       display: flex;
       align-items: center;
       justify-content: center;
       overflow: hidden;
-      border: 2px solid rgba(255, 255, 255, 0.12);
+      border: 2px solid rgba(255, 255, 255, 0.14);
+      transition: transform 0.16s ease, border-color 0.16s ease;
+    }
+
+    .jp-logo-box:hover {
+      transform: translateY(-2px);
+      border-color: rgba(56, 189, 248, 0.65);
     }
 
     .jp-logo-box.is-active {
-      border-color: #38bdf8;
-      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.35);
+      border-color: #00d2ff;
+      box-shadow: 0 0 0 2px rgba(0, 210, 255, 0.38);
     }
 
     .match-card-bg {
-      background: linear-gradient(180deg, #0e1c42 0%, #09122b 65%, #070d20 100%);
+      background: linear-gradient(160deg, #101f4a 0%, #0a132e 65%, #070d20 100%);
       border: 1px solid rgba(56, 189, 248, 0.22);
       box-shadow: 0 8px 24px rgba(3, 8, 24, 0.75);
     }
 
     .match-card-active {
-      background: linear-gradient(180deg, #13275c 0%, #0c193d 65%, #081129 100%);
-      border: 2px solid #38bdf8;
-      box-shadow: 0 0 22px rgba(56, 189, 248, 0.35);
+      background: linear-gradient(160deg, #152b66 0%, #0c193d 65%, #081129 100%);
+      border: 2px solid #00d2ff;
+      box-shadow: 0 0 22px rgba(0, 210, 255, 0.35);
     }
 
     .remote-focused,
     :focus-visible {
-      outline: 3px solid #38bdf8 !important;
+      outline: 3px solid #00d2ff !important;
       outline-offset: 2px;
       box-shadow: 0 0 0 4px rgba(47, 107, 255, 0.45) !important;
       z-index: 15;
@@ -179,8 +188,8 @@
       border-radius: 18px;
       overflow: hidden;
       background: #000;
-      border: 2px solid rgba(56, 189, 248, 0.45);
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.9);
+      border: 2px solid rgba(0, 210, 255, 0.5);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.92);
       z-index: 45;
       cursor: pointer;
       transform: translateZ(0);
@@ -188,8 +197,8 @@
 
     .tv-player-floating.remote-focused,
     .tv-player-floating:focus-visible {
-      border-color: #38bdf8;
-      outline: 4px solid #38bdf8 !important;
+      border-color: #00d2ff;
+      outline: 4px solid #00d2ff !important;
       outline-offset: 3px;
       box-shadow: 0 0 0 6px rgba(47, 107, 255, 0.55), 0 20px 50px rgba(0, 0, 0, 0.95) !important;
       z-index: 48;
@@ -216,9 +225,9 @@
       align-items: center;
       justify-content: center;
       background:
-        radial-gradient(circle at 30% 25%, rgba(16, 185, 129, 0.22) 0%, transparent 55%),
-        radial-gradient(circle at 75% 75%, rgba(6, 182, 212, 0.2) 0%, transparent 60%),
-        radial-gradient(circle at center, #082923 0%, #051614 70%, #020a09 100%);
+        radial-gradient(circle at 30% 25%, rgba(0, 210, 255, 0.2) 0%, transparent 55%),
+        radial-gradient(circle at 75% 75%, rgba(47, 107, 255, 0.22) 0%, transparent 60%),
+        radial-gradient(circle at center, #071b33 0%, #050d1c 70%, #03060d 100%);
       transition: opacity 0.2s ease, visibility 0.2s ease;
     }
 
@@ -233,7 +242,7 @@
       width: 320px;
       aspect-ratio: 1 / 1;
       border-radius: 50%;
-      background: conic-gradient(from 0deg, transparent 0%, #10b981 25%, #2dd4bf 55%, #a3e635 80%, transparent 95%);
+      background: conic-gradient(from 0deg, transparent 0%, #00d2ff 28%, #2f6bff 60%, #38bdf8 82%, transparent 95%);
       filter: blur(22px);
       opacity: 0.55;
     }
@@ -245,12 +254,12 @@
       min-height: 150px;
       border-radius: 22px;
       overflow: hidden;
-      background: linear-gradient(145deg, #0b2e26 0%, #061815 100%);
-      border: 1px solid rgba(52, 211, 153, 0.3);
+      background: linear-gradient(145deg, #0b1e3d 0%, #060e1f 100%);
+      border: 1px solid rgba(56, 189, 248, 0.35);
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 0 36px rgba(16, 185, 129, 0.4);
+      box-shadow: 0 0 36px rgba(47, 107, 255, 0.38);
     }
 
     .jp-logo-wrapper img {
@@ -263,7 +272,7 @@
       width: 210px;
       height: 4px;
       border-radius: 999px;
-      background: rgba(167, 243, 208, 0.16);
+      background: rgba(186, 230, 253, 0.16);
       overflow: hidden;
     }
 
@@ -271,8 +280,8 @@
       width: 100%;
       height: 100%;
       border-radius: 999px;
-      background: linear-gradient(90deg, #10b981, #2dd4bf, #a3e635);
-      opacity: 0.85;
+      background: linear-gradient(90deg, #00d2ff, #2f6bff, #38bdf8);
+      opacity: 0.9;
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -301,10 +310,10 @@
         <div id="jpSplashFallbackLogo" style="display:flex;" class="w-full py-8 px-6 flex-col items-center justify-center text-center">
           <div class="flex flex-wrap items-center justify-center gap-2.5">
             <span class="text-3xl md:text-5xl font-black italic tracking-tight text-white">JUNIOR</span>
-            <span class="px-3 py-1 rounded-xl bg-emerald-500 text-slate-950 text-2xl md:text-4xl font-black italic">PLAY</span>
-            <span class="px-3 py-1 rounded-xl bg-sky-400 text-slate-950 text-2xl md:text-4xl font-black italic">SMART</span>
+            <span class="px-3 py-1 rounded-xl bg-[#00d2ff] text-slate-950 text-2xl md:text-4xl font-black italic">PLAY</span>
+            <span class="px-3 py-1 rounded-xl bg-[#2f6bff] text-white text-2xl md:text-4xl font-black italic">SMART</span>
           </div>
-          <span class="mt-2 text-xs font-bold uppercase tracking-widest text-emerald-300">JUNIOR PLAY SMART • Deportes • Canales en Vivo</span>
+          <span class="mt-2 text-xs font-bold uppercase tracking-widest text-sky-300">JUNIOR PLAY SMART • Deportes • Canales en Vivo</span>
         </div>
       </div>
     </div>
@@ -314,8 +323,8 @@
         <div class="jp-loader-bar"></div>
       </div>
       <div class="flex items-center gap-3">
-        <span class="text-xs font-bold tracking-wide text-emerald-200">Cargando JUNIOR PLAY SMART...</span>
-        <button id="btnEnterSplash" type="button" onclick="dismissSplashScreen()" class="px-3.5 py-1 rounded-full bg-emerald-400/15 hover:bg-emerald-400/25 border border-emerald-300/30 text-xs font-extrabold text-emerald-100">
+        <span class="text-xs font-bold tracking-wide text-sky-200">Cargando JUNIOR PLAY SMART...</span>
+        <button id="btnEnterSplash" type="button" onclick="dismissSplashScreen()" class="px-3.5 py-1 rounded-full bg-sky-400/15 hover:bg-sky-400/25 border border-sky-300/35 text-xs font-extrabold text-sky-100">
           Entrar →
         </button>
       </div>
@@ -387,7 +396,7 @@
     <aside class="tv-sidebar" aria-label="Menú principal JUNIOR PLAY SMART">
       <div class="flex flex-col items-center gap-6">
         <button type="button" onclick="switchBottomNav('canales')" title="JUNIOR PLAY SMART" class="nav-btn group flex items-center justify-center w-12 h-12 rounded-2xl hover:bg-white/10">
-          <svg class="w-8 h-7 text-[#2f6bff]" viewBox="0 0 40 32" fill="none">
+          <svg class="w-8 h-7 text-[#00d2ff]" viewBox="0 0 40 32" fill="none">
             <path d="M4 5H34" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/>
             <path d="M8 16H36" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/>
             <path d="M4 27H32" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/>
@@ -436,14 +445,14 @@
 
         <!-- HERO SUPERIOR ESTILO TV -->
         <section id="tvHeroSection" aria-label="Transmisión destacada" class="tv-hero px-8 md:px-12 pt-10 pb-8">
-          <div id="heroBackdropGlow" class="absolute inset-0 opacity-35 bg-gradient-to-tr from-[#0b1736] via-[#132963] to-[#1e40af] pointer-events-none"></div>
+          <div id="heroBackdropGlow" class="absolute inset-0 opacity-35 bg-gradient-to-tr from-[#091538] via-[#102863] to-[#0082c8] pointer-events-none"></div>
           <div class="tv-hero-vignette"></div>
 
           <div class="relative z-10 max-w-xl space-y-3.5">
             <div class="flex items-center gap-2">
               <span class="w-2.5 h-2.5 rounded-full bg-[#ff1e56]"></span>
               <span id="heroEyebrow" class="text-xs font-black uppercase tracking-widest text-rose-400">EN VIVO AHORA</span>
-              <span id="heroCountryPill" class="px-2 py-0.5 rounded bg-white/10 text-[11px] font-bold text-sky-300">JUNIOR PLAY SMART</span>
+              <span id="heroCountryPill" class="px-2 py-0.5 rounded bg-sky-400/15 border border-sky-400/25 text-[11px] font-bold text-sky-300">JUNIOR PLAY SMART</span>
             </div>
 
             <h1 id="heroTitle" class="text-4xl md:text-5xl font-black tracking-tight text-white drop-shadow-lg leading-tight">
@@ -463,14 +472,14 @@
                 title="Clic para ver • Doble clic para pantalla completa"
                 class="px-6 py-3 rounded-xl bg-white hover:bg-gray-100 text-[#05070d] text-sm font-extrabold flex items-center gap-2 shadow-xl"
               >
-                <span>▶ Ver</span>
+                <span>▶ Ver ahora</span>
               </button>
 
               <button id="heroAllChannelsBtn" type="button" onclick="scrollToAllChannels()" class="px-5 py-3 rounded-xl bg-[#182034]/95 hover:bg-[#222d48] text-white text-sm font-bold border border-white/15">
                 Todos los canales
               </button>
 
-              <button type="button" onclick="toggleFullscreen()" class="px-4 py-3 rounded-xl bg-[#2f6bff]/20 hover:bg-[#2f6bff]/35 text-sky-200 text-xs font-extrabold border border-sky-400/30">
+              <button type="button" onclick="toggleFullscreen()" class="px-4 py-3 rounded-xl bg-[#00d2ff]/15 hover:bg-[#00d2ff]/25 text-sky-200 text-xs font-extrabold border border-sky-400/35">
                 Pantalla completa (F)
               </button>
             </div>
@@ -525,7 +534,7 @@
               <h2 class="text-lg md:text-xl font-extrabold text-white tracking-tight">Eventos deportivos</h2>
               <span id="homeLiveEventsCountBadge" class="px-2 py-0.5 rounded-full text-[11px] font-black bg-[#ff1e56]/20 text-rose-300 border border-rose-500/30"></span>
             </div>
-            <button type="button" onclick="switchBottomNav('eventos')" class="text-xs font-extrabold text-[#6c92ff] hover:underline">Ver agenda completa →</button>
+            <button type="button" onclick="switchBottomNav('eventos')" class="text-xs font-extrabold text-[#38bdf8] hover:underline">Ver agenda completa →</button>
           </div>
           <div id="homeEventsRow" class="flex items-stretch gap-4 overflow-x-auto no-scrollbar py-1"></div>
         </section>
@@ -534,7 +543,7 @@
         <section aria-label="Canales favoritos" class="px-8 md:px-12 space-y-3">
           <div class="flex items-center justify-between">
             <h2 class="text-lg md:text-xl font-extrabold text-white tracking-tight">Favoritos</h2>
-            <span id="favoritesCount" class="text-xs font-bold text-[#6c92ff]"></span>
+            <span id="favoritesCount" class="text-xs font-bold text-[#38bdf8]"></span>
           </div>
           <div id="favoritesContainer"></div>
         </section>
@@ -586,7 +595,7 @@
       <!-- VISTA 3: BUSCAR -->
       <main id="view-buscar" class="hidden px-8 md:px-12 pt-8 space-y-5">
         <div class="max-w-2xl relative">
-          <input id="searchInput" type="text" oninput="handleSearch(this.value)" placeholder="Buscar equipo, canal, evento, país..." class="w-full bg-[#131a2c] border border-white/15 focus:border-[#2f6bff] rounded-2xl py-3.5 pl-11 pr-4 text-sm text-white placeholder-gray-500 outline-none" />
+          <input id="searchInput" type="text" oninput="handleSearch(this.value)" placeholder="Buscar equipo, canal, evento, país..." class="w-full bg-[#131a2c] border border-white/15 focus:border-[#00d2ff] rounded-2xl py-3.5 pl-11 pr-4 text-sm text-white placeholder-gray-500 outline-none" />
           <svg class="w-4 h-4 text-gray-400 absolute left-4 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="M20 20l-3.5-3.5"/></svg>
         </div>
         <div id="searchResultsContainer" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4"></div>
@@ -668,17 +677,17 @@
 
           <button type="button" onclick="openAddEventModal()" class="w-full p-4 flex items-center justify-between text-left hover:bg-white/5">
             <span class="text-sm font-bold text-white">Agregar nuevo evento manual</span>
-            <span class="text-xs font-extrabold text-[#6c92ff]">+ Evento</span>
+            <span class="text-xs font-extrabold text-[#38bdf8]">+ Evento</span>
           </button>
 
           <button type="button" onclick="openAddChannelModal()" class="w-full p-4 flex items-center justify-between text-left hover:bg-white/5">
             <span class="text-sm font-bold text-white">Agregar nuevo canal .m3u8 / .ts / web</span>
-            <span class="text-xs font-extrabold text-[#6c92ff]">+ Canal</span>
+            <span class="text-xs font-extrabold text-[#38bdf8]">+ Canal</span>
           </button>
 
           <button type="button" onclick="openM3uModal()" class="w-full p-4 flex items-center justify-between text-left hover:bg-white/5">
             <span class="text-sm font-bold text-white">Importar lista M3U / M3U8</span>
-            <span class="text-xs font-extrabold text-[#6c92ff]">Importar</span>
+            <span class="text-xs font-extrabold text-[#38bdf8]">Importar</span>
           </button>
 
           <div class="p-4 space-y-2">
@@ -723,14 +732,12 @@
 
         <div id="videoGradientOverlay" class="absolute inset-0 bg-gradient-to-t from-black/85 via-transparent to-black/65 pointer-events-none z-10"></div>
 
-        <!-- Barra compacta para señales web en iframe (con respaldo para abrir en pestaña nueva) -->
         <div id="webEmbedFallbackBar" class="hidden absolute bottom-2.5 right-2.5 z-20 flex items-center gap-1.5" onclick="event.stopPropagation()">
           <a id="btnOpenWebSignal" href="#" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-[#0a1020]/90 hover:bg-[#142040] text-sky-300 text-[10px] font-extrabold border border-sky-400/35 shadow-lg">
             Abrir en pestaña ↗
           </a>
         </div>
 
-        <!-- OSD de Canal / Señal -->
         <div id="channelOsdBanner" class="hidden absolute bottom-3 left-3 z-20 bg-[#070b16]/95 border border-sky-400/35 px-3 py-1.5 rounded-xl pointer-events-none max-w-[70%]">
           <p id="osdTitleText" class="text-xs font-black text-white truncate">Win Sports · Colombia</p>
           <p id="osdMetaText" class="text-[10px] font-semibold text-sky-300 truncate">JUNIOR PLAY SMART • En vivo</p>
@@ -772,16 +779,14 @@
           </div>
         </div>
 
-        <!-- Botón flotante en pantalla completa (se auto-oculta por inactividad) -->
         <button id="fsChannelsTrigger" type="button" onclick="event.stopPropagation(); toggleFullscreenChannelsDrawer();" class="hidden fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-full bg-[#2f6bff] hover:bg-blue-500 text-white text-xs font-extrabold shadow-2xl border border-white/25 flex items-center gap-2">
           <span>Canales y Eventos</span>
         </button>
 
-        <!-- Cajón desplegable en pantalla completa: Eventos + Canales -->
         <div id="fsChannelsOverlay" onclick="event.stopPropagation();" class="hidden fixed inset-x-0 bottom-0 z-50 bg-[#0b1020]/98 border-t border-white/15 p-3.5 shadow-2xl space-y-3 max-h-[58vh] overflow-y-auto no-scrollbar">
           <div class="flex items-center justify-between gap-2 px-1">
             <div class="flex items-center gap-2">
-              <span class="w-2 h-2 rounded-full bg-[#38bdf8]"></span>
+              <span class="w-2 h-2 rounded-full bg-[#00d2ff]"></span>
               <span class="text-xs font-extrabold uppercase tracking-wide text-white">Eventos y Canales</span>
               <span id="fsChannelsCount" class="text-[11px] font-semibold text-blue-300"></span>
             </div>
@@ -812,7 +817,7 @@
         </div>
 
         <div id="loading-overlay" class="hidden absolute inset-0 z-30 bg-black/80 flex flex-col items-center justify-center text-center px-4">
-          <div class="w-8 h-8 border-4 border-[#2f6bff]/30 border-t-[#2f6bff] rounded-full mb-2"></div>
+          <div class="w-8 h-8 border-4 border-[#00d2ff]/30 border-t-[#00d2ff] rounded-full mb-2"></div>
           <p id="loading-text" class="text-xs font-bold text-white">Conectando con la señal...</p>
           <p id="loading-subtext" class="text-[10px] text-gray-400">Cargando transmisión en alta calidad</p>
         </div>
@@ -823,7 +828,7 @@
           <div class="flex flex-wrap items-center justify-center gap-2 mt-2.5">
             <button id="btn-retry-stream" type="button" onclick="retryActiveChannel()" class="px-3 py-1 rounded-lg bg-[#2f6bff] hover:bg-blue-500 text-white text-[11px] font-bold">Reintentar</button>
             <a id="btn-open-external" href="#" target="_blank" rel="noopener noreferrer" class="px-3 py-1 rounded-lg bg-[#1c2135] hover:bg-[#272e48] text-gray-200 text-[11px] font-bold border border-white/10">Abrir enlace directo</a>
-            <button type="button" onclick="openAddChannelModal()" class="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold">Cambiar / Agregar canal</button>
+            <button type="button" onclick="openAddChannelModal()" class="px-3 py-1 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-[11px] font-bold">Cambiar / Agregar canal</button>
           </div>
         </div>
       </div>
@@ -833,7 +838,7 @@
     <div id="collapsedPlayerBar" class="hidden fixed bottom-5 right-6 z-40 bg-[#0d111d]/95 border border-white/15 px-4 py-2.5 rounded-2xl shadow-2xl flex items-center gap-3">
       <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
       <span id="collapsedChannelTitle" class="text-xs font-bold text-white max-w-[200px] truncate">Win Sports · Colombia</span>
-      <button type="button" onclick="togglePlayerCollapse()" class="text-xs font-extrabold text-[#5b87ff] hover:underline">Mostrar TV</button>
+      <button type="button" onclick="togglePlayerCollapse()" class="text-xs font-extrabold text-[#38bdf8] hover:underline">Mostrar TV</button>
     </div>
 
     <!-- MODALES -->
@@ -1008,7 +1013,7 @@
       </div>
     </div>
 
-    <div id="toastBox" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-50 bg-[#161b2c] border border-[#2f6bff]/50 text-white px-4 py-2 rounded-full shadow-2xl text-xs font-bold">
+    <div id="toastBox" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-50 bg-[#161b2c] border border-[#00d2ff]/50 text-white px-4 py-2 rounded-full shadow-2xl text-xs font-bold">
       <span id="toastMsg"></span>
     </div>
 
@@ -1143,382 +1148,7 @@
     }
 
     function buildDefaultEvents() {
-      return [
-        {
-          "id": "wc-u17-mali-vs-venezuela-20261204",
-          "team1": "Mali Sub-17",
-          "team2": "Venezuela Sub-17",
-          "logo1": "",
-          "logo2": "",
-          "competition": "World Cup - U17",
-          "score": "",
-          "date": "2026-12-04",
-          "startTime": "08:00",
-          "endTime": "10:00",
-          "signals": [
-            { "label": "DSports 2", "url": "https://la18hd.su/vivo/canales.php?stream=dsports2" },
-            { "label": "DSports 2 (Op 2)", "url": "https://www.golperutv.xyz/sw3.html?get=https://www.golperutv.xyz/repro/dsports2.html" },
-            { "label": "DSports 2 (Op 3)", "url": "https://la18hd.su/vivo/canales.php?stream=dsports2_op2" },
-            { "label": "Fox Sports 2", "url": "https://la18hd.su/vivo/canales.php?stream=foxsports2_usa" }
-          ]
-        },
-        {
-          "id": "f1-abu-dhabi-gp-2nd-practice-20261204",
-          "team1": "Abu Dhabi Grand Prix",
-          "team2": "2nd Practice",
-          "logo1": "",
-          "logo2": "",
-          "competition": "Formula 1",
-          "score": "",
-          "date": "2026-12-04",
-          "startTime": "08:00",
-          "endTime": "09:30",
-          "signals": [
-            { "label": "Disney 1", "url": "https://la18hd.su/vivo/canales.php?stream=disney1" },
-            { "label": "Fox Sports", "url": "https://la18hd.su/vivo/canales.php?stream=foxsports" },
-            { "label": "Disney 2", "url": "https://la18hd.su/vivo/canales.php?stream=disney2" }
-          ]
-        },
-        {
-          "id": "pro-league-al-ahli-vs-al-faisaly-20261204",
-          "team1": "Al-Ahli Jeddah",
-          "team2": "Al-Faisaly FC",
-          "logo1": "",
-          "logo2": "",
-          "competition": "Pro League",
-          "score": "",
-          "date": "2026-12-04",
-          "startTime": "10:15",
-          "endTime": "12:15",
-          "signals": [
-            { "label": "Fox Deportes", "url": "https://la18hd.su/vivo/canales.php?stream=foxdeportes" },
-            { "label": "Sportv 2", "url": "https://la18hd.su/vivo/canales.php?stream=sportv2" },
-            { "label": "Foxdeportestv", "url": "https://www.golperutv.xyz/sw3.html?get=https://www.golperutv.xyz/repro/foxdeportestv.html" },
-            { "label": "Foxone", "url": "https://fubolazo.com/drm/foxone.php" }
-          ]
-        },
-        {
-          "id": "wc-u17-japon-vs-colombia-20261204",
-          "team1": "Japón Sub-17",
-          "team2": "Colombia Sub-17",
-          "logo1": "",
-          "logo2": "",
-          "competition": "World Cup - U17",
-          "score": "",
-          "date": "2026-12-04",
-          "startTime": "11:00",
-          "endTime": "13:00",
-          "signals": [
-            { "label": "DSports AR", "url": "https://la18hd.su/vivo/canales.php?stream=dsportsar" },
-            { "label": "DSports Op 2", "url": "https://la18hd.su/vivo/canales.php?stream=dsports_op2" },
-            { "label": "Dsportstv", "url": "https://www.golperutv.xyz/sw3.html?get=https://www.golperutv.xyz/repro/dsportstv.html" },
-            { "label": "DSports", "url": "https://la18hd.su/vivo/canales.php?stream=dsports" }
-          ]
-        },
-        {
-          "id": "super-lig-galatasaray-vs-rizespor-20261204",
-          "team1": "Galatasaray",
-          "team2": "Rizespor",
-          "logo1": "",
-          "logo2": "",
-          "competition": "Süper Lig",
-          "score": "",
-          "date": "2026-12-04",
-          "startTime": "12:00",
-          "endTime": "14:00",
-          "signals": [
-            { "label": "Disney 3", "url": "https://la18hd.su/vivo/canales.php?stream=disney3" },
-            { "label": "BeIN Sports Español", "url": "https://la18hd.su/vivo/canales.php?stream=beinsportes" },
-            { "label": "ESPN 2", "url": "https://la18hd.su/vivo/canales.php?stream=espn2mx" }
-          ]
-        },
-        {
-          "id": "2-bundesliga-arminia-vs-dynamo-dresden-20261204",
-          "team1": "Arminia Bielefeld",
-          "team2": "Dynamo Dresden",
-          "logo1": "",
-          "logo2": "",
-          "competition": "2. Bundesliga",
-          "score": "",
-          "date": "2026-12-04",
-          "startTime": "12:30",
-          "endTime": "14:30",
-          "signals": [
-            { "label": "Disney 4", "url": "https://la18hd.su/vivo/canales.php?stream=disney4" },
-            { "label": "Fox Sports 2", "url": "https://la18hd.su/vivo/canales.php?stream=foxsports2" }
-          ]
-        },
-        {
-          "id": "2-bundesliga-cottbus-vs-osnabruck-20261204",
-          "team1": "Energie Cottbus",
-          "team2": "VfL Osnabrück",
-          "logo1": "",
-          "logo2": "",
-          "competition": "2. Bundesliga",
-          "score": "",
-          "date": "2026-12-04",
-          "startTime": "12:30",
-          "endTime": "14:30",
-          "signals": [
-            { "label": "Disney 5", "url": "https://la18hd.su/vivo/canales.php?stream=disney5" }
-          ]
-        },
-        {
-          "id": "eredivisie-telstar-vs-groningen-20261204",
-          "team1": "Telstar",
-          "team2": "Groningen",
-          "logo1": "",
-          "logo2": "",
-          "competition": "Eredivisie",
-          "score": "",
-          "date": "2026-12-04",
-          "startTime": "14:00",
-          "endTime": "16:00",
-          "signals": [
-            { "label": "ESPN 2 NL", "url": "https://la18hd.su/vivo/canales.php?stream=espn2_nl" }
-          ]
-        },
-        {
-          "id": "bundesliga-bayern-vs-paderborn-20261204",
-          "team1": "Bayern Múnich",
-          "team2": "SC Paderborn 07",
-          "logo1": "",
-          "logo2": "",
-          "competition": "Bundesliga",
-          "score": "",
-          "date": "2026-12-04",
-          "startTime": "14:30",
-          "endTime": "16:30",
-          "signals": [
-            { "label": "ESPN", "url": "https://la18hd.su/vivo/canales.php?stream=espn" },
-            { "label": "Disney 6", "url": "https://la18hd.su/vivo/canales.php?stream=disney6" },
-            { "label": "Espnmovil", "url": "https://www.golperutv.xyz/sw3.html?get=https://www.golperutv.xyz/repro/espnmovil.html" },
-            { "label": "Sportv", "url": "https://la18hd.su/vivo/canales.php?stream=sportv" },
-            { "label": "Universo", "url": "https://la18hd.su/vivo/canales.php?stream=universo" }
-          ]
-        },
-        {
-          "id": "fa-cup-wimborne-vs-bradford-20261204",
-          "team1": "Wimborne Town",
-          "team2": "Bradford",
-          "logo1": "",
-          "logo2": "",
-          "competition": "FA Cup",
-          "score": "",
-          "date": "2026-12-04",
-          "startTime": "14:30",
-          "endTime": "16:30",
-          "signals": [
-            { "label": "TNT Sports 1 UK", "url": "https://fubolazo.com/drm/tntsports1uk.php" }
-          ]
-        },
-        {
-          "id": "ligue-1-toulouse-vs-psg-20261204",
-          "team1": "Toulouse",
-          "team2": "París Saint-Germain",
-          "logo1": "",
-          "logo2": "",
-          "competition": "Ligue 1",
-          "score": "",
-          "date": "2026-12-04",
-          "startTime": "14:45",
-          "endTime": "16:45",
-          "signals": [
-            { "label": "Disney 7", "url": "https://la18hd.su/vivo/canales.php?stream=disney7" },
-            { "label": "ESPN 2", "url": "https://la18hd.su/vivo/canales.php?stream=espn2" },
-            { "label": "Espn2tv", "url": "https://www.golperutv.xyz/sw3.html?get=https://www.golperutv.xyz/repro/espn2tv.html" }
-          ]
-        },
-        {
-          "id": "serie-a-bologna-vs-roma-20261204",
-          "team1": "Bologna",
-          "team2": "Roma",
-          "logo1": "",
-          "logo2": "",
-          "competition": "Serie A",
-          "score": "",
-          "date": "2026-12-04",
-          "startTime": "14:45",
-          "endTime": "16:45",
-          "signals": [
-            { "label": "Disney 8", "url": "https://la18hd.su/vivo/canales.php?stream=disney8" }
-          ]
-        },
-        {
-          "id": "friendlies-women-espana-vs-venezuela-20261204",
-          "team1": "España Femenil",
-          "team2": "Venezuela Femenil",
-          "logo1": "",
-          "logo2": "",
-          "competition": "Friendlies Women",
-          "score": "",
-          "date": "2026-12-04",
-          "startTime": "15:00",
-          "endTime": "17:00",
-          "signals": [
-            { "label": "ESPN 2", "url": "https://la18hd.su/vivo/canales.php?stream=espn2mx" }
-          ]
-        },
-        {
-          "id": "laliga-alaves-vs-espanyol-20261204",
-          "team1": "Alavés",
-          "team2": "Espanyol",
-          "logo1": "",
-          "logo2": "",
-          "competition": "LaLiga",
-          "score": "",
-          "date": "2026-12-04",
-          "startTime": "15:00",
-          "endTime": "17:00",
-          "signals": [
-            { "label": "ESPN 3", "url": "https://la18hd.su/vivo/canales.php?stream=espn3" },
-            { "label": "Disney 9", "url": "https://la18hd.su/vivo/canales.php?stream=disney9" },
-            { "label": "Espn3tv", "url": "https://www.golperutv.xyz/sw3.html?get=https://www.golperutv.xyz/repro/espn3tv.html" },
-            { "label": "ESPN Deportes", "url": "https://la18hd.su/vivo/canales.php?stream=espndeportes" }
-          ]
-        },
-        {
-          "id": "championship-sheffield-utd-vs-west-ham-20261204",
-          "team1": "Sheffield Utd",
-          "team2": "West Ham",
-          "logo1": "",
-          "logo2": "",
-          "competition": "Championship",
-          "score": "",
-          "date": "2026-12-04",
-          "startTime": "15:00",
-          "endTime": "17:00",
-          "signals": [
-            { "label": "Fox Sports 2", "url": "https://la18hd.su/vivo/canales.php?stream=foxsports2" },
-            { "label": "Disney 10", "url": "https://la18hd.su/vivo/canales.php?stream=disney10" }
-          ]
-        },
-        {
-          "id": "primeira-liga-sporting-vs-maritimo-20261204",
-          "team1": "Sporting de Lisboa",
-          "team2": "Maritimo",
-          "logo1": "",
-          "logo2": "",
-          "competition": "Primeira Liga",
-          "score": "",
-          "date": "2026-12-04",
-          "startTime": "15:15",
-          "endTime": "17:15",
-          "signals": [
-            { "label": "Claro Sports 1", "url": "https://fubolazo.com/drm/clarosports1.php" },
-            { "label": "DSports 2", "url": "https://la18hd.su/vivo/canales.php?stream=dsports2" },
-            { "label": "DSports 2 (Op 2)", "url": "https://www.golperutv.xyz/sw3.html?get=https://www.golperutv.xyz/repro/dsports2.html" },
-            { "label": "DSports 2 (Op 3)", "url": "https://la18hd.su/vivo/canales.php?stream=dsports2_op2" }
-          ]
-        },
-        {
-          "id": "nba-hawks-vs-76ers-20261204",
-          "team1": "Atlanta Hawks",
-          "team2": "Philadelphia 76ers",
-          "logo1": "",
-          "logo2": "",
-          "competition": "NBA",
-          "score": "",
-          "date": "2026-12-04",
-          "startTime": "19:00",
-          "endTime": "21:30",
-          "signals": [
-            { "label": "NBA 01", "url": "https://la18hd.su/vivo/canales.php?stream=nba01" }
-          ]
-        },
-        {
-          "id": "nhl-islanders-vs-sharks-20261204",
-          "team1": "New York Islanders",
-          "team2": "San Jose Sharks",
-          "logo1": "",
-          "logo2": "",
-          "competition": "NHL",
-          "score": "",
-          "date": "2026-12-04",
-          "startTime": "19:00",
-          "endTime": "21:30",
-          "signals": [
-            { "label": "Disney 11", "url": "https://la18hd.su/vivo/canales.php?stream=disney11" }
-          ]
-        },
-        {
-          "id": "nhl-blues-vs-blackhawks-20261204",
-          "team1": "St. Louis Blues",
-          "team2": "Chicago Blackhawks",
-          "logo1": "",
-          "logo2": "",
-          "competition": "NHL",
-          "score": "",
-          "date": "2026-12-04",
-          "startTime": "20:00",
-          "endTime": "22:30",
-          "signals": [
-            { "label": "Disney 12", "url": "https://la18hd.su/vivo/canales.php?stream=disney12" }
-          ]
-        },
-        {
-          "id": "liga-1-universitario-vs-sport-huancayo-20261204",
-          "team1": "Universitario",
-          "team2": "Sport Huancayo",
-          "logo1": "",
-          "logo2": "",
-          "competition": "Liga 1",
-          "score": "",
-          "date": "2026-12-04",
-          "startTime": "20:30",
-          "endTime": "22:30",
-          "signals": [
-            { "label": "Liga1 MAX", "url": "https://la18hd.su/vivo/canales.php?stream=liga1max" },
-            { "label": "Liga1 MAX (Op 2)", "url": "https://la18hd.su/vivo/canales.php?stream=liga1max_op2" },
-            { "label": "Liga1maxtv", "url": "https://www.golperutv.xyz/sw3.html?get=https://www.golperutv.xyz/repro/liga1maxtv.html" }
-          ]
-        },
-        {
-          "id": "nhl-canucks-vs-sabres-20261204",
-          "team1": "Vancouver Canucks",
-          "team2": "Buffalo Sabres",
-          "logo1": "",
-          "logo2": "",
-          "competition": "NHL",
-          "score": "",
-          "date": "2026-12-04",
-          "startTime": "21:00",
-          "endTime": "23:30",
-          "signals": [
-            { "label": "Disney 13", "url": "https://la18hd.su/vivo/canales.php?stream=disney13" }
-          ]
-        },
-        {
-          "id": "nba-mavericks-vs-spurs-20261204",
-          "team1": "Dallas Mavericks",
-          "team2": "San Antonio Spurs",
-          "logo1": "",
-          "logo2": "",
-          "competition": "NBA",
-          "score": "",
-          "date": "2026-12-04",
-          "startTime": "21:30",
-          "endTime": "23:59",
-          "signals": [
-            { "label": "NBA 02", "url": "https://la18hd.su/vivo/canales.php?stream=nba02" }
-          ]
-        },
-        {
-          "id": "nhl-ducks-vs-kraken-20261204",
-          "team1": "Anaheim Ducks",
-          "team2": "Seattle Kraken",
-          "logo1": "",
-          "logo2": "",
-          "competition": "NHL",
-          "score": "",
-          "date": "2026-12-04",
-          "startTime": "22:00",
-          "endTime": "00:30",
-          "signals": [
-            { "label": "Disney 14", "url": "https://la18hd.su/vivo/canales.php?stream=disney14" }
-          ]
-        }
-      ];
+      return [];
     }
 
     const DEFAULT_CHANNELS = [
@@ -2103,7 +1733,7 @@
       try {
         const rawEvents = localStorage.getItem(EVENTS_STORAGE_KEY);
         state.events = rawEvents ? JSON.parse(rawEvents) : buildDefaultEvents();
-        if (!Array.isArray(state.events) || !state.events.length) state.events = buildDefaultEvents();
+        if (!Array.isArray(state.events)) state.events = buildDefaultEvents();
       } catch (_e) { state.events = buildDefaultEvents(); }
 
       state.events = state.events.map(ev => {
@@ -2193,7 +1823,7 @@
       if (dotsEl) {
         dotsEl.innerHTML = items.slice(0, 6).map((_, idx) => {
           const active = idx === state.heroIndex;
-          return `<button type="button" onclick="setHeroSlide(${idx})" aria-label="Destacado ${idx + 1}" class="h-2 rounded-full ${active ? 'w-6 bg-white' : 'w-2 bg-white/35 hover:bg-white/60'}"></button>`;
+          return `<button type="button" onclick="setHeroSlide(${idx})" aria-label="Destacado ${idx + 1}" class="h-2 rounded-full ${active ? 'w-6 bg-[#00d2ff]' : 'w-2 bg-white/35 hover:bg-white/60'}"></button>`;
         }).join('');
       }
     }
@@ -2653,7 +2283,7 @@
               : '';
 
             return `
-              <button type="button" data-fs-event="${escapeHtml(ev.id)}" onclick="playEvent('${escapeHtml(ev.id)}', ${isPlaying ? state.activeEventSignalIndex : 0})" class="w-[214px] shrink-0 rounded-2xl p-2.5 flex flex-col gap-1.5 text-left ${isPlaying ? 'bg-[#172a5c] ring-2 ring-[#38bdf8]' : 'bg-[#111c3d] hover:bg-[#182754] border border-sky-400/25'}">
+              <button type="button" data-fs-event="${escapeHtml(ev.id)}" onclick="playEvent('${escapeHtml(ev.id)}', ${isPlaying ? state.activeEventSignalIndex : 0})" class="w-[214px] shrink-0 rounded-2xl p-2.5 flex flex-col gap-1.5 text-left ${isPlaying ? 'bg-[#172a5c] ring-2 ring-[#00d2ff]' : 'bg-[#111c3d] hover:bg-[#182754] border border-sky-400/25'}">
                 <div class="flex items-center justify-between gap-1">
                   <span class="text-[9px] font-black uppercase text-sky-300 truncate">${escapeHtml(ev.competition || 'Evento')}</span>
                   <span class="px-1.5 py-0.5 rounded text-[9px] font-black shrink-0 ${meta.badgeClass}">${escapeHtml(timeOrMin || meta.label)}</span>
@@ -2680,12 +2310,12 @@
       dom.fsChannelsList.innerHTML = channels.map(ch => {
         const isActive = ch.id === state.activeChannelId && !state.activeEventId;
         return `
-          <button type="button" data-fs-channel="${escapeHtml(ch.id)}" onclick="handleChannelClick('${escapeHtml(ch.id)}')" ondblclick="handleChannelDoubleClick('${escapeHtml(ch.id)}')" class="w-[144px] shrink-0 rounded-2xl p-2 flex flex-col gap-1.5 text-left ${isActive ? 'bg-[#172a5c] ring-2 ring-[#38bdf8]' : 'bg-[#141a2e] hover:bg-[#1c2440] border border-white/10'}">
+          <button type="button" data-fs-channel="${escapeHtml(ch.id)}" onclick="handleChannelClick('${escapeHtml(ch.id)}')" ondblclick="handleChannelDoubleClick('${escapeHtml(ch.id)}')" class="w-[144px] shrink-0 rounded-2xl p-2 flex flex-col gap-1.5 text-left ${isActive ? 'bg-[#172a5c] ring-2 ring-[#00d2ff]' : 'bg-[#141a2e] hover:bg-[#1c2440] border border-white/10'}">
             <div class="h-[60px] w-full rounded-xl bg-[#f3f4f6] flex items-center justify-center overflow-hidden px-1.5">
               ${renderCardLogoInner(ch)}
             </div>
             <div class="flex items-center justify-between gap-1">
-              <span class="text-[11px] font-extrabold truncate ${isActive ? 'text-[#38bdf8]' : 'text-white'}">${escapeHtml(ch.name)}</span>
+              <span class="text-[11px] font-extrabold truncate ${isActive ? 'text-[#00d2ff]' : 'text-white'}">${escapeHtml(ch.name)}</span>
               ${isActive ? '<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0"></span>' : ''}
             </div>
           </button>
@@ -2733,7 +2363,7 @@
               ${isActive ? '<span class="absolute top-2 left-2 bg-[#2f6bff] text-white text-[10px] font-black px-2 py-0.5 rounded">EN VIVO</span>' : ''}
             </div>
             <div class="flex items-center justify-between gap-1.5">
-              <button type="button" onclick="handleChannelClick('${escapeHtml(ch.id)}')" ondblclick="handleChannelDoubleClick('${escapeHtml(ch.id)}')" class="text-left text-xs font-bold truncate ${isActive ? 'text-[#6c92ff]' : 'text-white'}">${escapeHtml(ch.name)}</button>
+              <button type="button" onclick="handleChannelClick('${escapeHtml(ch.id)}')" ondblclick="handleChannelDoubleClick('${escapeHtml(ch.id)}')" class="text-left text-xs font-bold truncate ${isActive ? 'text-[#38bdf8]' : 'text-white'}">${escapeHtml(ch.name)}</button>
               ${renderStarButton(ch.id)}
             </div>
           </div>
@@ -2770,7 +2400,7 @@
               ${isActive ? '<span class="absolute top-2 left-2 bg-[#2f6bff] text-white text-[10px] font-black px-2 py-0.5 rounded">EN VIVO</span>' : ''}
             </div>
             <div class="flex items-center justify-between gap-1.5">
-              <span class="text-xs font-bold truncate ${isActive ? 'text-[#6c92ff]' : 'text-white'}">${escapeHtml(ch.name)}</span>
+              <span class="text-xs font-bold truncate ${isActive ? 'text-[#38bdf8]' : 'text-white'}">${escapeHtml(ch.name)}</span>
               <div class="flex items-center gap-1 shrink-0" onclick="event.stopPropagation()">
                 ${creatorAccessGranted ? `<button type="button" onclick="openEditChannelModal('${escapeHtml(ch.id)}')" aria-label="Editar canal" title="Editar canal" class="p-1 rounded-full text-gray-400 hover:text-white"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931z"/></svg></button>` : ''}
                 ${renderStarButton(ch.id)}
@@ -2867,7 +2497,7 @@
         return `
           <div data-tab-event="${escapeHtml(ev.id)}" onclick="playEvent('${escapeHtml(ev.id)}', ${isPlaying ? state.activeEventSignalIndex : 0})" class="${cardContainerClass} rounded-2xl p-4 flex flex-col justify-between gap-2.5 select-none">
             <div class="flex items-center justify-between gap-2">
-              <span class="text-xs font-extrabold text-[#4ea8ff] truncate">${escapeHtml(ev.competition || 'Deportes en Vivo')}</span>
+              <span class="text-xs font-extrabold text-[#38bdf8] truncate">${escapeHtml(ev.competition || 'Deportes en Vivo')}</span>
               ${rightPillHtml}
             </div>
 
@@ -3518,7 +3148,6 @@
     function showToast(msg) { const box = document.getElementById('toastBox'); document.getElementById('toastMsg').textContent = msg; box.classList.remove('hidden'); clearTimeout(toastTimeout); toastTimeout = setTimeout(() => box.classList.add('hidden'), 2400); }
     function escapeHtml(str) { return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
 
-    // --- NAVEGACIÓN RÁPIDA POR ZONAS PARA CONTROL REMOTO DE TV ---
     function getElementFocusSignature(el) {
       if (!el) return null;
       if (el.id) return `id:${el.id}`;
