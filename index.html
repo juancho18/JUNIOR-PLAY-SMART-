@@ -1027,7 +1027,7 @@
     const EVENTS_STORAGE_KEY = 'junior_play_smart_events_v4';
     const EVENTS_FEED_URL_KEY = 'junior_play_smart_events_feed_url_v1';
     const DEFAULT_EVENTS_FEED_URL = './eventos.json';
-    const CLOCK_TICK_MS = 5000;
+    const CLOCK_TICK_MS = 1000;
     const FS_IDLE_HIDE_MS = 2800;
     const CREATOR_PIN = '301418';
     let creatorAccessGranted = false;
@@ -1510,7 +1510,7 @@
       playChannel(list[nextIdx].id);
     }
 
-    function getEventTimestamps(ev) {
+    function getBaseEventRange(ev) {
       const dateStr = ev.date || getTodayDateStr();
       const [y, m, d] = dateStr.split('-').map(Number);
       const startStr = ev.startTime || ev.time || '00:00';
@@ -1527,6 +1527,40 @@
       return { startMs, endMs };
     }
 
+    function getMatchTimeline(ev) {
+      const { startMs, endMs: rawEndMs } = getBaseEventRange(ev);
+      const adicion1T = Math.max(0, Number(ev.adicion1T ?? 3));
+      const adicion2T = Math.max(0, Number(ev.adicion2T ?? 4));
+      const descansoMin = 15;
+      const borrarTrasFinalizarMin = 30;
+
+      const fin1TRegularMs = startMs + 45 * 60000;
+      const fin1TConAdicionMs = startMs + (45 + adicion1T) * 60000;
+      const inicio2TMs = fin1TConAdicionMs + descansoMin * 60000;
+      const fin2TRegularMs = inicio2TMs + 45 * 60000;
+      const fin2TConAdicionMs = fin2TRegularMs + adicion2T * 60000;
+
+      const finPartidoMs = Math.max(rawEndMs, fin2TConAdicionMs);
+      const eliminarEnMs = finPartidoMs + borrarTrasFinalizarMin * 60000;
+
+      return {
+        startMs,
+        adicion1T,
+        adicion2T,
+        fin1TRegularMs,
+        fin1TConAdicionMs,
+        inicio2TMs,
+        fin2TRegularMs,
+        finPartidoMs,
+        eliminarEnMs
+      };
+    }
+
+    function getEventTimestamps(ev) {
+      const tl = getMatchTimeline(ev);
+      return { startMs: tl.startMs, endMs: tl.finPartidoMs };
+    }
+
     function normalizeExplicitStatus(rawStatus) {
       const val = String(rawStatus || '').trim().toLowerCase();
       if (['finalizado', 'finished', 'full-time', 'full time', 'ft', 'ended', 'closed'].includes(val)) return 'finalizado';
@@ -1536,19 +1570,46 @@
     }
 
     function getComputedEventStatus(ev, nowMs = Date.now()) {
-      const { startMs, endMs } = getEventTimestamps(ev);
-      if (nowMs >= endMs) return 'finalizado';
+      const tl = getMatchTimeline(ev);
+      if (nowMs >= tl.finPartidoMs) return 'finalizado';
       const explicit = normalizeExplicitStatus(ev.status);
       if (explicit === 'finalizado') return 'finalizado';
-      if (nowMs < startMs) return 'proximamente';
-      if (explicit === 'envivo' || (nowMs >= startMs && nowMs < endMs)) return 'envivo';
-      return explicit || 'proximamente';
+      if (nowMs < tl.startMs) return 'proximamente';
+      return 'envivo';
     }
 
     function getLiveMatchMinute(ev, nowMs = Date.now()) {
-      const { startMs } = getEventTimestamps(ev);
-      const elapsedMin = Math.max(1, Math.floor((nowMs - startMs) / 60000));
-      return elapsedMin > 90 ? `90+${elapsedMin - 90}'` : `${elapsedMin}'`;
+      const tl = getMatchTimeline(ev);
+      if (nowMs < tl.startMs) return ev.startTime || '';
+
+      // 1. Primer tiempo (0' a 45' + adicion1T, ej: 45+3')
+      if (nowMs < tl.fin1TConAdicionMs) {
+        const minTranscurridos = Math.floor((nowMs - tl.startMs) / 60000);
+        if (nowMs >= tl.fin1TRegularMs) {
+          const extra = Math.min(tl.adicion1T, Math.max(1, Math.floor((nowMs - tl.fin1TRegularMs) / 60000) + 1));
+          return `45+${extra}'`;
+        }
+        return `${Math.max(1, Math.min(45, minTranscurridos + 1))}'`;
+      }
+
+      // 2. Descanso de 15 minutos reales
+      if (nowMs < tl.inicio2TMs) {
+        const minRestantes = Math.max(1, Math.ceil((tl.inicio2TMs - nowMs) / 60000));
+        return `Descanso (${minRestantes}m)`;
+      }
+
+      // 3. Segundo tiempo (inicia en 45' y sube hasta 90' + adicion2T)
+      if (nowMs < tl.finPartidoMs) {
+        if (nowMs >= tl.fin2TRegularMs) {
+          const extra2T = Math.min(tl.adicion2T, Math.max(1, Math.floor((nowMs - tl.fin2TRegularMs) / 60000) + 1));
+          return `90+${extra2T}'`;
+        }
+        const transcurrido2T = Math.max(0, Math.floor((nowMs - tl.inicio2TMs) / 60000));
+        const marcador2T = Math.min(90, 45 + transcurrido2T);
+        return `${marcador2T}'`;
+      }
+
+      return 'FT';
     }
 
     function getEventTimerDisplay(ev, status, nowMs = Date.now()) {
@@ -1587,6 +1648,8 @@
         logo2: typeof raw.logo2 === 'string' && /^https?:\/\//i.test(raw.logo2.trim()) ? raw.logo2.trim() : '',
         score: typeof raw.score === 'string' ? raw.score.trim() : '',
         status: normalizeExplicitStatus(raw.status),
+        adicion1T: raw.adicion1T !== undefined ? Math.max(0, Number(raw.adicion1T) || 0) : 3,
+        adicion2T: raw.adicion2T !== undefined ? Math.max(0, Number(raw.adicion2T) || 0) : 4,
         title,
         competition: String(raw.competition || 'Deportes en Vivo').trim(),
         date: /^\d{4}-\d{2}-\d{2}$/.test(String(raw.date || '').trim()) ? String(raw.date).trim() : getTodayDateStr(),
@@ -1599,18 +1662,21 @@
     }
 
     function mergeExternalEvents(remoteItems) {
-      const normalized = remoteItems.map(normalizeExternalEvent).filter(Boolean);
-      if (!normalized.length) return false;
+      const nowMs = Date.now();
+      const normalized = remoteItems
+        .map(normalizeExternalEvent)
+        .filter(Boolean)
+        .filter(ev => nowMs < getMatchTimeline(ev).eliminarEnMs);
+
       const byId = new Map(state.events.map(ev => [String(ev.id), ev]));
       normalized.forEach(item => {
         const prev = byId.get(String(item.id));
         byId.set(String(item.id), prev ? { ...prev, ...item, id: prev.id } : item);
       });
-      state.events = [...byId.values()];
-      const nowMs = Date.now();
+      state.events = [...byId.values()].filter(ev => nowMs < getMatchTimeline(ev).eliminarEnMs);
       state.events.forEach(ev => { state.lastStatusSnapshot[ev.id] = getComputedEventStatus(ev, nowMs); });
       saveEvents();
-      return true;
+      return normalized.length > 0;
     }
 
     async function syncExternalEvents(notifyOnManual = false) {
@@ -1633,7 +1699,7 @@
           eventsSyncSourceLabel = state.events.length ? 'Respaldo local' : 'Sin eventos en JSON';
           updateEventsSyncUi();
           renderAll();
-          if (notifyOnManual) showToast('eventos.json no contiene eventos válidos');
+          if (notifyOnManual) showToast('eventos.json no contiene eventos activos');
           return;
         }
         eventsSyncSourceLabel = 'Sincronizado JSON';
@@ -1665,14 +1731,49 @@
       syncExternalEvents(true);
     }
 
+    function pruneExpiredFinishedEvents(nowMs = Date.now()) {
+      const antes = state.events.length;
+      if (!antes) return false;
+
+      const kept = [];
+      const removedIds = new Set();
+
+      state.events.forEach(ev => {
+        const tl = getMatchTimeline(ev);
+        if (nowMs >= tl.eliminarEnMs) {
+          removedIds.add(ev.id);
+          delete state.lastStatusSnapshot[ev.id];
+        } else {
+          kept.push(ev);
+        }
+      });
+
+      if (!removedIds.size) return false;
+
+      state.events = kept;
+      saveEvents();
+
+      if (state.activeEventId && removedIds.has(state.activeEventId)) {
+        state.activeEventId = null;
+        state.activeEventSignalIndex = 0;
+        const ch = getActiveChannel();
+        if (ch) playChannel(ch.id);
+      }
+
+      return kept.length !== antes;
+    }
+
     function runEventAutomationTick() {
       const now = new Date();
       const nowMs = now.getTime();
       const clockEl = document.getElementById('liveClockBadge');
       if (clockEl) clockEl.textContent = now.toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' });
 
+      const pruned = pruneExpiredFinishedEvents(nowMs);
+
       let liveCount = 0;
-      let statusChanged = false;
+      let statusChanged = pruned;
+
       state.events.forEach(ev => {
         const currentStatus = getComputedEventStatus(ev, nowMs);
         if (currentStatus === 'envivo') liveCount++;
@@ -1690,8 +1791,11 @@
       if (navDot) navDot.classList.toggle('hidden', liveCount === 0);
 
       if (statusChanged) {
+        renderAll();
+      } else {
         renderEventsTab();
         renderHomeEventsRow();
+        renderHeroSection();
       }
     }
 
@@ -1738,10 +1842,18 @@
 
       state.events = state.events.map(ev => {
         const sigs = normalizeEventSignals(ev);
-        return { ...ev, signals: sigs, url: sigs[0]?.url || ev.url || '', channelLabel: ev.channelLabel || sigs.map(s => s.label).join(' • ') || 'Señal HD' };
+        return {
+          ...ev,
+          adicion1T: ev.adicion1T !== undefined ? Math.max(0, Number(ev.adicion1T) || 0) : 3,
+          adicion2T: ev.adicion2T !== undefined ? Math.max(0, Number(ev.adicion2T) || 0) : 4,
+          signals: sigs,
+          url: sigs[0]?.url || ev.url || '',
+          channelLabel: ev.channelLabel || sigs.map(s => s.label).join(' • ') || 'Señal HD'
+        };
       });
 
       const nowMs = Date.now();
+      pruneExpiredFinishedEvents(nowMs);
       state.events.forEach(ev => { state.lastStatusSnapshot[ev.id] = getComputedEventStatus(ev, nowMs); });
 
       try {
@@ -2692,7 +2804,7 @@
           showToast('Partido actualizado');
         }
       } else {
-        const newEvent = { id: 'ev-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6), team1, team2, logo1, logo2, score, status: null, title, competition, date, startTime, endTime, signals: validSignals, url, channelLabel };
+        const newEvent = { id: 'ev-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6), team1, team2, logo1, logo2, score, status: null, adicion1T: 3, adicion2T: 4, title, competition, date, startTime, endTime, signals: validSignals, url, channelLabel };
         state.lastStatusSnapshot[newEvent.id] = getComputedEventStatus(newEvent);
         state.events.unshift(newEvent);
         saveEvents();
