@@ -182,7 +182,17 @@
       border: 2px solid rgba(56, 189, 248, 0.45);
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.9);
       z-index: 45;
+      cursor: pointer;
       transform: translateZ(0);
+    }
+
+    .tv-player-floating.remote-focused,
+    .tv-player-floating:focus-visible {
+      border-color: #38bdf8;
+      outline: 4px solid #38bdf8 !important;
+      outline-offset: 3px;
+      box-shadow: 0 0 0 6px rgba(47, 107, 255, 0.55), 0 20px 50px rgba(0, 0, 0, 0.95) !important;
+      z-index: 48;
     }
 
     .is-fullscreen-active.tv-player-floating {
@@ -193,6 +203,7 @@
       max-height: 100vh !important;
       border-radius: 0 !important;
       border: none !important;
+      cursor: default !important;
       z-index: 70 !important;
     }
 
@@ -502,7 +513,7 @@
         <section aria-label="Canales destacados" class="px-8 md:px-12 space-y-3">
           <div class="flex items-center justify-between">
             <h2 class="text-lg md:text-xl font-extrabold text-white tracking-tight">Canales destacados</h2>
-            <span class="text-xs text-gray-400">D-pad / Flechas • OK = Ver • Doble OK o F = Pantalla completa • N / P • V zoom • W foco web</span>
+            <span class="text-xs text-gray-400">D-pad / Flechas • OK = Ver / Pantalla completa en TV • N / P • V zoom • W foco web</span>
           </div>
           <div id="featuredCarousel" class="flex items-stretch gap-4 overflow-x-auto no-scrollbar py-1"></div>
         </section>
@@ -691,7 +702,14 @@
     </div>
 
     <!-- REPRODUCTOR TV FLOTANTE / PANTALLA COMPLETA -->
-    <section id="activePlayerSection" class="tv-player-floating" aria-label="Reproductor de video">
+    <section
+      id="activePlayerSection"
+      tabindex="0"
+      role="region"
+      aria-label="Reproductor flotante de video — clic o OK para reproducir en pantalla completa"
+      onclick="handleFloatingPlayerActivate(event)"
+      class="tv-player-floating"
+    >
       <div class="relative w-full h-full bg-black overflow-hidden">
         <video id="tv-video" class="w-full h-full object-contain bg-black block" playsinline autoplay></video>
         <iframe
@@ -706,7 +724,7 @@
         <div id="videoGradientOverlay" class="absolute inset-0 bg-gradient-to-t from-black/85 via-transparent to-black/65 pointer-events-none z-10"></div>
 
         <!-- Barra compacta para señales web en iframe (con respaldo para abrir en pestaña nueva) -->
-        <div id="webEmbedFallbackBar" class="hidden absolute bottom-2.5 right-2.5 z-20 flex items-center gap-1.5">
+        <div id="webEmbedFallbackBar" class="hidden absolute bottom-2.5 right-2.5 z-20 flex items-center gap-1.5" onclick="event.stopPropagation()">
           <a id="btnOpenWebSignal" href="#" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-[#0a1020]/90 hover:bg-[#142040] text-sky-300 text-[10px] font-extrabold border border-sky-400/35 shadow-lg">
             Abrir en pestaña ↗
           </a>
@@ -718,7 +736,7 @@
           <p id="osdMetaText" class="text-[10px] font-semibold text-sky-300 truncate">JUNIOR PLAY SMART • En vivo</p>
         </div>
 
-        <div id="playerControls" aria-hidden="true" inert class="absolute top-2.5 left-3 right-3 z-20 flex items-center justify-between gap-2 opacity-0 invisible pointer-events-none">
+        <div id="playerControls" aria-hidden="true" inert onclick="event.stopPropagation()" class="absolute top-2.5 left-3 right-3 z-20 flex items-center justify-between gap-2 opacity-0 invisible pointer-events-none">
           <div class="flex items-center gap-2 bg-black/80 border border-white/15 px-2.5 py-1 rounded-xl min-w-0">
             <span class="w-2 h-2 rounded-full bg-red-500 shrink-0"></span>
             <span id="playerChannelName" class="text-xs font-extrabold text-white truncate">Win Sports · Colombia</span>
@@ -726,29 +744,29 @@
           </div>
 
           <div class="flex items-center gap-1.5 shrink-0">
-            <button id="btn-web-focus" type="button" onclick="focusAndInteractWebFrame()" title="Enfocar visor web / clic central (W)" class="px-2 py-1 rounded-full bg-black/75 hover:bg-black/95 text-[10px] font-bold text-emerald-300 border border-emerald-400/30">
+            <button id="btn-web-focus" type="button" onclick="event.stopPropagation(); focusAndInteractWebFrame()" title="Enfocar visor web / clic central (W)" class="px-2 py-1 rounded-full bg-black/75 hover:bg-black/95 text-[10px] font-bold text-emerald-300 border border-emerald-400/30">
               Foco web
             </button>
 
-            <button id="btn-aspect" type="button" onclick="cycleAspectRatio()" title="Cambiar aspecto / zoom (V)" class="px-2 py-1 rounded-full bg-black/75 hover:bg-black/95 text-[10px] font-bold text-sky-200 border border-white/15">
+            <button id="btn-aspect" type="button" onclick="event.stopPropagation(); cycleAspectRatio()" title="Cambiar aspecto / zoom (V)" class="px-2 py-1 rounded-full bg-black/75 hover:bg-black/95 text-[10px] font-bold text-sky-200 border border-white/15">
               <span id="playerAspectBadge">Ajustar</span>
             </button>
 
-            <button id="btn-play-pause" type="button" onclick="togglePlayPause()" title="Reproducir / Pausar (Espacio)" class="p-1.5 rounded-full bg-black/75 hover:bg-black/95 text-white border border-white/15">
+            <button id="btn-play-pause" type="button" onclick="event.stopPropagation(); togglePlayPause()" title="Reproducir / Pausar (Espacio)" class="p-1.5 rounded-full bg-black/75 hover:bg-black/95 text-white border border-white/15">
               <svg id="icon-pause" class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M6 5h4v14H6V5zm8 0h4v14h-4V5z" /></svg>
               <svg id="icon-play" class="w-3.5 h-3.5 hidden" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" /></svg>
             </button>
 
-            <button id="btn-mute" type="button" onclick="toggleMute()" title="Silenciar / Activar audio (M)" class="p-1.5 rounded-full bg-black/75 hover:bg-black/95 text-white border border-white/15">
+            <button id="btn-mute" type="button" onclick="event.stopPropagation(); toggleMute()" title="Silenciar / Activar audio (M)" class="p-1.5 rounded-full bg-black/75 hover:bg-black/95 text-white border border-white/15">
               <svg id="icon-vol-off" class="w-3.5 h-3.5 text-red-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM23 9l-6 6M17 9l6 6"/></svg>
               <svg id="icon-vol-on" class="w-3.5 h-3.5 hidden text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14"/></svg>
             </button>
 
-            <button id="btn-fullscreen" type="button" onclick="toggleFullscreen()" title="Pantalla completa (F)" class="p-1.5 rounded-full bg-black/75 hover:bg-black/95 text-white border border-white/15">
+            <button id="btn-fullscreen" type="button" onclick="event.stopPropagation(); toggleFullscreen()" title="Pantalla completa (F)" class="p-1.5 rounded-full bg-black/75 hover:bg-black/95 text-white border border-white/15">
               <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 3H5a2 2 0 00-2 2v3m18 0V5a2 2 0 00-2-2h-3m0 18h3a2 2 0 002-2v-3M3 16v3a2 2 0 002 2h3"/></svg>
             </button>
 
-            <button type="button" onclick="togglePlayerCollapse()" title="Minimizar / Ocultar reproductor" class="px-2 py-1 rounded-full bg-black/75 hover:bg-black/95 text-[10px] font-bold text-gray-200 border border-white/15">
+            <button type="button" onclick="event.stopPropagation(); togglePlayerCollapse()" title="Minimizar / Ocultar reproductor" class="px-2 py-1 rounded-full bg-black/75 hover:bg-black/95 text-[10px] font-bold text-gray-200 border border-white/15">
               <span id="playerToggleText">Ocultar</span>
             </button>
           </div>
@@ -799,7 +817,7 @@
           <p id="loading-subtext" class="text-[10px] text-gray-400">Cargando transmisión en alta calidad</p>
         </div>
 
-        <div id="error-overlay" class="hidden absolute inset-0 z-30 bg-[#07090f]/95 flex flex-col items-center justify-center p-3 text-center">
+        <div id="error-overlay" onclick="event.stopPropagation()" class="hidden absolute inset-0 z-30 bg-[#07090f]/95 flex flex-col items-center justify-center p-3 text-center">
           <p id="error-title" class="text-xs sm:text-sm font-extrabold text-red-400">No se pudo reproducir el canal</p>
           <p id="error-desc" class="text-[10px] sm:text-xs text-gray-300 max-w-md mt-1">La transmisión no responde o el servidor bloquea la reproducción externa (CORS / Referer / Geobloqueo / Frame).</p>
           <div class="flex flex-wrap items-center justify-center gap-2 mt-2.5">
@@ -1125,7 +1143,382 @@
     }
 
     function buildDefaultEvents() {
-      return [];
+      return [
+        {
+          "id": "wc-u17-mali-vs-venezuela-20261204",
+          "team1": "Mali Sub-17",
+          "team2": "Venezuela Sub-17",
+          "logo1": "",
+          "logo2": "",
+          "competition": "World Cup - U17",
+          "score": "",
+          "date": "2026-12-04",
+          "startTime": "08:00",
+          "endTime": "10:00",
+          "signals": [
+            { "label": "DSports 2", "url": "https://la18hd.su/vivo/canales.php?stream=dsports2" },
+            { "label": "DSports 2 (Op 2)", "url": "https://www.golperutv.xyz/sw3.html?get=https://www.golperutv.xyz/repro/dsports2.html" },
+            { "label": "DSports 2 (Op 3)", "url": "https://la18hd.su/vivo/canales.php?stream=dsports2_op2" },
+            { "label": "Fox Sports 2", "url": "https://la18hd.su/vivo/canales.php?stream=foxsports2_usa" }
+          ]
+        },
+        {
+          "id": "f1-abu-dhabi-gp-2nd-practice-20261204",
+          "team1": "Abu Dhabi Grand Prix",
+          "team2": "2nd Practice",
+          "logo1": "",
+          "logo2": "",
+          "competition": "Formula 1",
+          "score": "",
+          "date": "2026-12-04",
+          "startTime": "08:00",
+          "endTime": "09:30",
+          "signals": [
+            { "label": "Disney 1", "url": "https://la18hd.su/vivo/canales.php?stream=disney1" },
+            { "label": "Fox Sports", "url": "https://la18hd.su/vivo/canales.php?stream=foxsports" },
+            { "label": "Disney 2", "url": "https://la18hd.su/vivo/canales.php?stream=disney2" }
+          ]
+        },
+        {
+          "id": "pro-league-al-ahli-vs-al-faisaly-20261204",
+          "team1": "Al-Ahli Jeddah",
+          "team2": "Al-Faisaly FC",
+          "logo1": "",
+          "logo2": "",
+          "competition": "Pro League",
+          "score": "",
+          "date": "2026-12-04",
+          "startTime": "10:15",
+          "endTime": "12:15",
+          "signals": [
+            { "label": "Fox Deportes", "url": "https://la18hd.su/vivo/canales.php?stream=foxdeportes" },
+            { "label": "Sportv 2", "url": "https://la18hd.su/vivo/canales.php?stream=sportv2" },
+            { "label": "Foxdeportestv", "url": "https://www.golperutv.xyz/sw3.html?get=https://www.golperutv.xyz/repro/foxdeportestv.html" },
+            { "label": "Foxone", "url": "https://fubolazo.com/drm/foxone.php" }
+          ]
+        },
+        {
+          "id": "wc-u17-japon-vs-colombia-20261204",
+          "team1": "Japón Sub-17",
+          "team2": "Colombia Sub-17",
+          "logo1": "",
+          "logo2": "",
+          "competition": "World Cup - U17",
+          "score": "",
+          "date": "2026-12-04",
+          "startTime": "11:00",
+          "endTime": "13:00",
+          "signals": [
+            { "label": "DSports AR", "url": "https://la18hd.su/vivo/canales.php?stream=dsportsar" },
+            { "label": "DSports Op 2", "url": "https://la18hd.su/vivo/canales.php?stream=dsports_op2" },
+            { "label": "Dsportstv", "url": "https://www.golperutv.xyz/sw3.html?get=https://www.golperutv.xyz/repro/dsportstv.html" },
+            { "label": "DSports", "url": "https://la18hd.su/vivo/canales.php?stream=dsports" }
+          ]
+        },
+        {
+          "id": "super-lig-galatasaray-vs-rizespor-20261204",
+          "team1": "Galatasaray",
+          "team2": "Rizespor",
+          "logo1": "",
+          "logo2": "",
+          "competition": "Süper Lig",
+          "score": "",
+          "date": "2026-12-04",
+          "startTime": "12:00",
+          "endTime": "14:00",
+          "signals": [
+            { "label": "Disney 3", "url": "https://la18hd.su/vivo/canales.php?stream=disney3" },
+            { "label": "BeIN Sports Español", "url": "https://la18hd.su/vivo/canales.php?stream=beinsportes" },
+            { "label": "ESPN 2", "url": "https://la18hd.su/vivo/canales.php?stream=espn2mx" }
+          ]
+        },
+        {
+          "id": "2-bundesliga-arminia-vs-dynamo-dresden-20261204",
+          "team1": "Arminia Bielefeld",
+          "team2": "Dynamo Dresden",
+          "logo1": "",
+          "logo2": "",
+          "competition": "2. Bundesliga",
+          "score": "",
+          "date": "2026-12-04",
+          "startTime": "12:30",
+          "endTime": "14:30",
+          "signals": [
+            { "label": "Disney 4", "url": "https://la18hd.su/vivo/canales.php?stream=disney4" },
+            { "label": "Fox Sports 2", "url": "https://la18hd.su/vivo/canales.php?stream=foxsports2" }
+          ]
+        },
+        {
+          "id": "2-bundesliga-cottbus-vs-osnabruck-20261204",
+          "team1": "Energie Cottbus",
+          "team2": "VfL Osnabrück",
+          "logo1": "",
+          "logo2": "",
+          "competition": "2. Bundesliga",
+          "score": "",
+          "date": "2026-12-04",
+          "startTime": "12:30",
+          "endTime": "14:30",
+          "signals": [
+            { "label": "Disney 5", "url": "https://la18hd.su/vivo/canales.php?stream=disney5" }
+          ]
+        },
+        {
+          "id": "eredivisie-telstar-vs-groningen-20261204",
+          "team1": "Telstar",
+          "team2": "Groningen",
+          "logo1": "",
+          "logo2": "",
+          "competition": "Eredivisie",
+          "score": "",
+          "date": "2026-12-04",
+          "startTime": "14:00",
+          "endTime": "16:00",
+          "signals": [
+            { "label": "ESPN 2 NL", "url": "https://la18hd.su/vivo/canales.php?stream=espn2_nl" }
+          ]
+        },
+        {
+          "id": "bundesliga-bayern-vs-paderborn-20261204",
+          "team1": "Bayern Múnich",
+          "team2": "SC Paderborn 07",
+          "logo1": "",
+          "logo2": "",
+          "competition": "Bundesliga",
+          "score": "",
+          "date": "2026-12-04",
+          "startTime": "14:30",
+          "endTime": "16:30",
+          "signals": [
+            { "label": "ESPN", "url": "https://la18hd.su/vivo/canales.php?stream=espn" },
+            { "label": "Disney 6", "url": "https://la18hd.su/vivo/canales.php?stream=disney6" },
+            { "label": "Espnmovil", "url": "https://www.golperutv.xyz/sw3.html?get=https://www.golperutv.xyz/repro/espnmovil.html" },
+            { "label": "Sportv", "url": "https://la18hd.su/vivo/canales.php?stream=sportv" },
+            { "label": "Universo", "url": "https://la18hd.su/vivo/canales.php?stream=universo" }
+          ]
+        },
+        {
+          "id": "fa-cup-wimborne-vs-bradford-20261204",
+          "team1": "Wimborne Town",
+          "team2": "Bradford",
+          "logo1": "",
+          "logo2": "",
+          "competition": "FA Cup",
+          "score": "",
+          "date": "2026-12-04",
+          "startTime": "14:30",
+          "endTime": "16:30",
+          "signals": [
+            { "label": "TNT Sports 1 UK", "url": "https://fubolazo.com/drm/tntsports1uk.php" }
+          ]
+        },
+        {
+          "id": "ligue-1-toulouse-vs-psg-20261204",
+          "team1": "Toulouse",
+          "team2": "París Saint-Germain",
+          "logo1": "",
+          "logo2": "",
+          "competition": "Ligue 1",
+          "score": "",
+          "date": "2026-12-04",
+          "startTime": "14:45",
+          "endTime": "16:45",
+          "signals": [
+            { "label": "Disney 7", "url": "https://la18hd.su/vivo/canales.php?stream=disney7" },
+            { "label": "ESPN 2", "url": "https://la18hd.su/vivo/canales.php?stream=espn2" },
+            { "label": "Espn2tv", "url": "https://www.golperutv.xyz/sw3.html?get=https://www.golperutv.xyz/repro/espn2tv.html" }
+          ]
+        },
+        {
+          "id": "serie-a-bologna-vs-roma-20261204",
+          "team1": "Bologna",
+          "team2": "Roma",
+          "logo1": "",
+          "logo2": "",
+          "competition": "Serie A",
+          "score": "",
+          "date": "2026-12-04",
+          "startTime": "14:45",
+          "endTime": "16:45",
+          "signals": [
+            { "label": "Disney 8", "url": "https://la18hd.su/vivo/canales.php?stream=disney8" }
+          ]
+        },
+        {
+          "id": "friendlies-women-espana-vs-venezuela-20261204",
+          "team1": "España Femenil",
+          "team2": "Venezuela Femenil",
+          "logo1": "",
+          "logo2": "",
+          "competition": "Friendlies Women",
+          "score": "",
+          "date": "2026-12-04",
+          "startTime": "15:00",
+          "endTime": "17:00",
+          "signals": [
+            { "label": "ESPN 2", "url": "https://la18hd.su/vivo/canales.php?stream=espn2mx" }
+          ]
+        },
+        {
+          "id": "laliga-alaves-vs-espanyol-20261204",
+          "team1": "Alavés",
+          "team2": "Espanyol",
+          "logo1": "",
+          "logo2": "",
+          "competition": "LaLiga",
+          "score": "",
+          "date": "2026-12-04",
+          "startTime": "15:00",
+          "endTime": "17:00",
+          "signals": [
+            { "label": "ESPN 3", "url": "https://la18hd.su/vivo/canales.php?stream=espn3" },
+            { "label": "Disney 9", "url": "https://la18hd.su/vivo/canales.php?stream=disney9" },
+            { "label": "Espn3tv", "url": "https://www.golperutv.xyz/sw3.html?get=https://www.golperutv.xyz/repro/espn3tv.html" },
+            { "label": "ESPN Deportes", "url": "https://la18hd.su/vivo/canales.php?stream=espndeportes" }
+          ]
+        },
+        {
+          "id": "championship-sheffield-utd-vs-west-ham-20261204",
+          "team1": "Sheffield Utd",
+          "team2": "West Ham",
+          "logo1": "",
+          "logo2": "",
+          "competition": "Championship",
+          "score": "",
+          "date": "2026-12-04",
+          "startTime": "15:00",
+          "endTime": "17:00",
+          "signals": [
+            { "label": "Fox Sports 2", "url": "https://la18hd.su/vivo/canales.php?stream=foxsports2" },
+            { "label": "Disney 10", "url": "https://la18hd.su/vivo/canales.php?stream=disney10" }
+          ]
+        },
+        {
+          "id": "primeira-liga-sporting-vs-maritimo-20261204",
+          "team1": "Sporting de Lisboa",
+          "team2": "Maritimo",
+          "logo1": "",
+          "logo2": "",
+          "competition": "Primeira Liga",
+          "score": "",
+          "date": "2026-12-04",
+          "startTime": "15:15",
+          "endTime": "17:15",
+          "signals": [
+            { "label": "Claro Sports 1", "url": "https://fubolazo.com/drm/clarosports1.php" },
+            { "label": "DSports 2", "url": "https://la18hd.su/vivo/canales.php?stream=dsports2" },
+            { "label": "DSports 2 (Op 2)", "url": "https://www.golperutv.xyz/sw3.html?get=https://www.golperutv.xyz/repro/dsports2.html" },
+            { "label": "DSports 2 (Op 3)", "url": "https://la18hd.su/vivo/canales.php?stream=dsports2_op2" }
+          ]
+        },
+        {
+          "id": "nba-hawks-vs-76ers-20261204",
+          "team1": "Atlanta Hawks",
+          "team2": "Philadelphia 76ers",
+          "logo1": "",
+          "logo2": "",
+          "competition": "NBA",
+          "score": "",
+          "date": "2026-12-04",
+          "startTime": "19:00",
+          "endTime": "21:30",
+          "signals": [
+            { "label": "NBA 01", "url": "https://la18hd.su/vivo/canales.php?stream=nba01" }
+          ]
+        },
+        {
+          "id": "nhl-islanders-vs-sharks-20261204",
+          "team1": "New York Islanders",
+          "team2": "San Jose Sharks",
+          "logo1": "",
+          "logo2": "",
+          "competition": "NHL",
+          "score": "",
+          "date": "2026-12-04",
+          "startTime": "19:00",
+          "endTime": "21:30",
+          "signals": [
+            { "label": "Disney 11", "url": "https://la18hd.su/vivo/canales.php?stream=disney11" }
+          ]
+        },
+        {
+          "id": "nhl-blues-vs-blackhawks-20261204",
+          "team1": "St. Louis Blues",
+          "team2": "Chicago Blackhawks",
+          "logo1": "",
+          "logo2": "",
+          "competition": "NHL",
+          "score": "",
+          "date": "2026-12-04",
+          "startTime": "20:00",
+          "endTime": "22:30",
+          "signals": [
+            { "label": "Disney 12", "url": "https://la18hd.su/vivo/canales.php?stream=disney12" }
+          ]
+        },
+        {
+          "id": "liga-1-universitario-vs-sport-huancayo-20261204",
+          "team1": "Universitario",
+          "team2": "Sport Huancayo",
+          "logo1": "",
+          "logo2": "",
+          "competition": "Liga 1",
+          "score": "",
+          "date": "2026-12-04",
+          "startTime": "20:30",
+          "endTime": "22:30",
+          "signals": [
+            { "label": "Liga1 MAX", "url": "https://la18hd.su/vivo/canales.php?stream=liga1max" },
+            { "label": "Liga1 MAX (Op 2)", "url": "https://la18hd.su/vivo/canales.php?stream=liga1max_op2" },
+            { "label": "Liga1maxtv", "url": "https://www.golperutv.xyz/sw3.html?get=https://www.golperutv.xyz/repro/liga1maxtv.html" }
+          ]
+        },
+        {
+          "id": "nhl-canucks-vs-sabres-20261204",
+          "team1": "Vancouver Canucks",
+          "team2": "Buffalo Sabres",
+          "logo1": "",
+          "logo2": "",
+          "competition": "NHL",
+          "score": "",
+          "date": "2026-12-04",
+          "startTime": "21:00",
+          "endTime": "23:30",
+          "signals": [
+            { "label": "Disney 13", "url": "https://la18hd.su/vivo/canales.php?stream=disney13" }
+          ]
+        },
+        {
+          "id": "nba-mavericks-vs-spurs-20261204",
+          "team1": "Dallas Mavericks",
+          "team2": "San Antonio Spurs",
+          "logo1": "",
+          "logo2": "",
+          "competition": "NBA",
+          "score": "",
+          "date": "2026-12-04",
+          "startTime": "21:30",
+          "endTime": "23:59",
+          "signals": [
+            { "label": "NBA 02", "url": "https://la18hd.su/vivo/canales.php?stream=nba02" }
+          ]
+        },
+        {
+          "id": "nhl-ducks-vs-kraken-20261204",
+          "team1": "Anaheim Ducks",
+          "team2": "Seattle Kraken",
+          "logo1": "",
+          "logo2": "",
+          "competition": "NHL",
+          "score": "",
+          "date": "2026-12-04",
+          "startTime": "22:00",
+          "endTime": "00:30",
+          "signals": [
+            { "label": "Disney 14", "url": "https://la18hd.su/vivo/canales.php?stream=disney14" }
+          ]
+        }
+      ];
     }
 
     const DEFAULT_CHANNELS = [
@@ -1306,6 +1699,44 @@
         } catch (_e) {}
       }
       syncFullscreenState();
+    }
+
+    function resumeCurrentStreamPlayback() {
+      if (state.isWebEmbedMode) {
+        if (dom.webFrame) {
+          try { dom.webFrame.focus({ preventScroll: true }); } catch (_e) {}
+        }
+        requestScreenWakeLock();
+        return;
+      }
+
+      if (dom.video && dom.video.src) {
+        if (dom.video.paused) {
+          attemptPlayback();
+        }
+        if (state.mpegtsInstance && typeof state.mpegtsInstance.play === 'function') {
+          try { state.mpegtsInstance.play(); } catch (_e) {}
+        }
+        requestScreenWakeLock();
+        return;
+      }
+
+      if (state.activeEventId) {
+        playEvent(state.activeEventId, state.activeEventSignalIndex);
+      } else {
+        const activeCh = getActiveChannel();
+        if (activeCh) playChannel(activeCh.id);
+      }
+    }
+
+    async function handleFloatingPlayerActivate(event) {
+      if (state.isFullscreen) return;
+      if (event && event.target && event.target.closest('button, a, input, select, textarea, #fsChannelsOverlay, #error-overlay')) {
+        return;
+      }
+      if (event) event.stopPropagation();
+      resumeCurrentStreamPlayback();
+      await enterFullscreen();
     }
 
     function handleChannelClick(channelId) {
@@ -1672,7 +2103,7 @@
       try {
         const rawEvents = localStorage.getItem(EVENTS_STORAGE_KEY);
         state.events = rawEvents ? JSON.parse(rawEvents) : buildDefaultEvents();
-        if (!Array.isArray(state.events)) state.events = buildDefaultEvents();
+        if (!Array.isArray(state.events) || !state.events.length) state.events = buildDefaultEvents();
       } catch (_e) { state.events = buildDefaultEvents(); }
 
       state.events = state.events.map(ev => {
@@ -3213,6 +3644,11 @@
         }
       }
 
+      const floatingPlayer = document.getElementById('activePlayerSection');
+      if (floatingPlayer && isNodeInteractable(floatingPlayer)) {
+        groups.push({ type: 'player', items: [floatingPlayer] });
+      }
+
       return groups;
     }
 
@@ -3287,6 +3723,29 @@
       const currentList = flatGroups[gIdx];
       const isSidebar = !Array.isArray(currentGroupMeta) && currentGroupMeta.type === 'sidebar';
       const isGrid = !Array.isArray(currentGroupMeta) && currentGroupMeta.type === 'grid';
+      const isPlayer = !Array.isArray(currentGroupMeta) && currentGroupMeta.type === 'player';
+
+      if (isPlayer) {
+        if (direction === 'ArrowLeft') {
+          const sidebarGroup = flatGroups.find((_, idx) => !Array.isArray(groups[idx]) && groups[idx].type === 'sidebar');
+          if (sidebarGroup) {
+            const activeNav = sidebarGroup.find(btn => btn.classList.contains('bg-white')) || sidebarGroup[1] || sidebarGroup[0];
+            if (activeNav) focusRemoteElement(activeNav);
+          }
+          return;
+        }
+        if (direction === 'ArrowUp') {
+          for (let prevG = gIdx - 1; prevG >= 0; prevG--) {
+            if (!Array.isArray(groups[prevG]) && groups[prevG].type === 'sidebar') continue;
+            const prevList = flatGroups[prevG];
+            if (prevList.length) {
+              focusRemoteElement(prevList[prevList.length - 1]);
+              return;
+            }
+          }
+        }
+        return;
+      }
 
       if (isSidebar) {
         if (direction === 'ArrowDown' && iIdx + 1 < currentList.length) {
@@ -3321,6 +3780,9 @@
       if (direction === 'ArrowRight') {
         if (iIdx + 1 < currentList.length) {
           focusRemoteElement(currentList[iIdx + 1]);
+        } else {
+          const playerGroup = flatGroups.find((_, idx) => !Array.isArray(groups[idx]) && groups[idx].type === 'player');
+          if (playerGroup?.[0]) focusRemoteElement(playerGroup[0]);
         }
         return;
       }
@@ -3330,6 +3792,9 @@
         if (direction === 'ArrowDown') {
           if (iIdx + cols < currentList.length) {
             focusRemoteElement(currentList[iIdx + cols]);
+          } else {
+            const playerGroup = flatGroups.find((_, idx) => !Array.isArray(groups[idx]) && groups[idx].type === 'player');
+            if (playerGroup?.[0]) focusRemoteElement(playerGroup[0]);
           }
           return;
         }
