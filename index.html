@@ -725,7 +725,7 @@
           id="tv-web-frame"
           title="Señal web en vivo"
           class="hidden w-full h-full border-0 bg-black block"
-          allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
+          allow="autoplay; fullscreen; encrypted-media; picture-in-picture; muted"
           allowfullscreen
           referrerpolicy="no-referrer-when-downgrade"
         ></iframe>
@@ -1296,17 +1296,12 @@
       applyFullscreenHudVisibility(true);
     }
 
-    function focusAndInteractWebFrame() {
-      if (!state.isWebEmbedMode || !dom.webFrame) {
-        showToast('La señal actual no usa visor web');
-        return;
-      }
+    function triggerWebContainerWake() {
       try {
         dom.webFrame.focus({ preventScroll: true });
       } catch (_e) {
         try { dom.webFrame.focus(); } catch (_e2) {}
       }
-
       const box = document.getElementById('activePlayerSection');
       if (box) {
         const rect = box.getBoundingClientRect();
@@ -1319,6 +1314,14 @@
           clientY: cy
         }));
       }
+    }
+
+    function focusAndInteractWebFrame() {
+      if (!state.isWebEmbedMode || !dom.webFrame) {
+        showToast('La señal actual no usa visor web');
+        return;
+      }
+      triggerWebContainerWake();
 
       if (state.isFullscreen) {
         wakeFullscreenHud(FS_IDLE_HIDE_MS);
@@ -1350,9 +1353,7 @@
 
     function resumeCurrentStreamPlayback() {
       if (state.isWebEmbedMode) {
-        if (dom.webFrame) {
-          try { dom.webFrame.focus({ preventScroll: true }); } catch (_e) {}
-        }
+        triggerWebContainerWake();
         requestScreenWakeLock();
         return;
       }
@@ -1398,6 +1399,9 @@
       }
 
       playChannel(channelId);
+      if (state.isWebEmbedMode) {
+        setTimeout(() => triggerWebContainerWake(), 140);
+      }
     }
 
     async function handleChannelDoubleClick(channelId) {
@@ -1405,7 +1409,9 @@
       const isSameChannel = state.activeChannelId === channelId && !state.activeEventId;
       if (!isSameChannel) {
         playChannel(channelId);
-      } else if (!state.isWebEmbedMode && dom.video && dom.video.paused && dom.video.src && typeof attemptPlayback === 'function') {
+      } else if (state.isWebEmbedMode) {
+        triggerWebContainerWake();
+      } else if (dom.video && dom.video.paused && dom.video.src && typeof attemptPlayback === 'function') {
         attemptPlayback();
       }
       await enterFullscreen();
@@ -1423,6 +1429,9 @@
       }
 
       playHeroCurrent();
+      if (state.isWebEmbedMode) {
+        setTimeout(() => triggerWebContainerWake(), 140);
+      }
     }
 
     async function handleWatchDoubleClick() {
@@ -1435,7 +1444,9 @@
       );
       if (!alreadyPlayingHero) {
         playHeroCurrent();
-      } else if (!state.isWebEmbedMode && dom.video && dom.video.paused && dom.video.src && typeof attemptPlayback === 'function') {
+      } else if (state.isWebEmbedMode) {
+        triggerWebContainerWake();
+      } else if (dom.video && dom.video.paused && dom.video.src && typeof attemptPlayback === 'function') {
         attemptPlayback();
       }
       await enterFullscreen();
@@ -2058,6 +2069,9 @@
           clearTimeout(webLoadTimer);
           dom.loadingOverlay.classList.add('hidden');
           requestScreenWakeLock();
+          setTimeout(() => {
+            triggerWebContainerWake();
+          }, 120);
         };
 
         const webLoadTimer = setTimeout(() => {
