@@ -732,12 +732,6 @@
 
         <div id="videoGradientOverlay" class="absolute inset-0 bg-gradient-to-t from-black/85 via-transparent to-black/65 pointer-events-none z-10"></div>
 
-        <div id="webEmbedFallbackBar" class="hidden absolute bottom-2.5 right-2.5 z-20 flex items-center gap-1.5" onclick="event.stopPropagation()">
-          <a id="btnOpenWebSignal" href="#" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-[#0a1020]/90 hover:bg-[#142040] text-sky-300 text-[10px] font-extrabold border border-sky-400/35 shadow-lg">
-            Abrir en pestaña ↗
-          </a>
-        </div>
-
         <div id="channelOsdBanner" class="hidden absolute bottom-3 left-3 z-20 bg-[#070b16]/95 border border-sky-400/35 px-3 py-1.5 rounded-xl pointer-events-none max-w-[70%]">
           <p id="osdTitleText" class="text-xs font-black text-white truncate">Win Sports · Colombia</p>
           <p id="osdMetaText" class="text-[10px] font-semibold text-sky-300 truncate">JUNIOR PLAY SMART • En vivo</p>
@@ -1215,8 +1209,6 @@
       video: document.getElementById('tv-video'),
       webFrame: document.getElementById('tv-web-frame'),
       videoGradientOverlay: document.getElementById('videoGradientOverlay'),
-      webEmbedFallbackBar: document.getElementById('webEmbedFallbackBar'),
-      btnOpenWebSignal: document.getElementById('btnOpenWebSignal'),
       loadingOverlay: document.getElementById('loading-overlay'),
       loadingText: document.getElementById('loading-text'),
       loadingSubtext: document.getElementById('loading-subtext'),
@@ -1989,7 +1981,6 @@
       state.isWebEmbedMode = isWeb;
       if (dom.video) dom.video.classList.toggle('hidden', isWeb);
       if (dom.webFrame) dom.webFrame.classList.toggle('hidden', !isWeb);
-      if (dom.webEmbedFallbackBar) dom.webEmbedFallbackBar.classList.toggle('hidden', !isWeb);
       if (dom.videoGradientOverlay) dom.videoGradientOverlay.classList.toggle('hidden', isWeb);
 
       const webFocusBtn = document.getElementById('btn-web-focus');
@@ -2053,7 +2044,6 @@
       dom.loadingOverlay.classList.remove('hidden');
       dom.loadingText.textContent = `Sintonizando ${title}...`;
       dom.qualitySelect.innerHTML = '<option value="-1">Auto (ABR)</option>';
-      if (dom.btnOpenWebSignal) dom.btnOpenWebSignal.href = cleanUrl || '#';
       if (state.isFullscreen) wakeFullscreenHud(FS_IDLE_HIDE_MS);
 
       cleanupPlayerInstances();
