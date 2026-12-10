@@ -295,6 +295,45 @@
 </head>
 <body class="jp-force-landscape bg-[#05070d] text-white antialiased selection:bg-[#2f6bff] selection:text-white">
 
+  <script>
+    /* =========================================================================
+       ANTI-POPUPS / ANTI-REDIRECCIONES EXTERNAS PARA SEÑALES EN IFRAME
+       ========================================================================= */
+    (function installAdAndPopupGuards() {
+      try {
+        const originalOpen = window.open;
+        window.open = function blockedPopupOpen(url, target, features) {
+          // Permite solo aperturas explícitas solicitadas por el usuario en controles propios
+          if (window.__jpAllowExplicitOpen) {
+            return originalOpen.call(window, url, target, features);
+          }
+          return null;
+        };
+      } catch (_e) {}
+
+      // Limpia cualquier capa/iframe publicitario inyectado fuera del reproductor principal
+      const purgeStrayAdNodes = () => {
+        try {
+          const playerBox = document.getElementById('activePlayerSection');
+          document.querySelectorAll('iframe').forEach((frame) => {
+            if (frame.id !== 'tv-web-frame' && (!playerBox || !playerBox.contains(frame))) {
+              const src = (frame.getAttribute('src') || '').toLowerCase();
+              if (!src || src.includes('ads') || src.includes('doubleclick') || src.includes('syndication') || src.includes('pop')) {
+                frame.remove();
+              }
+            }
+          });
+        } catch (_e) {}
+      };
+
+      window.addEventListener('DOMContentLoaded', () => {
+        purgeStrayAdNodes();
+        const observer = new MutationObserver(purgeStrayAdNodes);
+        observer.observe(document.body, { childList: true, subtree: true });
+      });
+    })();
+  </script>
+
   <!-- SPLASH SCREEN -->
   <div id="jpSplashScreen" role="dialog" aria-label="Cargando JUNIOR PLAY SMART">
     <div class="relative flex items-center justify-center w-full max-w-2xl aspect-video">
@@ -725,6 +764,7 @@
           id="tv-web-frame"
           title="Señal web en vivo"
           class="hidden w-full h-full border-0 bg-black block"
+          sandbox="allow-scripts allow-same-origin allow-forms allow-presentation"
           allow="autoplay; fullscreen; encrypted-media; picture-in-picture; muted"
           allowfullscreen
           referrerpolicy="no-referrer-when-downgrade"
@@ -745,6 +785,10 @@
           </div>
 
           <div class="flex items-center gap-1.5 shrink-0">
+            <button id="btn-web-reload" type="button" onclick="event.stopPropagation(); reloadWebFrameClean()" title="Recargar visor web" class="hidden px-2 py-1 rounded-full bg-black/75 hover:bg-black/95 text-[10px] font-bold text-sky-300 border border-sky-400/30">
+              ↻ Visor
+            </button>
+
             <button id="btn-web-focus" type="button" onclick="event.stopPropagation(); focusAndInteractWebFrame()" title="Enfocar visor web / clic central (W)" class="px-2 py-1 rounded-full bg-black/75 hover:bg-black/95 text-[10px] font-bold text-emerald-300 border border-emerald-400/30">
               Foco web
             </button>
@@ -821,7 +865,7 @@
           <p id="error-desc" class="text-[10px] sm:text-xs text-gray-300 max-w-md mt-1">La transmisión no responde o el servidor bloquea la reproducción externa (CORS / Referer / Geobloqueo / Frame).</p>
           <div class="flex flex-wrap items-center justify-center gap-2 mt-2.5">
             <button id="btn-retry-stream" type="button" onclick="retryActiveChannel()" class="px-3 py-1 rounded-lg bg-[#2f6bff] hover:bg-blue-500 text-white text-[11px] font-bold">Reintentar</button>
-            <a id="btn-open-external" href="#" target="_blank" rel="noopener noreferrer" class="px-3 py-1 rounded-lg bg-[#1c2135] hover:bg-[#272e48] text-gray-200 text-[11px] font-bold border border-white/10">Abrir enlace directo</a>
+            <a id="btn-open-external" href="#" target="_blank" rel="noopener noreferrer" onclick="window.__jpAllowExplicitOpen=true; setTimeout(()=>window.__jpAllowExplicitOpen=false, 200);" class="px-3 py-1 rounded-lg bg-[#1c2135] hover:bg-[#272e48] text-gray-200 text-[11px] font-bold border border-white/10">Abrir enlace directo</a>
             <button type="button" onclick="openAddChannelModal()" class="px-3 py-1 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-[11px] font-bold">Cambiar / Agregar canal</button>
           </div>
         </div>
@@ -1044,6 +1088,7 @@
     let eventsSyncSourceLabel = 'Sincronizando eventos.json';
     let exitModalOpen = false;
     let ignoringPopState = false;
+    let currentWebStreamUrl = '';
 
     const ASPECT_MODES = [
       { key: 'contain', label: 'Ajustar (Contain)', badge: 'Ajustar', videoClass: 'object-contain' },
@@ -1294,18 +1339,22 @@
       } catch (_e) {
         try { dom.webFrame.focus(); } catch (_e2) {}
       }
-      const box = document.getElementById('activePlayerSection');
-      if (box) {
-        const rect = box.getBoundingClientRect();
-        const cx = rect.left + rect.width / 2;
-        const cy = rect.top + rect.height / 2;
-        box.dispatchEvent(new MouseEvent('click', {
-          bubbles: true,
-          cancelable: true,
-          clientX: cx,
-          clientY: cy
-        }));
+    }
+
+    function reloadWebFrameClean() {
+      if (!state.isWebEmbedMode || !dom.webFrame || !currentWebStreamUrl) {
+        showToast('La señal actual no usa visor web');
+        return;
       }
+      dom.loadingOverlay.classList.remove('hidden');
+      dom.loadingSubtext.textContent = 'Recargando visor web limpio...';
+      dom.webFrame.src = 'about:blank';
+      setTimeout(() => {
+        if (dom.webFrame && currentWebStreamUrl) {
+          dom.webFrame.src = currentWebStreamUrl;
+        }
+      }, 90);
+      showToast('Visor web recargado');
     }
 
     function focusAndInteractWebFrame() {
@@ -1983,10 +2032,12 @@
       if (dom.webFrame) dom.webFrame.classList.toggle('hidden', !isWeb);
       if (dom.videoGradientOverlay) dom.videoGradientOverlay.classList.toggle('hidden', isWeb);
 
+      const webReloadBtn = document.getElementById('btn-web-reload');
       const webFocusBtn = document.getElementById('btn-web-focus');
       const playPauseBtn = document.getElementById('btn-play-pause');
       const muteBtn = document.getElementById('btn-mute');
       const aspectBtn = document.getElementById('btn-aspect');
+      if (webReloadBtn) webReloadBtn.classList.toggle('hidden', !isWeb);
       if (webFocusBtn) webFocusBtn.classList.toggle('hidden', !isWeb);
       if (playPauseBtn) playPauseBtn.classList.toggle('hidden', isWeb);
       if (muteBtn) muteBtn.classList.toggle('hidden', isWeb);
@@ -1994,6 +2045,7 @@
     }
 
     function cleanupPlayerInstances() {
+      currentWebStreamUrl = '';
       if (state.hlsInstance) {
         try { state.hlsInstance.destroy(); } catch (_e) {}
         state.hlsInstance = null;
@@ -2050,7 +2102,8 @@
 
       if (!isDirectVideo && /^https?:\/\//i.test(cleanUrl)) {
         setPlayerSurfaceMode('web');
-        dom.loadingSubtext.textContent = 'Cargando señal web en visor embebido';
+        currentWebStreamUrl = cleanUrl;
+        dom.loadingSubtext.textContent = 'Cargando señal web en visor protegido';
         let iframeSettled = false;
 
         const finishWebLoad = () => {
@@ -3321,9 +3374,12 @@
       } catch (_e) {}
 
       try {
+        window.__jpAllowExplicitOpen = true;
         window.open('', '_self');
         window.close();
-      } catch (_e2) {}
+      } catch (_e2) {} finally {
+        setTimeout(() => { window.__jpAllowExplicitOpen = false; }, 200);
+      }
 
       closeExitConfirmModal(false);
       showToast('Cierra la pestaña o ventana para salir');
