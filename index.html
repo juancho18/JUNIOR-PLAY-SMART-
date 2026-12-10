@@ -309,6 +309,23 @@
           }
           return null;
         };
+
+        // Bloquear creación dinámica de enlaces target="_blank" o ventanas emergentes por scripts externos
+        document.addEventListener('click', (e) => {
+          const anchor = e.target && e.target.closest ? e.target.closest('a[target="_blank"]') : null;
+          if (anchor && !window.__jpAllowExplicitOpen && anchor.id !== 'btn-open-external') {
+            e.preventDefault();
+            e.stopPropagation();
+          }
+        }, true);
+
+        // Evitar redirecciones no autorizadas de la ventana principal desde embeds
+        window.addEventListener('beforeunload', (e) => {
+          if (window.__jpBlockUnwantedUnload && !window.__jpAllowExplicitOpen) {
+            e.preventDefault();
+            e.returnValue = '';
+          }
+        });
       } catch (_e) {}
 
       // Limpia cualquier capa/iframe publicitario inyectado fuera del reproductor principal
@@ -551,9 +568,9 @@
           </div>
 
           <div class="flex items-center gap-2.5">
-            <button type="button" onclick="openAddChannelModal()" class="px-3.5 py-2 rounded-xl bg-[#131a2c] hover:bg-[#1c2640] border border-white/15 text-xs font-bold text-white">+ Canal</button>
-            <button type="button" onclick="openM3uModal()" class="px-3.5 py-2 rounded-xl bg-[#131a2c] hover:bg-[#1c2640] border border-[#2f6bff]/40 text-xs font-bold text-[#6c92ff]">M3U</button>
-            <button type="button" onclick="confirmResetChannels()" class="px-3.5 py-2 rounded-xl bg-transparent hover:bg-red-500/10 text-xs font-semibold text-gray-400 hover:text-red-400">Restaurar</button>
+            <button type="button" data-creator-only onclick="openAddChannelModal()" class="hidden px-3.5 py-2 rounded-xl bg-[#131a2c] hover:bg-[#1c2640] border border-white/15 text-xs font-bold text-white">+ Canal</button>
+            <button type="button" data-creator-only onclick="openM3uModal()" class="hidden px-3.5 py-2 rounded-xl bg-[#131a2c] hover:bg-[#1c2640] border border-[#2f6bff]/40 text-xs font-bold text-[#6c92ff]">M3U</button>
+            <button type="button" data-creator-only onclick="confirmResetChannels()" class="hidden px-3.5 py-2 rounded-xl bg-transparent hover:bg-red-500/10 text-xs font-semibold text-gray-400 hover:text-red-400">Restaurar</button>
           </div>
         </section>
 
@@ -609,7 +626,7 @@
 
           <div class="flex items-center gap-2">
             <button type="button" onclick="syncExternalEvents(true)" title="Sincronizar eventos.json ahora" class="px-3 py-2 rounded-xl bg-[#161b2c] hover:bg-[#1f263d] border border-white/15 text-sky-300 text-xs font-bold">↻ Sincronizar</button>
-            <button type="button" onclick="openAddEventModal()" class="px-4 py-2 rounded-xl bg-[#2f6bff] hover:bg-blue-500 text-white text-xs font-extrabold shadow-lg">+ Evento</button>
+            <button type="button" data-creator-only onclick="openAddEventModal()" class="hidden px-4 py-2 rounded-xl bg-[#2f6bff] hover:bg-blue-500 text-white text-xs font-extrabold shadow-lg">+ Evento</button>
           </div>
         </div>
 
@@ -663,18 +680,6 @@
           <p id="creatorAccessStatus" class="text-xs text-gray-400" aria-live="polite">Edición bloqueada</p>
         </section>
 
-        <section class="bg-[#131a2c] border border-white/10 rounded-2xl p-4 space-y-3" aria-label="Fuente externa de eventos">
-          <div>
-            <h3 class="text-sm font-extrabold text-white">Fuente externa eventos.json</h3>
-            <p class="text-xs text-gray-400 mt-1">Sincroniza eventos desde eventos.json con CORS habilitado y conserva los datos locales guardados si no responde.</p>
-          </div>
-          <div class="flex gap-2">
-            <input id="eventsFeedUrlInput" type="url" placeholder="./eventos.json o https://.../eventos.json" onkeydown="if(event.key === 'Enter') saveAndSyncEventsFeed()" class="min-w-0 flex-1 bg-[#05070d] border border-white/15 focus:border-[#2f6bff] rounded-xl px-3.5 py-2 text-xs font-mono text-white placeholder-gray-500 outline-none" />
-            <button type="button" onclick="saveAndSyncEventsFeed()" class="px-3.5 py-2 rounded-xl bg-[#2f6bff] hover:bg-blue-500 text-white text-xs font-extrabold shrink-0">Sincronizar</button>
-          </div>
-          <p id="eventsFeedStatusText" class="text-xs text-gray-400" aria-live="polite">Sincronizando eventos.json</p>
-        </section>
-
         <div class="bg-[#131a2c] border border-white/10 rounded-2xl divide-y divide-white/10 overflow-hidden">
           <div class="p-4 flex items-center justify-between gap-3">
             <div>
@@ -713,38 +718,55 @@
             </div>
             <input id="volumeSlider" type="range" min="0" max="1" step="0.05" value="0.5" oninput="handleVolumeChange(this.value)" class="w-36 accent-[#2f6bff] cursor-pointer" />
           </div>
+        </div>
 
-          <button type="button" onclick="openAddEventModal()" class="w-full p-4 flex items-center justify-between text-left hover:bg-white/5">
-            <span class="text-sm font-bold text-white">Agregar nuevo evento manual</span>
-            <span class="text-xs font-extrabold text-[#38bdf8]">+ Evento</span>
-          </button>
-
-          <button type="button" onclick="openAddChannelModal()" class="w-full p-4 flex items-center justify-between text-left hover:bg-white/5">
-            <span class="text-sm font-bold text-white">Agregar nuevo canal .m3u8 / .ts / web</span>
-            <span class="text-xs font-extrabold text-[#38bdf8]">+ Canal</span>
-          </button>
-
-          <button type="button" onclick="openM3uModal()" class="w-full p-4 flex items-center justify-between text-left hover:bg-white/5">
-            <span class="text-sm font-bold text-white">Importar lista M3U / M3U8</span>
-            <span class="text-xs font-extrabold text-[#38bdf8]">Importar</span>
-          </button>
-
-          <div class="p-4 space-y-2">
+        <!-- CONTROLES DE EDICIÓN (OCULTOS HASTA INGRESAR CÓDIGO DE CREADOR) -->
+        <div id="profileCreatorControls" class="hidden space-y-5">
+          <section class="bg-[#131a2c] border border-white/10 rounded-2xl p-4 space-y-3" aria-label="Fuente externa de eventos">
             <div>
-              <p class="text-sm font-bold text-white">Copia de seguridad</p>
-              <p class="text-xs text-gray-400">Exporta o restaura canales, favoritos y eventos en este dispositivo.</p>
+              <h3 class="text-sm font-extrabold text-white">Fuente externa eventos.json</h3>
+              <p class="text-xs text-gray-400 mt-1">Sincroniza eventos desde eventos.json con CORS habilitado y conserva los datos locales guardados si no responde.</p>
             </div>
             <div class="flex gap-2">
-              <button type="button" onclick="exportBackup()" class="flex-1 px-3 py-2 rounded-xl bg-[#222942] hover:bg-[#2c3554] text-blue-300 text-xs font-bold">Exportar datos</button>
-              <button type="button" onclick="document.getElementById('backupFileInput').click()" class="flex-1 px-3 py-2 rounded-xl bg-[#222942] hover:bg-[#2c3554] text-blue-300 text-xs font-bold">Restaurar copia</button>
-              <input id="backupFileInput" type="file" accept="application/json,.json" class="hidden" onchange="importBackupFile(this)" />
+              <input id="eventsFeedUrlInput" type="url" placeholder="./eventos.json o https://.../eventos.json" onkeydown="if(event.key === 'Enter') saveAndSyncEventsFeed()" class="min-w-0 flex-1 bg-[#05070d] border border-white/15 focus:border-[#2f6bff] rounded-xl px-3.5 py-2 text-xs font-mono text-white placeholder-gray-500 outline-none" />
+              <button type="button" onclick="saveAndSyncEventsFeed()" class="px-3.5 py-2 rounded-xl bg-[#2f6bff] hover:bg-blue-500 text-white text-xs font-extrabold shrink-0">Sincronizar</button>
             </div>
-          </div>
+            <p id="eventsFeedStatusText" class="text-xs text-gray-400" aria-live="polite">Sincronizando eventos.json</p>
+          </section>
 
-          <button type="button" onclick="confirmResetChannels()" class="w-full p-4 flex items-center justify-between text-left hover:bg-white/5">
-            <span class="text-sm font-bold text-red-400">Restaurar canales predeterminados</span>
-            <span class="text-xs font-bold text-red-400">Restaurar</span>
-          </button>
+          <div class="bg-[#131a2c] border border-white/10 rounded-2xl divide-y divide-white/10 overflow-hidden">
+            <button type="button" onclick="openAddEventModal()" class="w-full p-4 flex items-center justify-between text-left hover:bg-white/5">
+              <span class="text-sm font-bold text-white">Agregar nuevo evento manual</span>
+              <span class="text-xs font-extrabold text-[#38bdf8]">+ Evento</span>
+            </button>
+
+            <button type="button" onclick="openAddChannelModal()" class="w-full p-4 flex items-center justify-between text-left hover:bg-white/5">
+              <span class="text-sm font-bold text-white">Agregar nuevo canal .m3u8 / .ts / web</span>
+              <span class="text-xs font-extrabold text-[#38bdf8]">+ Canal</span>
+            </button>
+
+            <button type="button" onclick="openM3uModal()" class="w-full p-4 flex items-center justify-between text-left hover:bg-white/5">
+              <span class="text-sm font-bold text-white">Importar lista M3U / M3U8</span>
+              <span class="text-xs font-extrabold text-[#38bdf8]">Importar</span>
+            </button>
+
+            <div class="p-4 space-y-2">
+              <div>
+                <p class="text-sm font-bold text-white">Copia de seguridad</p>
+                <p class="text-xs text-gray-400">Exporta o restaura canales, favoritos y eventos en este dispositivo.</p>
+              </div>
+              <div class="flex gap-2">
+                <button type="button" onclick="exportBackup()" class="flex-1 px-3 py-2 rounded-xl bg-[#222942] hover:bg-[#2c3554] text-blue-300 text-xs font-bold">Exportar datos</button>
+                <button type="button" onclick="document.getElementById('backupFileInput').click()" class="flex-1 px-3 py-2 rounded-xl bg-[#222942] hover:bg-[#2c3554] text-blue-300 text-xs font-bold">Restaurar copia</button>
+                <input id="backupFileInput" type="file" accept="application/json,.json" class="hidden" onchange="importBackupFile(this)" />
+              </div>
+            </div>
+
+            <button type="button" onclick="confirmResetChannels()" class="w-full p-4 flex items-center justify-between text-left hover:bg-white/5">
+              <span class="text-sm font-bold text-red-400">Restaurar canales predeterminados</span>
+              <span class="text-xs font-bold text-red-400">Restaurar</span>
+            </button>
+          </div>
         </div>
       </main>
     </div>
@@ -767,7 +789,7 @@
           sandbox="allow-scripts allow-same-origin allow-forms allow-presentation"
           allow="autoplay; fullscreen; encrypted-media; picture-in-picture; muted"
           allowfullscreen
-          referrerpolicy="no-referrer-when-downgrade"
+          referrerpolicy="no-referrer"
         ></iframe>
 
         <div id="videoGradientOverlay" class="absolute inset-0 bg-gradient-to-t from-black/85 via-transparent to-black/65 pointer-events-none z-10"></div>
@@ -1135,6 +1157,16 @@
       return false;
     }
 
+    function syncCreatorUiVisibility() {
+      const profileControls = document.getElementById('profileCreatorControls');
+      if (profileControls) {
+        profileControls.classList.toggle('hidden', !creatorAccessGranted);
+      }
+      document.querySelectorAll('[data-creator-only]').forEach(el => {
+        el.classList.toggle('hidden', !creatorAccessGranted);
+      });
+    }
+
     function unlockCreatorAccess() {
       const pinInput = document.getElementById('creatorPinInput');
       if (pinInput.value === CREATOR_PIN) {
@@ -1142,6 +1174,7 @@
         pinInput.value = '';
         document.getElementById('creatorAccessStatus').textContent = 'Edición habilitada';
         document.getElementById('creatorLockButton').classList.remove('hidden');
+        syncCreatorUiVisibility();
         renderAll();
         showToast('Acceso de creador habilitado');
         return;
@@ -1154,6 +1187,7 @@
       creatorAccessGranted = false;
       document.getElementById('creatorAccessStatus').textContent = 'Edición bloqueada';
       document.getElementById('creatorLockButton').classList.add('hidden');
+      syncCreatorUiVisibility();
       renderAll();
       showToast('Edición bloqueada');
     }
@@ -2028,6 +2062,7 @@
     function setPlayerSurfaceMode(mode) {
       const isWeb = mode === 'web';
       state.isWebEmbedMode = isWeb;
+      window.__jpBlockUnwantedUnload = isWeb;
       if (dom.video) dom.video.classList.toggle('hidden', isWeb);
       if (dom.webFrame) dom.webFrame.classList.toggle('hidden', !isWeb);
       if (dom.videoGradientOverlay) dom.videoGradientOverlay.classList.toggle('hidden', isWeb);
