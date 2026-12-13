@@ -456,7 +456,7 @@
               referrerpolicy="no-referrer"
             ></iframe>
 
-            <!-- Controles superiores sobre el video -->
+            <!-- Controles superiores sobre el video (se auto-ocultan en pantalla completa) -->
             <div id="playerControls" onclick="event.stopPropagation()" class="absolute top-2.5 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2 bg-[#060913]/90 border border-white/10 px-3 py-1 rounded-full shadow-xl max-w-[96%] transition-opacity duration-200">
               <span class="w-2 h-2 rounded-full bg-rose-500 shrink-0"></span>
               <span id="playerChannelName" class="text-[11px] font-bold text-white truncate max-w-[170px]">Win Sports · Colombia</span>
@@ -483,6 +483,33 @@
               <button type="button" onclick="togglePlayerCollapse()" class="px-2 py-0.5 rounded bg-white/10 hover:bg-white/20 text-[10px] font-bold text-gray-200">
                 <span id="playerToggleText">Ocultar</span>
               </button>
+            </div>
+
+            <!-- CAJÓN INFERIOR DE EVENTOS Y CANALES EN PANTALLA COMPLETA (se abre con Flecha Abajo) -->
+            <div id="fsBottomDrawer" onclick="event.stopPropagation()" class="hidden fixed inset-x-0 bottom-0 z-40 bg-[#050914]/96 border-t border-sky-400/30 p-3.5 shadow-2xl space-y-2.5 max-h-[54vh] overflow-y-auto no-scrollbar">
+              <div class="flex items-center justify-between gap-2 px-1">
+                <div class="flex items-center gap-2">
+                  <span class="w-2 h-2 rounded-full bg-[#00d2ff]"></span>
+                  <span class="text-xs font-black uppercase tracking-wider text-white">Eventos y Canales</span>
+                  <span id="fsDrawerMeta" class="text-[11px] text-sky-300 font-semibold"></span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <button type="button" onclick="toggleFullscreen()" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[11px] font-bold text-gray-200">Salir pantalla completa</button>
+                  <button type="button" onclick="closeFsBottomDrawer()" aria-label="Cerrar selector" class="w-7 h-7 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-xs font-bold text-white">✕</button>
+                </div>
+              </div>
+
+              <!-- Fila de Eventos -->
+              <div id="fsDrawerEventsWrap" class="hidden space-y-1">
+                <span class="px-1 text-[10px] font-black uppercase tracking-wider text-rose-400">Eventos deportivos</span>
+                <div id="fsDrawerEventsList" class="flex items-stretch gap-2.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+              </div>
+
+              <!-- Fila de Canales -->
+              <div class="space-y-1">
+                <span class="px-1 text-[10px] font-black uppercase tracking-wider text-sky-400">Canales en vivo</span>
+                <div id="fsDrawerChannelsList" class="flex items-stretch gap-2.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+              </div>
             </div>
 
             <div id="loading-overlay" class="hidden absolute inset-0 z-30 bg-black/80 flex flex-col items-center justify-center text-center px-4">
@@ -541,6 +568,7 @@
     const EVENTS_STORAGE_KEY = 'junior_play_smart_events_v4';
     const DEFAULT_EVENTS_FEED_URL = './eventos.json';
     const DOUBLE_CLICK_MS = 350;
+    const FS_IDLE_MS = 3000;
 
     const ASPECT_MODES = [
       { key: 'contain', label: 'Ajustar', videoClass: 'object-contain' },
@@ -576,6 +604,7 @@
       isWebEmbedMode: false,
       aspectIndex: 0,
       isFullscreen: false,
+      fsIdleTimer: null,
       hlsInstance: null,
       mpegtsInstance: null,
       lastTapItem: { key: null, time: 0 }
@@ -584,6 +613,12 @@
     const dom = {
       video: document.getElementById('tv-video'),
       webFrame: document.getElementById('tv-web-frame'),
+      playerControls: document.getElementById('playerControls'),
+      fsBottomDrawer: document.getElementById('fsBottomDrawer'),
+      fsDrawerMeta: document.getElementById('fsDrawerMeta'),
+      fsDrawerEventsWrap: document.getElementById('fsDrawerEventsWrap'),
+      fsDrawerEventsList: document.getElementById('fsDrawerEventsList'),
+      fsDrawerChannelsList: document.getElementById('fsDrawerChannelsList'),
       loadingOverlay: document.getElementById('loading-overlay'),
       loadingText: document.getElementById('loading-text'),
       loadingSubtext: document.getElementById('loading-subtext'),
@@ -724,6 +759,160 @@
         return `<img src="${escapeHtml(ch.logo.trim())}" alt="${escapeHtml(ch.name)}" class="max-h-9 max-w-[90%] object-contain" onerror="this.outerHTML='<span class=\\'text-[10px] font-black text-slate-900 px-1 truncate\\'>${escapeHtml(ch.shortName || ch.name)}</span>'" />`;
       }
       return `<span class="text-[10px] font-black text-slate-900 px-1 truncate">${escapeHtml(ch.shortName || ch.name)}</span>`;
+    }
+
+    /* Auto-ocultación de controles superiores en pantalla completa */
+    function setTopControlsVisible(visible) {
+      if (!dom.playerControls) return;
+      dom.playerControls.classList.toggle('opacity-0', !visible);
+      dom.playerControls.classList.toggle('pointer-events-none', !visible);
+      dom.playerControls.classList.toggle('opacity-100', visible);
+      dom.playerControls.classList.toggle('pointer-events-auto', visible);
+    }
+
+    function wakeFullscreenControls() {
+      clearTimeout(state.fsIdleTimer);
+      setTopControlsVisible(true);
+      if (state.isFullscreen) {
+        state.fsIdleTimer = setTimeout(() => {
+          const drawerOpen = dom.fsBottomDrawer && !dom.fsBottomDrawer.classList.contains('hidden');
+          if (!drawerOpen) {
+            setTopControlsVisible(false);
+          }
+        }, FS_IDLE_MS);
+      }
+    }
+
+    /* Cajón inferior en pantalla completa (se abre al pulsar Flecha Abajo) */
+    function renderFsBottomDrawer() {
+      if (!dom.fsDrawerChannelsList) return;
+      const nowMs = Date.now();
+      const activeEvents = state.events
+        .map(ev => ({ ...ev, computedStatus: getComputedEventStatus(ev, nowMs) }))
+        .filter(ev => ev.computedStatus !== 'finalizado');
+
+      const channels = getVisibleChannels();
+      if (dom.fsDrawerMeta) {
+        dom.fsDrawerMeta.textContent = activeEvents.length
+          ? `${activeEvents.length} eventos • ${channels.length} canales`
+          : `${channels.length} canales`;
+      }
+
+      if (dom.fsDrawerEventsWrap && dom.fsDrawerEventsList) {
+        if (activeEvents.length > 0) {
+          dom.fsDrawerEventsWrap.classList.remove('hidden');
+          dom.fsDrawerEventsList.innerHTML = activeEvents.map(ev => {
+            const teams = parseTeamsFromEvent(ev);
+            const isLive = ev.computedStatus === 'envivo';
+            const isPlaying = state.activeEventId === ev.id;
+            return `
+              <button
+                type="button"
+                data-fs-item="event"
+                onclick="playEvent('${escapeHtml(ev.id)}', 0); closeFsBottomDrawer();"
+                class="w-[215px] shrink-0 text-left rounded-xl p-2.5 flex flex-col gap-1 ${isPlaying ? 'match-card-active' : 'match-card-bg hover:border-[#00d2ff]'}"
+              >
+                <div class="flex items-center justify-between gap-1">
+                  <span class="text-[9px] font-extrabold text-sky-300 truncate">${escapeHtml(ev.competition || 'Evento')}</span>
+                  <span class="px-1.5 py-0.5 rounded text-[9px] font-black ${isLive ? 'bg-rose-600 text-white' : 'bg-sky-500/20 text-sky-300'}">${isLive ? 'EN VIVO' : escapeHtml(ev.startTime || 'PRÓX.')}</span>
+                </div>
+                <div class="text-[11px] font-black text-white truncate">${escapeHtml(teams.team1)} vs ${escapeHtml(teams.team2)}</div>
+                <div class="text-[10px] text-gray-300 truncate">${escapeHtml(ev.channelLabel || 'Señal HD')}</div>
+              </button>
+            `;
+          }).join('');
+        } else {
+          dom.fsDrawerEventsWrap.classList.add('hidden');
+          dom.fsDrawerEventsList.innerHTML = '';
+        }
+      }
+
+      dom.fsDrawerChannelsList.innerHTML = channels.map(ch => {
+        const active = ch.id === state.activeChannelId && !state.activeEventId;
+        return `
+          <button
+            type="button"
+            data-fs-item="channel"
+            onclick="playChannel('${escapeHtml(ch.id)}'); closeFsBottomDrawer();"
+            class="w-[140px] shrink-0 rounded-xl p-2 flex flex-col gap-1.5 text-left ${active ? 'bg-[#172a5c] ring-2 ring-[#00d2ff]' : 'bg-[#11182c] hover:bg-[#1a2542] border border-white/10'}"
+          >
+            <div class="jp-logo-box ${active ? 'is-active' : ''} h-12 w-full">
+              ${renderRailLogo(ch)}
+            </div>
+            <span class="text-[11px] font-extrabold truncate ${active ? 'text-[#00d2ff]' : 'text-white'}">${escapeHtml(ch.shortName || ch.name)}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function openFsBottomDrawer() {
+      if (!state.isFullscreen || !dom.fsBottomDrawer) return;
+      renderFsBottomDrawer();
+      dom.fsBottomDrawer.classList.remove('hidden');
+      wakeFullscreenControls();
+      const firstBtn = dom.fsBottomDrawer.querySelector('button[data-fs-item]');
+      if (firstBtn) firstBtn.focus();
+    }
+
+    function closeFsBottomDrawer() {
+      if (!dom.fsBottomDrawer) return;
+      dom.fsBottomDrawer.classList.add('hidden');
+      wakeFullscreenControls();
+      const box = document.getElementById('activePlayerSection');
+      if (box) box.focus();
+    }
+
+    function handleFsDrawerArrows(key) {
+      if (!dom.fsBottomDrawer || dom.fsBottomDrawer.classList.contains('hidden')) return false;
+      const evItems = [...dom.fsBottomDrawer.querySelectorAll('button[data-fs-item="event"]')];
+      const chItems = [...dom.fsBottomDrawer.querySelectorAll('button[data-fs-item="channel"]')];
+      const active = document.activeElement;
+
+      if (key === 'Escape' || key === 'Backspace' || key === 'GoBack') {
+        closeFsBottomDrawer();
+        return true;
+      }
+
+      if (key === 'ArrowUp') {
+        if (chItems.includes(active) && evItems.length) {
+          evItems[0].focus();
+        } else {
+          closeFsBottomDrawer();
+        }
+        return true;
+      }
+
+      if (key === 'ArrowDown') {
+        if (evItems.includes(active) && chItems.length) {
+          chItems[0].focus();
+        }
+        return true;
+      }
+
+      const row = evItems.includes(active) ? evItems : (chItems.includes(active) ? chItems : (evItems.length ? evItems : chItems));
+      if (!row.length) return true;
+      const idx = row.indexOf(active);
+
+      if (key === 'ArrowRight') {
+        const next = row[(idx + 1 + row.length) % row.length];
+        next.focus();
+        next.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+        return true;
+      }
+
+      if (key === 'ArrowLeft') {
+        const prev = row[(idx - 1 + row.length) % row.length];
+        prev.focus();
+        prev.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+        return true;
+      }
+
+      if (key === 'Enter' && active && typeof active.click === 'function') {
+        active.click();
+        return true;
+      }
+
+      return false;
     }
 
     /* Clic simple sintoniza; doble clic (o doble toque) sintoniza y abre pantalla completa total */
@@ -888,6 +1077,9 @@
     function renderAll() {
       renderRightRail();
       renderSecondaryPanel();
+      if (state.isFullscreen && dom.fsBottomDrawer && !dom.fsBottomDrawer.classList.contains('hidden')) {
+        renderFsBottomDrawer();
+      }
     }
 
     function cleanupPlayer() {
@@ -1087,10 +1279,22 @@
       const active = Boolean(fsEl && box && (fsEl === box || box.contains(fsEl)));
       state.isFullscreen = active;
       if (box) box.classList.toggle('is-fullscreen-active', active);
+
+      if (active) {
+        wakeFullscreenControls();
+        if (box) box.focus();
+      } else {
+        clearTimeout(state.fsIdleTimer);
+        closeFsBottomDrawer();
+        setTopControlsVisible(true);
+      }
     }
 
     function handleFloatingPlayerActivate(e) {
-      if (state.isFullscreen) return;
+      if (state.isFullscreen) {
+        wakeFullscreenControls();
+        return;
+      }
       if (e && e.target && e.target.closest('button, a, input, select')) return;
       if (!state.isWebEmbedMode && dom.video.src && dom.video.paused) {
         dom.video.play().catch(() => {});
@@ -1110,13 +1314,33 @@
 
     window.addEventListener('keydown', (e) => {
       if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return;
-      if (e.key === 'f' || e.key === 'F') {
+      const keyMap = { 37: 'ArrowLeft', 38: 'ArrowUp', 39: 'ArrowRight', 40: 'ArrowDown', 13: 'Enter', 27: 'Escape', 8: 'Backspace' };
+      const key = e.key || keyMap[e.keyCode];
+
+      if (state.isFullscreen) {
+        wakeFullscreenControls();
+
+        // Si el cajón inferior ya está abierto, manejar navegación dentro del cajón
+        if (handleFsDrawerArrows(key)) {
+          e.preventDefault();
+          return;
+        }
+
+        // Si está cerrado y pulsa Flecha Abajo, abrir selector inferior de eventos y canales
+        if (key === 'ArrowDown') {
+          e.preventDefault();
+          openFsBottomDrawer();
+          return;
+        }
+      }
+
+      if (key === 'f' || key === 'F') {
         e.preventDefault();
         toggleFullscreen();
-      } else if (e.key === ' ') {
+      } else if (key === ' ') {
         e.preventDefault();
         togglePlayPause();
-      } else if (e.key === 'm' || e.key === 'M') {
+      } else if (key === 'm' || key === 'M') {
         e.preventDefault();
         toggleMute();
       }
@@ -1129,6 +1353,14 @@
       setInterval(updateClock, 15000);
       syncExternalEvents();
       setInterval(syncExternalEvents, 60000);
+
+      const playerSection = document.getElementById('activePlayerSection');
+      ['pointermove', 'pointerdown', 'touchstart'].forEach(evt => {
+        playerSection.addEventListener(evt, () => {
+          if (state.isFullscreen) wakeFullscreenControls();
+        }, { passive: true });
+      });
+
       const initial = state.channels.find(c => c.id === state.activeChannelId) || state.channels[0];
       if (initial) playChannel(initial.id);
     });
