@@ -8,7 +8,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" href="./icon-192.png" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
-  <meta name="theme-color" content="#05070d" />
+  <meta name="theme-color" content="#020409" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="JUNIOR PLAY SMART" />
@@ -81,7 +81,7 @@
       scrollbar-width: none;
     }
 
-    /* Shell principal idéntico al layout de captura */
+    /* Estructura fija tipo TV */
     .tv-shell {
       display: flex;
       flex-direction: column;
@@ -108,7 +108,7 @@
       flex: 1;
       min-height: 0;
       display: grid;
-      grid-template-columns: 185px minmax(0, 1fr) 235px;
+      grid-template-columns: 185px minmax(0, 1fr) 245px;
       gap: 14px;
       padding: 10px 18px 14px 12px;
       overflow: hidden;
@@ -116,7 +116,7 @@
 
     @media (max-width: 900px) {
       .tv-body {
-        grid-template-columns: 150px minmax(0, 1fr) 185px;
+        grid-template-columns: 150px minmax(0, 1fr) 200px;
       }
     }
 
@@ -155,7 +155,7 @@
 
     .tv-nav-item.is-active {
       color: #ffffff;
-      background: rgba(255, 255, 255, 0.1);
+      background: rgba(255, 255, 255, 0.12);
     }
 
     .tv-center-stage {
@@ -219,7 +219,7 @@
       z-index: 15;
     }
 
-    /* Reproductor central en modo normal */
+    /* Reproductor central en vista normal */
     .tv-player-box {
       position: relative;
       width: 100%;
@@ -234,47 +234,18 @@
       cursor: pointer;
     }
 
-    /* En pantalla completa: el reproductor ocupa la zona izquierda/principal y los eventos aparecen a la derecha */
+    /* Pantalla completa 100% total */
     .is-fullscreen-active.tv-player-box {
       position: fixed !important;
       inset: 0 !important;
       width: 100vw !important;
       height: 100vh !important;
-      max-width: none !important;
+      max-width: 100vw !important;
       max-height: 100vh !important;
       border-radius: 0 !important;
       border: none !important;
       z-index: 70 !important;
-      display: flex !important;
-      flex-direction: row !important;
-      background: #020409 !important;
-    }
-
-    .is-fullscreen-active .tv-media-viewport {
-      flex: 1 1 auto;
-      min-width: 0;
-      height: 100%;
-      position: relative;
-    }
-
-    /* Panel derecho exclusivo de pantalla completa cuando se está en eventos o hay eventos */
-    #fsRightEventsPanel {
-      display: none;
-    }
-
-    .is-fullscreen-active #fsRightEventsPanel.fs-right-active {
-      display: flex !important;
-      flex-direction: column;
-      width: 310px;
-      min-width: 280px;
-      max-width: 34vw;
-      height: 100%;
-      background: rgba(5, 9, 20, 0.96);
-      border-left: 1px solid rgba(0, 210, 255, 0.3);
-      padding: 14px;
-      gap: 10px;
-      z-index: 80;
-      overflow-y: auto;
+      background: #000 !important;
     }
 
     #jpSplashScreen {
@@ -373,7 +344,7 @@
   <!-- CONTENEDOR PRINCIPAL -->
   <div id="app" class="tv-shell">
 
-    <!-- BARRA SUPERIOR (idéntica a la captura) -->
+    <!-- BARRA SUPERIOR -->
     <header class="tv-topbar">
       <button type="button" onclick="selectMenu('tv')" class="flex items-center gap-2 text-left focus:outline-none">
         <span class="text-2xl font-black italic text-[#2f6bff] leading-none">J</span>
@@ -420,7 +391,7 @@
       </div>
     </header>
 
-    <!-- CUERPO DE 3 COLUMNAS (Izquierda menú, Centro reproductor/vista, Derecha canales/eventos) -->
+    <!-- CUERPO DE 3 COLUMNAS -->
     <div class="tv-body">
 
       <!-- MENÚ LATERAL IZQUIERDO -->
@@ -461,10 +432,10 @@
         </button>
       </aside>
 
-      <!-- COLUMNA CENTRAL: REPRODUCTOR PRINCIPAL + TÍTULO INFERIOR + VISTAS SECUNDARIAS OPCIONALES -->
+      <!-- COLUMNA CENTRAL: REPRODUCTOR PRINCIPAL + TÍTULO INFERIOR -->
       <main id="tvCenterStage" class="tv-center-stage no-scrollbar">
 
-        <!-- REPRODUCTOR PRINCIPAL -->
+        <!-- REPRODUCTOR PRINCIPAL (100% total al entrar en pantalla completa) -->
         <section
           id="activePlayerSection"
           tabindex="0"
@@ -473,7 +444,7 @@
           onclick="handleFloatingPlayerActivate(event)"
           class="tv-player-box"
         >
-          <div class="tv-media-viewport relative w-full h-full bg-black overflow-hidden">
+          <div class="relative w-full h-full bg-black overflow-hidden">
             <video id="tv-video" class="w-full h-full object-contain bg-black block" playsinline autoplay></video>
             <iframe
               id="tv-web-frame"
@@ -485,10 +456,10 @@
               referrerpolicy="no-referrer"
             ></iframe>
 
-            <!-- Barra superior de controles sobre el video (idéntica a la captura) -->
-            <div id="playerControls" onclick="event.stopPropagation()" class="absolute top-2.5 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2 bg-[#060913]/90 border border-white/10 px-3 py-1 rounded-full shadow-xl max-w-[96%]">
+            <!-- Controles superiores sobre el video -->
+            <div id="playerControls" onclick="event.stopPropagation()" class="absolute top-2.5 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2 bg-[#060913]/90 border border-white/10 px-3 py-1 rounded-full shadow-xl max-w-[96%] transition-opacity duration-200">
               <span class="w-2 h-2 rounded-full bg-rose-500 shrink-0"></span>
-              <span id="playerChannelName" class="text-[11px] font-bold text-white truncate max-w-[160px]">Win Sports · Colombia</span>
+              <span id="playerChannelName" class="text-[11px] font-bold text-white truncate max-w-[170px]">Win Sports · Colombia</span>
               <span id="playerChannelCountry" class="text-[10px] text-gray-300 shrink-0">• Colombia</span>
 
               <button id="btn-aspect" type="button" onclick="cycleAspectRatio()" class="px-2 py-0.5 rounded bg-white/10 hover:bg-white/20 text-[10px] font-bold text-white">
@@ -529,21 +500,9 @@
               </div>
             </div>
           </div>
-
-          <!-- PANEL DERECHO EN PANTALLA COMPLETA PARA EVENTOS -->
-          <aside id="fsRightEventsPanel" onclick="event.stopPropagation()" aria-label="Eventos en pantalla completa">
-            <div class="flex items-center justify-between border-b border-white/10 pb-2">
-              <div class="flex items-center gap-2">
-                <span class="w-2 h-2 rounded-full bg-rose-500"></span>
-                <h3 class="text-xs font-black uppercase tracking-wider text-white">Eventos en Vivo</h3>
-              </div>
-              <button type="button" onclick="toggleFullscreen()" class="px-2 py-0.5 rounded bg-white/10 hover:bg-white/20 text-[10px] font-bold text-gray-200">Salir (F)</button>
-            </div>
-            <div id="fsRightEventsList" class="flex flex-col gap-2"></div>
-          </aside>
         </section>
 
-        <!-- TÍTULO ACTIVO DEBAJO DEL REPRODUCTOR (como "WIN SPORTS [ ]" en la captura) -->
+        <!-- TÍTULO INFERIOR DEL REPRODUCTOR -->
         <div id="activeStageTitleBar" class="w-full max-w-[780px] flex items-center justify-center gap-2 pt-2.5">
           <span id="stageActiveTitle" class="text-sm md:text-base font-black uppercase tracking-wide text-white">WIN SPORTS</span>
           <button type="button" onclick="toggleFullscreen()" title="Pantalla completa" class="text-gray-300 hover:text-white">
@@ -551,18 +510,18 @@
           </button>
         </div>
 
-        <!-- PANEL DESPLEGABLE CUANDO SE PULSA EVENTOS / EXPLORAR / AJUSTES (sin alterar el layout base de TV) -->
+        <!-- PANEL OPCIONAL SOLO PARA EXPLORAR O AJUSTES -->
         <div id="secondaryPanel" class="hidden w-full max-w-[780px] mt-3 bg-[#0b1020] border border-white/10 rounded-xl p-3.5 space-y-3">
           <div class="flex items-center justify-between">
-            <span id="secondaryPanelTitle" class="text-xs font-black uppercase tracking-wider text-sky-300">EVENTOS</span>
-            <button type="button" onclick="selectMenu('tv')" class="text-[11px] font-bold text-gray-400 hover:text-white">Volver a TV</button>
+            <span id="secondaryPanelTitle" class="text-xs font-black uppercase tracking-wider text-sky-300">EXPLORAR</span>
+            <button type="button" onclick="selectMenu('tv')" class="text-[11px] font-bold text-gray-400 hover:text-white">Cerrar</button>
           </div>
           <div id="secondaryPanelBody" class="space-y-2"></div>
         </div>
       </main>
 
-      <!-- COLUMNA DERECHA: LISTA VERTICAL DE CANALES / EVENTOS (como ESPN 4, 5, 6, 7, TYC SPORTS en la captura) -->
-      <aside id="tvRightRail" class="tv-right-rail no-scrollbar" aria-label="Canales y eventos"></aside>
+      <!-- COLUMNA DERECHA: CANALES (O EVENTOS CUANDO SE SELECCIONA "EVENTOS") -->
+      <aside id="tvRightRail" class="tv-right-rail no-scrollbar" aria-label="Lista derecha de canales o eventos"></aside>
     </div>
 
     <!-- Barra mini cuando se oculta el reproductor -->
@@ -577,11 +536,11 @@
   </div>
 
   <script>
-    const APP_NAME = 'JUNIOR PLAY SMART';
     const FAVORITES_STORAGE_KEY = 'junior_play_smart_favorites_v2';
     const ACTIVE_STORAGE_KEY = 'junior_play_smart_active_v2';
     const EVENTS_STORAGE_KEY = 'junior_play_smart_events_v4';
     const DEFAULT_EVENTS_FEED_URL = './eventos.json';
+    const DOUBLE_CLICK_MS = 350;
 
     const ASPECT_MODES = [
       { key: 'contain', label: 'Ajustar', videoClass: 'object-contain' },
@@ -618,7 +577,8 @@
       aspectIndex: 0,
       isFullscreen: false,
       hlsInstance: null,
-      mpegtsInstance: null
+      mpegtsInstance: null,
+      lastTapItem: { key: null, time: 0 }
     };
 
     const dom = {
@@ -640,8 +600,6 @@
       iconVolOn: document.getElementById('icon-vol-on'),
       iconVolOff: document.getElementById('icon-vol-off'),
       rightRail: document.getElementById('tvRightRail'),
-      fsRightEventsPanel: document.getElementById('fsRightEventsPanel'),
-      fsRightEventsList: document.getElementById('fsRightEventsList'),
       secondaryPanel: document.getElementById('secondaryPanel'),
       secondaryPanelTitle: document.getElementById('secondaryPanelTitle'),
       secondaryPanelBody: document.getElementById('secondaryPanelBody')
@@ -730,6 +688,9 @@
             signals: normalizeEventSignals(item)
           }));
           try { localStorage.setItem(EVENTS_STORAGE_KEY, JSON.stringify(state.events)); } catch (_e) {}
+          const liveCount = state.events.filter(e => getComputedEventStatus(e) === 'envivo').length;
+          const dot = document.getElementById('liveEventNavDot');
+          if (dot) dot.classList.toggle('hidden', liveCount === 0);
           renderAll();
         }
       } catch (_e) {}
@@ -765,8 +726,81 @@
       return `<span class="text-[10px] font-black text-slate-900 px-1 truncate">${escapeHtml(ch.shortName || ch.name)}</span>`;
     }
 
+    /* Clic simple sintoniza; doble clic (o doble toque) sintoniza y abre pantalla completa total */
+    function handleChannelItemActivate(channelId) {
+      const key = `ch:${channelId}`;
+      const now = Date.now();
+      const isDouble = state.lastTapItem.key === key && (now - state.lastTapItem.time) <= DOUBLE_CLICK_MS;
+      state.lastTapItem = { key, time: now };
+
+      playChannel(channelId);
+      if (isDouble) {
+        state.lastTapItem = { key: null, time: 0 };
+        enterFullscreen();
+      }
+    }
+
+    function handleEventItemActivate(eventId, signalIndex = 0) {
+      const key = `ev:${eventId}:${signalIndex}`;
+      const now = Date.now();
+      const isDouble = state.lastTapItem.key === key && (now - state.lastTapItem.time) <= DOUBLE_CLICK_MS;
+      state.lastTapItem = { key, time: now };
+
+      playEvent(eventId, signalIndex);
+      if (isDouble) {
+        state.lastTapItem = { key: null, time: 0 };
+        enterFullscreen();
+      }
+    }
+
+    /* Columna derecha: muestra EVENTOS cuando activeMenu === 'eventos', o CANALES en las demás secciones */
     function renderRightRail() {
       if (!dom.rightRail) return;
+
+      if (state.activeMenu === 'eventos') {
+        const nowMs = Date.now();
+        const activeEvents = state.events
+          .map(ev => ({ ...ev, computedStatus: getComputedEventStatus(ev, nowMs) }))
+          .filter(ev => ev.computedStatus !== 'finalizado');
+
+        if (!activeEvents.length) {
+          dom.rightRail.innerHTML = `
+            <div class="p-3 rounded-xl match-card-bg text-xs text-gray-300 space-y-2">
+              <p class="font-bold text-white">Sin eventos activos</p>
+              <p class="text-[11px] text-gray-400">No hay partidos disponibles en eventos.json.</p>
+            </div>
+          `;
+          return;
+        }
+
+        dom.rightRail.innerHTML = activeEvents.map(ev => {
+          const teams = parseTeamsFromEvent(ev);
+          const isLive = ev.computedStatus === 'envivo';
+          const isPlaying = state.activeEventId === ev.id;
+          const badgeClass = isLive ? 'bg-rose-600 text-white' : 'bg-sky-500/20 text-sky-300 border border-sky-400/30';
+          const badgeText = isLive ? 'EN VIVO' : (ev.startTime || 'PRÓX.');
+
+          return `
+            <div
+              onclick="handleEventItemActivate('${escapeHtml(ev.id)}', 0)"
+              ondblclick="playEvent('${escapeHtml(ev.id)}', 0); enterFullscreen();"
+              title="Clic para ver • Doble clic para pantalla completa"
+              class="p-2.5 rounded-xl cursor-pointer flex flex-col gap-1.5 ${isPlaying ? 'match-card-active' : 'match-card-bg hover:border-[#00d2ff]/60'}"
+            >
+              <div class="flex items-center justify-between gap-1.5">
+                <span class="text-[10px] font-extrabold text-sky-300 truncate">${escapeHtml(ev.competition || 'Evento')}</span>
+                <span class="px-1.5 py-0.5 rounded text-[9px] font-black shrink-0 ${badgeClass}">${escapeHtml(badgeText)}</span>
+              </div>
+              <div class="text-xs font-black text-white leading-snug">
+                ${escapeHtml(teams.team1)} <span class="text-sky-400">vs</span> ${escapeHtml(teams.team2)}
+              </div>
+              <div class="text-[10px] text-gray-300 truncate">${escapeHtml(ev.channelLabel || 'Señal HD')}</div>
+            </div>
+          `;
+        }).join('');
+        return;
+      }
+
       const list = getVisibleChannels();
       if (!list.length) {
         dom.rightRail.innerHTML = `<div class="text-xs text-gray-400 p-2">No hay canales en este filtro.</div>`;
@@ -777,7 +811,12 @@
         const active = ch.id === state.activeChannelId && !state.activeEventId;
         const fav = state.favorites.includes(ch.id);
         return `
-          <div onclick="playChannel('${escapeHtml(ch.id)}')" class="flex items-center gap-2.5 p-1.5 rounded-xl cursor-pointer ${active ? 'bg-white/10 ring-1 ring-[#00d2ff]' : 'hover:bg-white/5'}">
+          <div
+            onclick="handleChannelItemActivate('${escapeHtml(ch.id)}')"
+            ondblclick="playChannel('${escapeHtml(ch.id)}'); enterFullscreen();"
+            title="Clic para ver • Doble clic para pantalla completa"
+            class="flex items-center gap-2.5 p-1.5 rounded-xl cursor-pointer ${active ? 'bg-white/10 ring-1 ring-[#00d2ff]' : 'hover:bg-white/5'}"
+          >
             <div class="jp-logo-box ${active ? 'is-active' : ''} w-14 h-10 shrink-0">
               ${renderRailLogo(ch)}
             </div>
@@ -788,79 +827,15 @@
       }).join('');
     }
 
-    /* Renderiza los eventos en el panel derecho cuando está en pantalla completa */
-    function renderFullscreenRightEvents() {
-      if (!dom.fsRightEventsPanel || !dom.fsRightEventsList) return;
-      const nowMs = Date.now();
-      const activeEvents = state.events
-        .map(ev => ({ ...ev, computedStatus: getComputedEventStatus(ev, nowMs) }))
-        .filter(ev => ev.computedStatus !== 'finalizado');
-
-      const shouldShowInFullscreen = state.isFullscreen && (state.activeMenu === 'eventos' || activeEvents.length > 0);
-      dom.fsRightEventsPanel.classList.toggle('fs-right-active', shouldShowInFullscreen);
-
-      if (!shouldShowInFullscreen) {
-        dom.fsRightEventsList.innerHTML = '';
-        return;
-      }
-
-      if (!activeEvents.length) {
-        dom.fsRightEventsList.innerHTML = `<div class="rounded-xl bg-white/5 p-3 text-xs text-gray-300">No hay eventos activos en este momento.</div>`;
-        return;
-      }
-
-      dom.fsRightEventsList.innerHTML = activeEvents.map(ev => {
-        const teams = parseTeamsFromEvent(ev);
-        const isLive = ev.computedStatus === 'envivo';
-        const isPlaying = state.activeEventId === ev.id;
-        const badgeClass = isLive ? 'bg-rose-600 text-white' : 'bg-sky-500/20 text-sky-300 border border-sky-400/30';
-        const badgeText = isLive ? 'EN VIVO' : (ev.startTime || 'PRÓXIMO');
-
-        return `
-          <button type="button" onclick="playEvent('${escapeHtml(ev.id)}', 0)" class="w-full text-left rounded-xl p-3 flex flex-col gap-1.5 ${isPlaying ? 'match-card-active' : 'match-card-bg hover:border-[#00d2ff]/60'}">
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-[10px] font-extrabold text-sky-300 truncate">${escapeHtml(ev.competition || 'Evento deportivo')}</span>
-              <span class="px-2 py-0.5 rounded text-[9px] font-black shrink-0 ${badgeClass}">${escapeHtml(badgeText)}</span>
-            </div>
-            <div class="text-xs font-black text-white leading-snug">
-              ${escapeHtml(teams.team1)} <span class="text-sky-400">vs</span> ${escapeHtml(teams.team2)}
-            </div>
-            <div class="text-[10px] text-gray-300 truncate">${escapeHtml(ev.channelLabel || 'Señal HD')}</div>
-          </button>
-        `;
-      }).join('');
-    }
-
     function renderSecondaryPanel() {
       if (!dom.secondaryPanel || !dom.secondaryPanelTitle || !dom.secondaryPanelBody) return;
-      if (state.activeMenu === 'tv' || state.activeMenu === 'canales' || state.activeMenu === 'destacados' || state.activeMenu === 'favoritos') {
+      if (state.activeMenu !== 'explorar' && state.activeMenu !== 'ajustes') {
         dom.secondaryPanel.classList.add('hidden');
         return;
       }
 
       dom.secondaryPanel.classList.remove('hidden');
-      if (state.activeMenu === 'eventos') {
-        dom.secondaryPanelTitle.textContent = 'EVENTOS DEPORTIVOS';
-        const nowMs = Date.now();
-        const evs = state.events.filter(ev => getComputedEventStatus(ev, nowMs) !== 'finalizado');
-        if (!evs.length) {
-          dom.secondaryPanelBody.innerHTML = `<p class="text-xs text-gray-400">No hay eventos en eventos.json o todos finalizaron.</p>`;
-          return;
-        }
-        dom.secondaryPanelBody.innerHTML = evs.map(ev => {
-          const teams = parseTeamsFromEvent(ev);
-          const live = getComputedEventStatus(ev, nowMs) === 'envivo';
-          return `
-            <div onclick="playEvent('${escapeHtml(ev.id)}', 0)" class="flex items-center justify-between gap-2 p-2.5 rounded-lg match-card-bg cursor-pointer">
-              <div class="min-w-0">
-                <p class="text-xs font-extrabold text-white truncate">${escapeHtml(teams.team1)} vs ${escapeHtml(teams.team2)}</p>
-                <p class="text-[10px] text-sky-300 truncate">${escapeHtml(ev.competition || 'Deportes')} • ${escapeHtml(ev.channelLabel || 'Señal HD')}</p>
-              </div>
-              <span class="px-2 py-0.5 rounded text-[10px] font-black shrink-0 ${live ? 'bg-rose-600 text-white' : 'bg-sky-500/20 text-sky-300'}">${live ? 'EN VIVO' : (ev.startTime || 'PRÓX.')}</span>
-            </div>
-          `;
-        }).join('');
-      } else if (state.activeMenu === 'explorar') {
+      if (state.activeMenu === 'explorar') {
         dom.secondaryPanelTitle.textContent = 'EXPLORAR CANALES';
         dom.secondaryPanelBody.innerHTML = `
           <input type="text" oninput="filterSearchList(this.value)" placeholder="Buscar canal..." class="w-full bg-[#050811] border border-white/15 rounded-lg px-3 py-1.5 text-xs text-white outline-none" />
@@ -887,7 +862,7 @@
       if (!box) return;
       const term = String(q || '').trim().toLowerCase();
       const matches = state.channels.filter(c => !term || c.name.toLowerCase().includes(term) || (c.country || '').toLowerCase().includes(term));
-      box.innerHTML = matches.slice(0, 9).map(c => `<button type="button" onclick="playChannel('${escapeHtml(c.id)}')" class="p-2 rounded-lg bg-white/5 hover:bg-white/10 text-left text-xs font-bold truncate">${escapeHtml(c.name)}</button>`).join('');
+      box.innerHTML = matches.slice(0, 9).map(c => `<button type="button" onclick="handleChannelItemActivate('${escapeHtml(c.id)}')" ondblclick="playChannel('${escapeHtml(c.id)}'); enterFullscreen();" class="p-2 rounded-lg bg-white/5 hover:bg-white/10 text-left text-xs font-bold truncate">${escapeHtml(c.name)}</button>`).join('');
     }
 
     function selectMenu(menuKey) {
@@ -913,7 +888,6 @@
     function renderAll() {
       renderRightRail();
       renderSecondaryPanel();
-      renderFullscreenRightEvents();
     }
 
     function cleanupPlayer() {
@@ -1113,7 +1087,6 @@
       const active = Boolean(fsEl && box && (fsEl === box || box.contains(fsEl)));
       state.isFullscreen = active;
       if (box) box.classList.toggle('is-fullscreen-active', active);
-      renderFullscreenRightEvents();
     }
 
     function handleFloatingPlayerActivate(e) {
