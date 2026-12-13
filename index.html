@@ -537,6 +537,11 @@
           </button>
         </div>
 
+        <section id="eventSignalsPanel" class="hidden w-full max-w-[780px] mt-3 rounded-xl border border-white/10 bg-[#0b1020] p-3">
+          <h2 class="mb-2 text-[10px] font-black uppercase tracking-wider text-sky-300">Señales del evento</h2>
+          <div id="eventSignalsList" class="flex flex-wrap gap-2"></div>
+        </section>
+
         <!-- PANEL OPCIONAL SOLO PARA EXPLORAR O AJUSTES -->
         <div id="secondaryPanel" class="hidden w-full max-w-[780px] mt-3 bg-[#0b1020] border border-white/10 rounded-xl p-3.5 space-y-3">
           <div class="flex items-center justify-between">
@@ -629,6 +634,8 @@
       playerChannelName: document.getElementById('playerChannelName'),
       playerChannelCountry: document.getElementById('playerChannelCountry'),
       stageActiveTitle: document.getElementById('stageActiveTitle'),
+      eventSignalsPanel: document.getElementById('eventSignalsPanel'),
+      eventSignalsList: document.getElementById('eventSignalsList'),
       playerAspectBadge: document.getElementById('playerAspectBadge'),
       iconPlay: document.getElementById('icon-play'),
       iconPause: document.getElementById('icon-pause'),
@@ -1070,9 +1077,38 @@
       renderRightRail();
     }
 
+    function renderEventSignals() {
+      if (!dom.eventSignalsPanel || !dom.eventSignalsList) return;
+      const ev = state.events.find(item => item.id === state.activeEventId);
+      if (!ev) {
+        dom.eventSignalsPanel.classList.add('hidden');
+        dom.eventSignalsList.innerHTML = '';
+        return;
+      }
+
+      const sigs = normalizeEventSignals(ev);
+      dom.eventSignalsList.innerHTML = sigs.map((sig, index) => {
+        const active = index === state.activeEventSignalIndex;
+        const activeClasses = active
+          ? 'border-sky-400 bg-sky-500/20 text-sky-200'
+          : 'border-white/10 bg-white/5 text-gray-200 hover:bg-white/10';
+        return `
+          <button
+            type="button"
+            data-event-id="${escapeHtml(ev.id)}"
+            data-signal-index="${index}"
+            aria-pressed="${active}"
+            class="rounded-lg border px-3 py-2 text-xs font-bold transition-colors ${activeClasses}"
+          >${escapeHtml(sig.label || `Señal ${index + 1}`)}</button>
+        `;
+      }).join('');
+      dom.eventSignalsPanel.classList.toggle('hidden', sigs.length === 0);
+    }
+
     function renderAll() {
       renderRightRail();
       renderSecondaryPanel();
+      renderEventSignals();
       if (state.isFullscreen && dom.fsBottomDrawer && !dom.fsBottomDrawer.classList.contains('hidden')) {
         renderFsBottomDrawer();
       }
@@ -1355,6 +1391,10 @@
         playerSection.addEventListener(evt, () => {
           wakePlayerControls();
         }, { passive: true });
+      });
+      dom.eventSignalsList.addEventListener('click', (event) => {
+        const button = event.target.closest('button[data-event-id][data-signal-index]');
+        if (button) playEvent(button.dataset.eventId, Number(button.dataset.signalIndex));
       });
       wakePlayerControls();
 
