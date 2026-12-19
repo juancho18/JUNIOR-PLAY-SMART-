@@ -614,6 +614,9 @@
       controlsIdleTimer: null,
       hlsInstance: null,
       mpegtsInstance: null,
+      screenWakeLock: null,
+      screenWakeLockRequest: null,
+      screenWakeLockUnavailableNotified: false,
       lastTapItem: { key: null, time: 0 }
     };
 
@@ -1116,7 +1119,59 @@
       }
     }
 
+    function shouldKeepScreenAwake() {
+      if (state.isWebEmbedMode) {
+        return !dom.webFrame.classList.contains('hidden') && dom.webFrame.getAttribute('src') !== 'about:blank';
+      }
+      return !dom.video.paused && !dom.video.ended;
+    }
+
+    async function requestScreenWakeLock() {
+      if (document.visibilityState !== 'visible') return;
+      if (!('wakeLock' in navigator)) {
+        if (!state.screenWakeLockUnavailableNotified) {
+          showToast('Este navegador no permite mantener la pantalla activa');
+          state.screenWakeLockUnavailableNotified = true;
+        }
+        return;
+      }
+      if (state.screenWakeLock && !state.screenWakeLock.released) return;
+      if (state.screenWakeLockRequest) return state.screenWakeLockRequest;
+
+      state.screenWakeLockRequest = navigator.wakeLock.request('screen')
+        .then(async (wakeLock) => {
+          if (document.visibilityState !== 'visible' || !shouldKeepScreenAwake()) {
+            await wakeLock.release();
+            return;
+          }
+          state.screenWakeLock = wakeLock;
+          wakeLock.addEventListener('release', () => {
+            if (state.screenWakeLock === wakeLock) state.screenWakeLock = null;
+          });
+        })
+        .catch((error) => {
+          console.warn('No se pudo mantener la pantalla activa:', error);
+          showToast('No se pudo mantener la pantalla activa');
+        })
+        .finally(() => {
+          state.screenWakeLockRequest = null;
+        });
+      return state.screenWakeLockRequest;
+    }
+
+    function releaseScreenWakeLock() {
+      const wakeLock = state.screenWakeLock;
+      state.screenWakeLock = null;
+      if (wakeLock && !wakeLock.released) {
+        wakeLock.release().catch((error) => {
+          console.warn('No se pudo liberar la pantalla activa:', error);
+        });
+      }
+    }
+
     function cleanupPlayer() {
+      state.isWebEmbedMode = false;
+      releaseScreenWakeLock();
       if (state.hlsInstance) { try { state.hlsInstance.destroy(); } catch (_e) {} state.hlsInstance = null; }
       if (state.mpegtsInstance) { try { state.mpegtsInstance.destroy(); } catch (_e) {} state.mpegtsInstance = null; }
       dom.video.pause();
@@ -1387,6 +1442,21 @@
       setInterval(updateClock, 15000);
       syncExternalEvents();
       setInterval(syncExternalEvents, 60000);
+
+      dom.video.addEventListener('playing', requestScreenWakeLock);
+      ['pause', 'ended', 'emptied'].forEach(eventName => {
+        dom.video.addEventListener(eventName, releaseScreenWakeLock);
+      });
+      dom.webFrame.addEventListener('load', () => {
+        if (state.isWebEmbedMode) requestScreenWakeLock();
+      });
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible' && shouldKeepScreenAwake()) {
+          requestScreenWakeLock();
+        } else {
+          releaseScreenWakeLock();
+        }
+      });
 
       const playerSection = document.getElementById('activePlayerSection');
       ['pointermove', 'pointerdown', 'touchstart'].forEach(evt => {
