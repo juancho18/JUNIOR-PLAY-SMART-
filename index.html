@@ -835,18 +835,29 @@
 
       dom.fsDrawerChannelsList.innerHTML = channels.map(ch => {
         const active = ch.id === state.activeChannelId && !state.activeEventId;
+        const favorite = state.favorites.includes(ch.id);
         return `
-          <button
-            type="button"
-            data-fs-item="channel"
-            onclick="playChannel('${escapeHtml(ch.id)}'); closeFsBottomDrawer();"
-            class="w-[140px] shrink-0 rounded-xl p-2 flex flex-col gap-1.5 text-left ${active ? 'bg-[#172a5c] ring-2 ring-[#00d2ff]' : 'bg-[#11182c] hover:bg-[#1a2542] border border-white/10'}"
-          >
-            <div class="jp-logo-box ${active ? 'is-active' : ''} h-12 w-full">
-              ${renderRailLogo(ch)}
-            </div>
-            <span class="text-[11px] font-extrabold truncate ${active ? 'text-[#00d2ff]' : 'text-white'}">${escapeHtml(ch.shortName || ch.name)}</span>
-          </button>
+          <div class="relative w-[140px] shrink-0">
+            <button
+              type="button"
+              data-fs-item="channel"
+              onclick="playChannel('${escapeHtml(ch.id)}'); closeFsBottomDrawer();"
+              class="w-full rounded-xl p-2 flex flex-col gap-1.5 text-left ${active ? 'bg-[#172a5c] ring-2 ring-[#00d2ff]' : 'bg-[#11182c] hover:bg-[#1a2542] border border-white/10'}"
+            >
+              <div class="jp-logo-box ${active ? 'is-active' : ''} h-12 w-full">
+                ${renderRailLogo(ch)}
+              </div>
+              <span class="text-[11px] font-extrabold truncate ${active ? 'text-[#00d2ff]' : 'text-white'}">${escapeHtml(ch.shortName || ch.name)}</span>
+            </button>
+            <button
+              type="button"
+              data-favorite-id="${escapeHtml(ch.id)}"
+              onclick="toggleFavorite('${escapeHtml(ch.id)}')"
+              aria-label="${favorite ? 'Quitar de' : 'Agregar a'} favoritos: ${escapeHtml(ch.shortName || ch.name)}"
+              title="${favorite ? 'Quitar de' : 'Agregar a'} favoritos"
+              class="absolute top-1 right-1 z-10 h-7 w-7 rounded-full bg-black/75 text-sm ${favorite ? 'text-amber-400' : 'text-gray-300 hover:text-amber-300'}"
+            >${favorite ? '★' : '☆'}</button>
+          </div>
         `;
       }).join('');
     }
@@ -913,7 +924,7 @@
         return true;
       }
 
-      if (key === 'Enter' && active && typeof active.click === 'function') {
+      if ((key === 'Enter' || key === ' ') && active && typeof active.click === 'function') {
         active.click();
         return true;
       }
@@ -1013,7 +1024,6 @@
 
       dom.rightRail.innerHTML = list.map(ch => {
         const active = ch.id === state.activeChannelId && !state.activeEventId;
-        const fav = state.favorites.includes(ch.id);
         return `
           <div
             data-channel-id="${escapeHtml(ch.id)}"
@@ -1027,7 +1037,6 @@
               ${renderRailLogo(ch)}
             </div>
             <span class="text-xs font-extrabold tracking-wide truncate flex-1 ${active ? 'text-[#00d2ff]' : 'text-white'}">${escapeHtml(ch.shortName || ch.name)}</span>
-            <button type="button" onclick="event.stopPropagation(); toggleFavorite('${escapeHtml(ch.id)}')" class="text-xs ${fav ? 'text-amber-400' : 'text-gray-500 hover:text-gray-300'}" title="Favorito">★</button>
           </div>
         `;
       }).join('');
@@ -1089,6 +1098,15 @@
       else state.favorites.push(id);
       try { localStorage.setItem(FAVORITES_STORAGE_KEY, JSON.stringify(state.favorites)); } catch (_e) {}
       renderRightRail();
+      if (state.isFullscreen && dom.fsBottomDrawer && !dom.fsBottomDrawer.classList.contains('hidden')) {
+        renderFsBottomDrawer();
+        const favoriteButton = [...dom.fsBottomDrawer.querySelectorAll('button[data-favorite-id]')]
+          .find(button => button.dataset.favoriteId === id);
+        const nextFocus = favoriteButton
+          || dom.fsBottomDrawer.querySelector('button[data-fs-item]')
+          || document.getElementById('activePlayerSection');
+        if (nextFocus) nextFocus.focus({ preventScroll: true });
+      }
     }
 
     function renderEventSignals() {
