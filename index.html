@@ -922,13 +922,23 @@
     }
 
     /* Clic simple sintoniza; doble clic (o doble toque) sintoniza y abre pantalla completa total */
-    function handleChannelItemActivate(channelId) {
+    function handleChannelItemActivate(channelId, source) {
       const key = `ch:${channelId}`;
       const now = Date.now();
       const isDouble = state.lastTapItem.key === key && (now - state.lastTapItem.time) <= DOUBLE_CLICK_MS;
       state.lastTapItem = { key, time: now };
 
+      const sourceContainerId = source && source.closest('#inlineSearchResults, #tvRightRail')?.id;
       playChannel(channelId);
+      const sourceContainer = sourceContainerId === 'inlineSearchResults'
+        ? document.getElementById('inlineSearchResults')
+        : sourceContainerId === 'tvRightRail' ? dom.rightRail : null;
+      const channelItem = sourceContainer && [...sourceContainer.querySelectorAll('[data-channel-id]')]
+        .find(item => item.dataset.channelId === channelId);
+      if (channelItem) {
+        channelItem.focus({ preventScroll: true });
+        channelItem.scrollIntoView({ block: 'nearest' });
+      }
       if (isDouble) {
         state.lastTapItem = { key: null, time: 0 };
         enterFullscreen();
@@ -1006,7 +1016,10 @@
         const fav = state.favorites.includes(ch.id);
         return `
           <div
-            onclick="handleChannelItemActivate('${escapeHtml(ch.id)}')"
+            data-channel-id="${escapeHtml(ch.id)}"
+            tabindex="0"
+            role="button"
+            onclick="handleChannelItemActivate('${escapeHtml(ch.id)}', this)"
             title="Clic para ver • Doble clic para pantalla completa"
             class="flex items-center gap-2.5 p-1.5 rounded-xl cursor-pointer ${active ? 'bg-white/10 ring-1 ring-[#00d2ff]' : 'hover:bg-white/5'}"
           >
@@ -1055,7 +1068,7 @@
       if (!box) return;
       const term = String(q || '').trim().toLowerCase();
       const matches = state.channels.filter(c => !term || c.name.toLowerCase().includes(term) || (c.country || '').toLowerCase().includes(term));
-      box.innerHTML = matches.slice(0, 9).map(c => `<button type="button" onclick="handleChannelItemActivate('${escapeHtml(c.id)}')" class="p-2 rounded-lg bg-white/5 hover:bg-white/10 text-left text-xs font-bold truncate">${escapeHtml(c.name)}</button>`).join('');
+      box.innerHTML = matches.slice(0, 9).map(c => `<button type="button" data-channel-id="${escapeHtml(c.id)}" onclick="handleChannelItemActivate('${escapeHtml(c.id)}', this)" class="p-2 rounded-lg bg-white/5 hover:bg-white/10 text-left text-xs font-bold truncate">${escapeHtml(c.name)}</button>`).join('');
     }
 
     function selectMenu(menuKey) {
@@ -1388,6 +1401,13 @@
       setInterval(syncExternalEvents, 60000);
 
       const playerSection = document.getElementById('activePlayerSection');
+      dom.rightRail.addEventListener('keydown', (event) => {
+        const channelItem = event.target.closest('[data-channel-id]');
+        if (!channelItem || event.target !== channelItem || (event.key !== 'Enter' && event.key !== ' ')) return;
+        event.preventDefault();
+        event.stopPropagation();
+        handleChannelItemActivate(channelItem.dataset.channelId, channelItem);
+      });
       playerSection.addEventListener('keydown', (event) => {
         if (event.target !== playerSection || (event.key !== 'Enter' && event.key !== ' ')) return;
         event.preventDefault();
