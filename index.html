@@ -440,7 +440,8 @@
           id="activePlayerSection"
           tabindex="0"
           role="region"
-          aria-label="Reproductor de video"
+          aria-label="Reproductor de video. Pulsa Enter para pantalla completa"
+          title="Haz clic o pulsa Enter para pantalla completa"
           onclick="handleFloatingPlayerActivate(event)"
           class="tv-player-box"
         >
@@ -977,7 +978,6 @@
           return `
             <div
               onclick="handleEventItemActivate('${escapeHtml(ev.id)}', 0)"
-              ondblclick="playEvent('${escapeHtml(ev.id)}', 0); enterFullscreen();"
               title="Clic para ver • Doble clic para pantalla completa"
               class="p-2.5 rounded-xl cursor-pointer flex flex-col gap-1.5 ${isPlaying ? 'match-card-active' : 'match-card-bg hover:border-[#00d2ff]/60'}"
             >
@@ -1007,7 +1007,6 @@
         return `
           <div
             onclick="handleChannelItemActivate('${escapeHtml(ch.id)}')"
-            ondblclick="playChannel('${escapeHtml(ch.id)}'); enterFullscreen();"
             title="Clic para ver • Doble clic para pantalla completa"
             class="flex items-center gap-2.5 p-1.5 rounded-xl cursor-pointer ${active ? 'bg-white/10 ring-1 ring-[#00d2ff]' : 'hover:bg-white/5'}"
           >
@@ -1056,7 +1055,7 @@
       if (!box) return;
       const term = String(q || '').trim().toLowerCase();
       const matches = state.channels.filter(c => !term || c.name.toLowerCase().includes(term) || (c.country || '').toLowerCase().includes(term));
-      box.innerHTML = matches.slice(0, 9).map(c => `<button type="button" onclick="handleChannelItemActivate('${escapeHtml(c.id)}')" ondblclick="playChannel('${escapeHtml(c.id)}'); enterFullscreen();" class="p-2 rounded-lg bg-white/5 hover:bg-white/10 text-left text-xs font-bold truncate">${escapeHtml(c.name)}</button>`).join('');
+      box.innerHTML = matches.slice(0, 9).map(c => `<button type="button" onclick="handleChannelItemActivate('${escapeHtml(c.id)}')" class="p-2 rounded-lg bg-white/5 hover:bg-white/10 text-left text-xs font-bold truncate">${escapeHtml(c.name)}</button>`).join('');
     }
 
     function selectMenu(menuKey) {
@@ -1389,6 +1388,12 @@
       setInterval(syncExternalEvents, 60000);
 
       const playerSection = document.getElementById('activePlayerSection');
+      playerSection.addEventListener('keydown', (event) => {
+        if (event.target !== playerSection || (event.key !== 'Enter' && event.key !== ' ')) return;
+        event.preventDefault();
+        event.stopPropagation();
+        enterFullscreen();
+      });
       ['pointermove', 'pointerdown', 'touchstart'].forEach(evt => {
         playerSection.addEventListener(evt, () => {
           wakePlayerControls();
