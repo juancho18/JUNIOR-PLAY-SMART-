@@ -579,6 +579,7 @@
     const DEFAULT_EVENTS_FEED_URL = './eventos.json';
     const DOUBLE_CLICK_MS = 350;
     const PLAYER_CONTROLS_IDLE_MS = 3000;
+    const BACK_EXIT_CONFIRM_MS = 2000;
 
     const ASPECT_MODES = [
       { key: 'contain', label: 'Ajustar', videoClass: 'object-contain' },
@@ -617,6 +618,7 @@
       aspectIndex: 0,
       isFullscreen: false,
       controlsIdleTimer: null,
+      lastBackPressAt: 0,
       hlsInstance: null,
       mpegtsInstance: null,
       lastTapItem: { key: null, time: 0 }
@@ -1386,6 +1388,26 @@
       playChannel(channels[nextIndex].id);
     }
 
+    function handleAppBack() {
+      const now = Date.now();
+      if (now - state.lastBackPressAt <= BACK_EXIT_CONFIRM_MS) {
+        state.lastBackPressAt = 0;
+        if (window.history.length > 1) {
+          window.history.back();
+          return;
+        }
+        window.close();
+        showToast('El navegador no permite cerrar esta ventana');
+        return;
+      }
+
+      state.lastBackPressAt = now;
+      if (state.isFullscreen && dom.fsBottomDrawer && !dom.fsBottomDrawer.classList.contains('hidden')) {
+        closeFsBottomDrawer();
+      }
+      showToast('Presiona Atrás otra vez para salir');
+    }
+
     function updateClock() {
       const clockEl = document.getElementById('liveClockBadge');
       if (!clockEl) return;
@@ -1397,9 +1419,17 @@
     document.addEventListener('webkitfullscreenchange', syncFullscreenState);
 
     window.addEventListener('keydown', (e) => {
-      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return;
-      const keyMap = { 37: 'ArrowLeft', 38: 'ArrowUp', 39: 'ArrowRight', 40: 'ArrowDown', 13: 'Enter', 27: 'Escape', 8: 'Backspace' };
-      const key = e.key || keyMap[e.keyCode];
+      const keyMap = { 4: 'GoBack', 8: 'Backspace', 13: 'Enter', 27: 'Escape', 37: 'ArrowLeft', 38: 'ArrowUp', 39: 'ArrowRight', 40: 'ArrowDown', 461: 'GoBack' };
+      const key = e.key && e.key !== 'Unidentified' ? e.key : keyMap[e.keyCode];
+      const isEditing = ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName) || document.activeElement?.isContentEditable;
+      if (['Back', 'BrowserBack', 'GoBack'].includes(key) || (key === 'Backspace' && !isEditing)) {
+        e.preventDefault();
+        if (e.repeat) return;
+        e.stopPropagation();
+        handleAppBack();
+        return;
+      }
+      if (isEditing) return;
 
       if (state.isFullscreen) {
         wakePlayerControls();
