@@ -477,6 +477,10 @@
                 <svg id="icon-vol-on" class="w-3 h-3 hidden text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14"/></svg>
               </button>
 
+              <button id="btn-channel-picker" type="button" onclick="openFsBottomDrawer()" title="Abrir selector de canales y eventos" class="hidden px-2 py-0.5 rounded bg-white/10 hover:bg-white/20 text-[10px] font-bold text-white">
+                Canales
+              </button>
+
               <button id="btn-fullscreen" type="button" onclick="toggleFullscreen()" title="Pantalla completa (F)" class="p-1 rounded hover:bg-white/15 text-white">
                 <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 3H5a2 2 0 00-2 2v3m18 0V5a2 2 0 00-2-2h-3m0 18h3a2 2 0 002-2v-3M3 16v3a2 2 0 002 2h3"/></svg>
               </button>
@@ -486,7 +490,7 @@
               </button>
             </div>
 
-            <!-- CAJÓN INFERIOR DE EVENTOS Y CANALES EN PANTALLA COMPLETA (se abre con Flecha Abajo) -->
+            <!-- CAJÓN INFERIOR DE EVENTOS Y CANALES EN PANTALLA COMPLETA -->
             <div id="fsBottomDrawer" onclick="event.stopPropagation()" class="hidden fixed inset-x-0 bottom-0 z-40 bg-[#050914]/96 border-t border-sky-400/30 p-3.5 shadow-2xl space-y-2.5 max-h-[54vh] overflow-y-auto no-scrollbar">
               <div class="flex items-center justify-between gap-2 px-1">
                 <div class="flex items-center gap-2">
@@ -622,6 +626,7 @@
       video: document.getElementById('tv-video'),
       webFrame: document.getElementById('tv-web-frame'),
       playerControls: document.getElementById('playerControls'),
+      btnChannelPicker: document.getElementById('btn-channel-picker'),
       fsBottomDrawer: document.getElementById('fsBottomDrawer'),
       fsDrawerMeta: document.getElementById('fsDrawerMeta'),
       fsDrawerEventsWrap: document.getElementById('fsDrawerEventsWrap'),
@@ -789,7 +794,7 @@
       }, PLAYER_CONTROLS_IDLE_MS);
     }
 
-    /* Cajón inferior en pantalla completa (se abre al pulsar Flecha Abajo) */
+    /* Cajón inferior en pantalla completa (se abre con Enter o el botón Canales) */
     function renderFsBottomDrawer() {
       if (!dom.fsDrawerChannelsList) return;
       const nowMs = Date.now();
@@ -1343,6 +1348,7 @@
       const active = Boolean(fsEl && box && (fsEl === box || box.contains(fsEl)));
       state.isFullscreen = active;
       if (box) box.classList.toggle('is-fullscreen-active', active);
+      if (dom.btnChannelPicker) dom.btnChannelPicker.classList.toggle('hidden', !active);
 
       if (active) {
         wakePlayerControls();
@@ -1364,6 +1370,20 @@
         dom.video.play().catch(() => {});
       }
       enterFullscreen();
+    }
+
+    function changeChannelByArrow(direction) {
+      const channels = getVisibleChannels();
+      if (!channels.length) {
+        showToast('No hay canales disponibles para cambiar');
+        return;
+      }
+
+      const currentIndex = channels.findIndex(channel => channel.id === state.activeChannelId);
+      const nextIndex = currentIndex < 0
+        ? (direction > 0 ? 0 : channels.length - 1)
+        : (currentIndex + direction + channels.length) % channels.length;
+      playChannel(channels[nextIndex].id);
     }
 
     function updateClock() {
@@ -1390,8 +1410,13 @@
           return;
         }
 
-        // Si está cerrado y pulsa Flecha Abajo, abrir selector inferior de eventos y canales
-        if (key === 'ArrowDown') {
+        if (key === 'ArrowUp' || key === 'ArrowDown') {
+          e.preventDefault();
+          changeChannelByArrow(key === 'ArrowUp' ? -1 : 1);
+          return;
+        }
+
+        if (key === 'Enter' && document.activeElement?.id === 'activePlayerSection') {
           e.preventDefault();
           openFsBottomDrawer();
           return;
