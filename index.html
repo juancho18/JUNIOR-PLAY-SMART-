@@ -406,6 +406,11 @@
           <span class="truncate">DESTACADOS</span>
         </button>
 
+        <button type="button" data-menu="peliculas" onclick="selectMenu('peliculas')" class="tv-nav-item">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path stroke-linecap="round" d="M7 4v16M17 4v16M3 8h4M3 16h4M17 8h4M17 16h4"/></svg>
+          <span>PELÍCULAS</span>
+        </button>
+
         <button type="button" data-menu="eventos" onclick="selectMenu('eventos')" class="tv-nav-item">
           <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 21h8m-4-4v4m-5-8a5 5 0 01-3-4.5V6h3m10 7a5 5 0 003-4.5V6h-3M7 4h10v6a5 5 0 01-10 0V4z"/></svg>
           <span>EVENTOS</span>
@@ -612,11 +617,15 @@
       channels: [...DEFAULT_CHANNELS],
       favorites: [],
       events: [],
+      movies: [],
       activeMenu: 'tv',
       selectedCountry: 'Todos',
       activeChannelId: 'win-sports-co',
       activeEventId: null,
       activeEventSignalIndex: 0,
+      activeMovieId: null,
+      movieSearch: '',
+      moviePage: 1,
       isWebEmbedMode: false,
       aspectIndex: 0,
       isFullscreen: false,
@@ -748,6 +757,24 @@
           if (dot) dot.classList.toggle('hidden', liveCount === 0);
           renderAll();
         }
+      } catch (_e) {}
+    }
+
+    async function syncMovies() {
+      try {
+        const res = await fetch('./películas.json', { cache: 'no-store' });
+        if (!res.ok) return;
+        const data = await res.json();
+        const movies = Array.isArray(data?.peliculas) ? data.peliculas : [];
+        state.movies = movies
+          .filter(movie => movie && (movie.titulo || movie.title) && (movie.url || movie.link))
+          .map((movie, index) => ({
+            id: String(movie.id || `movie-${index + 1}`),
+            titulo: String(movie.titulo || movie.title).trim(),
+            url: String(movie.url || movie.link).trim(),
+            tipo: String(movie.tipo || 'iframe').toLowerCase()
+          }));
+        renderAll();
       } catch (_e) {}
     }
 
@@ -983,6 +1010,46 @@
     function renderRightRail() {
       if (!dom.rightRail) return;
 
+      if (state.activeMenu === 'peliculas') {
+        const term = state.movieSearch.trim().toLowerCase();
+        const matches = state.movies.filter(movie =>
+          !term || movie.titulo.toLowerCase().includes(term) || String(movie.id).includes(term)
+        );
+        const pageSize = 40;
+        const pages = Math.max(1, Math.ceil(matches.length / pageSize));
+        if (state.moviePage > pages) state.moviePage = pages;
+        const start = (state.moviePage - 1) * pageSize;
+        const pageMovies = matches.slice(start, start + pageSize);
+
+        if (!matches.length) {
+          dom.rightRail.innerHTML = `<div class="text-xs text-gray-400 p-2">No hay películas que coincidan.</div>`;
+          return;
+        }
+
+        dom.rightRail.innerHTML = `
+          <div class="flex items-center justify-between gap-2 px-1 pb-1 text-[10px] font-bold text-gray-400">
+            <span>${matches.length} PELÍCULAS</span>
+            <span>${state.moviePage}/${pages}</span>
+          </div>
+          ${pageMovies.map(movie => `
+            <button
+              type="button"
+              data-movie-id="${escapeHtml(movie.id)}"
+              onclick="handleMovieItemActivate('${escapeHtml(movie.id)}', this)"
+              class="w-full text-left p-2.5 rounded-xl flex items-center gap-2 ${state.activeMovieId === movie.id ? 'bg-[#172a5c] ring-2 ring-[#00d2ff]' : 'bg-[#11182c] hover:bg-[#1a2542] border border-white/10'}"
+            >
+              <span class="w-8 h-8 shrink-0 rounded-lg bg-[#2f6bff] flex items-center justify-center text-sm">▶</span>
+              <span class="text-xs font-extrabold truncate ${state.activeMovieId === movie.id ? 'text-[#00d2ff]' : 'text-white'}">${escapeHtml(movie.titulo)}</span>
+            </button>
+          `).join('')}
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <button type="button" onclick="changeMoviePage(-1)" ${state.moviePage <= 1 ? 'disabled' : ''} class="px-2 py-1.5 rounded-lg bg-white/10 text-xs font-bold disabled:opacity-40">Anterior</button>
+            <button type="button" onclick="changeMoviePage(1)" ${state.moviePage >= pages ? 'disabled' : ''} class="px-2 py-1.5 rounded-lg bg-white/10 text-xs font-bold disabled:opacity-40">Siguiente</button>
+          </div>
+        `;
+        return;
+      }
+
       if (state.activeMenu === 'eventos') {
         const nowMs = Date.now();
         const activeEvents = state.events
@@ -1054,13 +1121,19 @@
 
     function renderSecondaryPanel() {
       if (!dom.secondaryPanel || !dom.secondaryPanelTitle || !dom.secondaryPanelBody) return;
-      if (state.activeMenu !== 'explorar' && state.activeMenu !== 'ajustes') {
+      if (!['explorar', 'ajustes', 'peliculas'].includes(state.activeMenu)) {
         dom.secondaryPanel.classList.add('hidden');
         return;
       }
 
       dom.secondaryPanel.classList.remove('hidden');
-      if (state.activeMenu === 'explorar') {
+      if (state.activeMenu === 'peliculas') {
+        dom.secondaryPanelTitle.textContent = 'PELÍCULAS';
+        dom.secondaryPanelBody.innerHTML = `
+          <input type="text" value="${escapeHtml(state.movieSearch)}" oninput="filterMovieList(this.value)" placeholder="Buscar película..." class="w-full bg-[#050811] border border-white/15 rounded-lg px-3 py-1.5 text-xs text-white outline-none" />
+          <div class="text-[10px] text-gray-400">${state.movies.length ? `${state.movies.length} películas disponibles` : 'Cargando películas...'}</div>
+        `;
+      } else if (state.activeMenu === 'explorar') {
         dom.secondaryPanelTitle.textContent = 'EXPLORAR CANALES';
         dom.secondaryPanelBody.innerHTML = `
           <input type="text" oninput="filterSearchList(this.value)" placeholder="Buscar canal..." class="w-full bg-[#050811] border border-white/15 rounded-lg px-3 py-1.5 text-xs text-white outline-none" />
@@ -1088,6 +1161,17 @@
       const term = String(q || '').trim().toLowerCase();
       const matches = state.channels.filter(c => !term || c.name.toLowerCase().includes(term) || (c.country || '').toLowerCase().includes(term));
       box.innerHTML = matches.slice(0, 9).map(c => `<button type="button" data-channel-id="${escapeHtml(c.id)}" onclick="handleChannelItemActivate('${escapeHtml(c.id)}', this)" class="p-2 rounded-lg bg-white/5 hover:bg-white/10 text-left text-xs font-bold truncate">${escapeHtml(c.name)}</button>`).join('');
+    }
+
+    function filterMovieList(q) {
+      state.movieSearch = String(q || '');
+      state.moviePage = 1;
+      renderRightRail();
+    }
+
+    function changeMoviePage(delta) {
+      state.moviePage = Math.max(1, state.moviePage + delta);
+      renderRightRail();
     }
 
     function selectMenu(menuKey) {
@@ -1251,8 +1335,33 @@
       if (!ch) return;
       state.activeChannelId = ch.id;
       state.activeEventId = null;
+      state.activeMovieId = null;
       try { localStorage.setItem(ACTIVE_STORAGE_KEY, ch.id); } catch (_e) {}
       startStream(ch.url, ch.name, ch.country || 'TV');
+    }
+
+    function playMovie(movieId) {
+      const movie = state.movies.find(item => item.id === String(movieId));
+      if (!movie) return;
+      state.activeMovieId = movie.id;
+      state.activeEventId = null;
+      startStream(movie.url, movie.titulo, 'Película');
+    }
+
+    function handleMovieItemActivate(movieId, source) {
+      const key = `movie:${movieId}`;
+      const now = Date.now();
+      const isDouble = state.lastTapItem.key === key && (now - state.lastTapItem.time) <= DOUBLE_CLICK_MS;
+      state.lastTapItem = { key, time: now };
+      playMovie(movieId);
+      if (source) {
+        source.focus({ preventScroll: true });
+        source.scrollIntoView({ block: 'nearest' });
+      }
+      if (isDouble) {
+        state.lastTapItem = { key: null, time: 0 };
+        enterFullscreen();
+      }
     }
 
     function playEvent(eventId, signalIndex = 0) {
@@ -1266,12 +1375,14 @@
       }
       state.activeEventId = ev.id;
       state.activeEventSignalIndex = signalIndex;
+      state.activeMovieId = null;
       const teams = parseTeamsFromEvent(ev);
       startStream(sig.url, `${teams.team1} vs ${teams.team2}`, sig.label || 'Evento');
     }
 
     function retryActiveChannel() {
-      if (state.activeEventId) playEvent(state.activeEventId, state.activeEventSignalIndex);
+      if (state.activeMovieId) playMovie(state.activeMovieId);
+      else if (state.activeEventId) playEvent(state.activeEventId, state.activeEventSignalIndex);
       else playChannel(state.activeChannelId);
     }
 
@@ -1378,6 +1489,24 @@
     }
 
     function changeChannelByArrow(direction) {
+      if (state.activeMenu === 'peliculas') {
+        if (!state.movies.length) {
+          showToast('No hay películas disponibles');
+          return;
+        }
+        const term = state.movieSearch.trim().toLowerCase();
+        const matches = state.movies.filter(movie =>
+          !term || movie.titulo.toLowerCase().includes(term) || String(movie.id).includes(term)
+        );
+        if (!matches.length) return;
+        const currentIndex = matches.findIndex(movie => movie.id === state.activeMovieId);
+        const nextIndex = currentIndex < 0
+          ? (direction > 0 ? 0 : matches.length - 1)
+          : (currentIndex + direction + matches.length) % matches.length;
+        playMovie(matches[nextIndex].id);
+        return;
+      }
+
       const channels = getVisibleChannels();
       if (!channels.length) {
         showToast('No hay canales disponibles para cambiar');
@@ -1475,14 +1604,23 @@
       setInterval(updateClock, 15000);
       syncExternalEvents();
       setInterval(syncExternalEvents, 60000);
+      syncMovies();
 
       const playerSection = document.getElementById('activePlayerSection');
       dom.rightRail.addEventListener('keydown', (event) => {
         const channelItem = event.target.closest('[data-channel-id]');
-        if (!channelItem || event.target !== channelItem || (event.key !== 'Enter' && event.key !== ' ')) return;
-        event.preventDefault();
-        event.stopPropagation();
-        handleChannelItemActivate(channelItem.dataset.channelId, channelItem);
+        if (channelItem && event.target === channelItem && (event.key === 'Enter' || event.key === ' ')) {
+          event.preventDefault();
+          event.stopPropagation();
+          handleChannelItemActivate(channelItem.dataset.channelId, channelItem);
+          return;
+        }
+        const movieItem = event.target.closest('[data-movie-id]');
+        if (movieItem && event.target === movieItem && (event.key === 'Enter' || event.key === ' ')) {
+          event.preventDefault();
+          event.stopPropagation();
+          handleMovieItemActivate(movieItem.dataset.movieId, movieItem);
+        }
       });
       playerSection.addEventListener('keydown', (event) => {
         if (event.target !== playerSection || (event.key !== 'Enter' && event.key !== ' ')) return;
