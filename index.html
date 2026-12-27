@@ -776,10 +776,18 @@
             id: String(movie.id || `movie-${index + 1}`),
             titulo: String(movie.titulo || movie.title).trim(),
             url: String(movie.url || movie.link).trim(),
-            tipo: String(movie.tipo || 'iframe').toLowerCase()
+            tipo: String(movie.tipo || 'iframe').toLowerCase(),
+            logo: String(movie.logo || '').trim()
           }));
         renderAll();
       } catch (_e) {}
+    }
+
+    function renderMovieLogo(movie) {
+      if (movie.logo && /^https?:\/\//i.test(movie.logo)) {
+        return `<img src="${escapeHtml(movie.logo)}" alt="${escapeHtml(movie.titulo)}" class="w-full h-full rounded-lg object-cover" onerror="this.outerHTML='▶'" />`;
+      }
+      return '▶';
     }
 
     function getVisibleChannels() {
@@ -1042,7 +1050,7 @@
               onclick="handleMovieItemActivate('${escapeHtml(movie.id)}', this)"
               class="w-full text-left p-2.5 rounded-xl flex items-center gap-2 ${state.activeMovieId === movie.id ? 'bg-[#172a5c] ring-2 ring-[#00d2ff]' : 'bg-[#11182c] hover:bg-[#1a2542] border border-white/10'}"
             >
-              <span class="w-8 h-8 shrink-0 rounded-lg bg-[#2f6bff] flex items-center justify-center text-sm">▶</span>
+              <span class="w-8 h-8 shrink-0 overflow-hidden rounded-lg bg-[#2f6bff] flex items-center justify-center text-sm">${renderMovieLogo(movie)}</span>
               <span class="text-xs font-extrabold truncate ${state.activeMovieId === movie.id ? 'text-[#00d2ff]' : 'text-white'}">${escapeHtml(movie.titulo)}</span>
             </button>
           `).join('')}
