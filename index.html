@@ -421,6 +421,11 @@
           <span>CANALES</span>
         </button>
 
+        <button type="button" data-menu="peliculas" onclick="selectMenu('peliculas')" class="tv-nav-item">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path stroke-linecap="round" d="M7 4v4m5-4v4m5-4v4M7 16v4m5-4v4m5-4v4M3 9h18m-18 6h18"/></svg>
+          <span>PELÍCULAS</span>
+        </button>
+
         <button type="button" data-menu="explorar" onclick="selectMenu('explorar')" class="tv-nav-item">
           <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="M20 20l-3.5-3.5"/></svg>
           <span>EXPLORAR</span>
@@ -612,6 +617,11 @@
       channels: [...DEFAULT_CHANNELS],
       favorites: [],
       events: [],
+      movies: [],
+      moviesLoaded: false,
+      moviesLoading: false,
+      movieSearchQuery: '',
+      activeMovieId: null,
       activeMenu: 'tv',
       selectedCountry: 'Todos',
       activeChannelId: 'win-sports-co',
@@ -983,6 +993,28 @@
     function renderRightRail() {
       if (!dom.rightRail) return;
 
+      if (state.activeMenu === 'peliculas') {
+        if (state.moviesLoading) {
+          dom.rightRail.innerHTML = '<p class="p-3 text-xs text-gray-300">Cargando películas...</p>';
+          return;
+        }
+        if (!state.moviesLoaded) {
+          dom.rightRail.innerHTML = '<p class="p-3 text-xs text-rose-300">No se pudo cargar el catálogo de películas.</p>';
+          return;
+        }
+
+        dom.rightRail.innerHTML = `
+          <div class="sticky top-0 z-10 space-y-2 bg-[#020409] pb-2">
+            <h2 class="px-1 text-xs font-black uppercase tracking-wider text-sky-300">Películas</h2>
+            <input id="movieSearchInput" type="search" oninput="filterMovieList(this.value)" placeholder="Buscar película..." aria-label="Buscar película" class="w-full rounded-lg border border-white/15 bg-[#0b1020] px-2.5 py-2 text-xs text-white outline-none" />
+            <p id="movieListMeta" class="px-1 text-[10px] text-gray-400"></p>
+          </div>
+          <div id="movieList" class="space-y-1"></div>
+        `;
+        renderMovieResults();
+        return;
+      }
+
       if (state.activeMenu === 'eventos') {
         const nowMs = Date.now();
         const activeEvents = state.events
@@ -1052,6 +1084,62 @@
       }).join('');
     }
 
+    function renderMovieResults() {
+      const list = document.getElementById('movieList');
+      const meta = document.getElementById('movieListMeta');
+      if (!list || !meta) return;
+
+      const query = state.movieSearchQuery.trim().toLocaleLowerCase();
+      const matches = state.movies.filter(movie => movie.titulo.toLocaleLowerCase().includes(query));
+      const visibleMovies = matches.slice(0, 60);
+      meta.textContent = matches.length > visibleMovies.length
+        ? `Mostrando ${visibleMovies.length} de ${matches.length}. Escribe para filtrar.`
+        : `${matches.length} ${matches.length === 1 ? 'película' : 'películas'}`;
+      list.innerHTML = visibleMovies.map(movie => `
+        <button
+          type="button"
+          data-movie-id="${escapeHtml(movie.id)}"
+          aria-pressed="${String(movie.id) === state.activeMovieId}"
+          class="w-full rounded-lg p-2 text-left text-xs font-bold ${String(movie.id) === state.activeMovieId ? 'bg-sky-500/20 text-sky-200 ring-1 ring-sky-400' : 'bg-white/5 text-white hover:bg-white/10'}"
+        >${escapeHtml(movie.titulo)}</button>
+      `).join('') || '<p class="p-2 text-xs text-gray-400">No se encontraron películas.</p>';
+    }
+
+    function filterMovieList(query) {
+      state.movieSearchQuery = String(query || '');
+      renderMovieResults();
+    }
+
+    async function loadMovies() {
+      if (state.moviesLoaded || state.moviesLoading) return;
+      state.moviesLoading = true;
+      renderRightRail();
+
+      try {
+        const response = await fetch('./películas.json', { cache: 'no-store' });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const data = await response.json();
+        if (!Array.isArray(data?.peliculas)) throw new Error('Formato de catálogo no válido');
+
+        state.movies = data.peliculas.filter(movie =>
+          movie &&
+          (typeof movie.id === 'string' || typeof movie.id === 'number') &&
+          typeof movie.titulo === 'string' &&
+          typeof movie.url === 'string' &&
+          /^https?:\/\//i.test(movie.url)
+        ).map(movie => ({ ...movie, id: String(movie.id) }));
+        if (!state.movies.length) throw new Error('El catálogo no contiene películas válidas');
+        state.moviesLoaded = true;
+      } catch (error) {
+        console.error('No se pudo cargar películas.json:', error);
+        state.moviesLoaded = false;
+        state.movies = [];
+      } finally {
+        state.moviesLoading = false;
+        if (state.activeMenu === 'peliculas') renderRightRail();
+      }
+    }
+
     function renderSecondaryPanel() {
       if (!dom.secondaryPanel || !dom.secondaryPanelTitle || !dom.secondaryPanelBody) return;
       if (state.activeMenu !== 'explorar' && state.activeMenu !== 'ajustes') {
@@ -1096,6 +1184,7 @@
         btn.classList.toggle('is-active', btn.dataset.menu === menuKey);
       });
       renderAll();
+      if (menuKey === 'peliculas') loadMovies();
     }
 
     function handleCountryChange(country) {
@@ -1251,8 +1340,18 @@
       if (!ch) return;
       state.activeChannelId = ch.id;
       state.activeEventId = null;
+      state.activeMovieId = null;
       try { localStorage.setItem(ACTIVE_STORAGE_KEY, ch.id); } catch (_e) {}
       startStream(ch.url, ch.name, ch.country || 'TV');
+    }
+
+    function playMovie(movieId) {
+      const movie = state.movies.find(item => item.id === String(movieId));
+      if (!movie) return;
+      state.activeMovieId = movie.id;
+      state.activeEventId = null;
+      startStream(movie.url, movie.titulo, 'Película');
+      renderRightRail();
     }
 
     function playEvent(eventId, signalIndex = 0) {
@@ -1265,13 +1364,15 @@
         return;
       }
       state.activeEventId = ev.id;
+      state.activeMovieId = null;
       state.activeEventSignalIndex = signalIndex;
       const teams = parseTeamsFromEvent(ev);
       startStream(sig.url, `${teams.team1} vs ${teams.team2}`, sig.label || 'Evento');
     }
 
     function retryActiveChannel() {
-      if (state.activeEventId) playEvent(state.activeEventId, state.activeEventSignalIndex);
+      if (state.activeMovieId) playMovie(state.activeMovieId);
+      else if (state.activeEventId) playEvent(state.activeEventId, state.activeEventSignalIndex);
       else playChannel(state.activeChannelId);
     }
 
@@ -1498,6 +1599,10 @@
       dom.eventSignalsList.addEventListener('click', (event) => {
         const button = event.target.closest('button[data-event-id][data-signal-index]');
         if (button) playEvent(button.dataset.eventId, Number(button.dataset.signalIndex));
+      });
+      dom.rightRail.addEventListener('click', (event) => {
+        const button = event.target.closest('button[data-movie-id]');
+        if (button) playMovie(button.dataset.movieId);
       });
       wakePlayerControls();
 
