@@ -2,7 +2,7 @@
   "peliculas": [
     {
       "id": 1,
-      "titulo": "Película 1",
+      "titulo": "Anna",
       "url": "https://ganovideo.com/p/1/player.php?id=1",
       "tipo": "iframe"
     },
