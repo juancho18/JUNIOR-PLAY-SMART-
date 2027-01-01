@@ -585,7 +585,10 @@
     const FAVORITES_STORAGE_KEY = 'junior_play_smart_favorites_v2';
     const ACTIVE_STORAGE_KEY = 'junior_play_smart_active_v2';
     const EVENTS_STORAGE_KEY = 'junior_play_smart_events_v4';
-    const DEFAULT_EVENTS_FEED_URL = 'https://raw.githubusercontent.com/juancho18/JUNIOR-PLAY/main/eventos.json';
+    const EVENTS_FEED_URLS = [
+      'https://la18tv.su/eventos/json/agenda123.json',
+      'https://raw.githubusercontent.com/juancho18/JUNIOR-PLAY/main/eventos.json'
+    ];
     const DOUBLE_CLICK_MS = 350;
     const PLAYER_CONTROLS_IDLE_MS = 3000;
     const BACK_EXIT_CONFIRM_MS = 2000;
@@ -742,26 +745,30 @@
     }
 
     async function syncExternalEvents() {
-      try {
-        const res = await fetch(DEFAULT_EVENTS_FEED_URL, { cache: 'no-store' });
-        if (!res.ok) return;
-        const data = await res.json();
-        const rawList = Array.isArray(data) ? data : (Array.isArray(data?.events) ? data.events : []);
-        const valid = rawList.filter(e => e && (e.title || (e.team1 && e.team2)) && (e.url || (Array.isArray(e.signals) && e.signals.length)));
-        if (valid.length) {
-          state.events = valid.map((item, i) => ({
-            ...item,
-            id: String(item.id || `ev-${i}`),
-            title: String(item.title || `${item.team1} vs ${item.team2}`).trim(),
-            signals: normalizeEventSignals(item)
-          }));
-          try { localStorage.setItem(EVENTS_STORAGE_KEY, JSON.stringify(state.events)); } catch (_e) {}
-          const liveCount = state.events.filter(e => getComputedEventStatus(e) === 'envivo').length;
-          const dot = document.getElementById('liveEventNavDot');
-          if (dot) dot.classList.toggle('hidden', liveCount === 0);
-          renderAll();
+      for (const feedUrl of EVENTS_FEED_URLS) {
+        try {
+          const res = await fetch(feedUrl, { cache: 'no-store' });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+          const rawList = Array.isArray(data) ? data : (Array.isArray(data?.events) ? data.events : []);
+          const valid = rawList.filter(e => e && (e.title || (e.team1 && e.team2)) && (e.url || (Array.isArray(e.signals) && e.signals.length)));
+          if (valid.length) {
+            state.events = valid.map((item, i) => ({
+              ...item,
+              id: String(item.id || `ev-${i}`),
+              title: String(item.title || `${item.team1} vs ${item.team2}`).trim(),
+              signals: normalizeEventSignals(item)
+            }));
+            try { localStorage.setItem(EVENTS_STORAGE_KEY, JSON.stringify(state.events)); } catch (_e) {}
+            const liveCount = state.events.filter(e => getComputedEventStatus(e) === 'envivo').length;
+            const dot = document.getElementById('liveEventNavDot');
+            if (dot) dot.classList.toggle('hidden', liveCount === 0);
+            renderAll();
+            return;
+          }
         }
-      } catch (_e) {}
+        catch (_e) {}
+      }
     }
 
     async function syncMovies() {
