@@ -949,22 +949,39 @@
     }
 
     async function syncMovies() {
-      try {
-        const res = await fetch('./películas.json', { cache: 'no-store' });
-        if (!res.ok) return;
-        const data = await res.json();
-        const movies = Array.isArray(data?.peliculas) ? data.peliculas : [];
-        state.movies = movies
-          .filter(movie => movie && (movie.titulo || movie.title) && (movie.url || movie.link))
-          .map((movie, index) => ({
-            id: String(movie.id || `movie-${index + 1}`),
-            titulo: String(movie.titulo || movie.title).trim(),
-            url: String(movie.url || movie.link).trim(),
-            tipo: String(movie.tipo || 'iframe').toLowerCase(),
-            logo: String(movie.logo || '').trim()
-          }));
-        renderAll();
-      } catch (_e) {}
+      const movieFeeds = [
+        './películas.json',
+        './pel%C3%ADculas.json'
+      ];
+
+      for (const feedUrl of movieFeeds) {
+        try {
+          const res = await fetch(`${feedUrl}?t=${Date.now()}`, { cache: 'no-store' });
+          if (!res.ok) continue;
+
+          const data = await res.json();
+          const movies = Array.isArray(data)
+            ? data
+            : (Array.isArray(data?.peliculas)
+              ? data.peliculas
+              : (Array.isArray(data?.películas)
+                ? data.películas
+                : (Array.isArray(data?.movies) ? data.movies : [])));
+
+          state.movies = movies
+            .filter(movie => movie && (movie.titulo || movie.title) && (movie.url || movie.link))
+            .map((movie, index) => ({
+              id: String(movie.id || movie.slug || `movie-${index + 1}`),
+              titulo: String(movie.titulo || movie.title).trim(),
+              url: String(movie.url || movie.link).trim(),
+              tipo: String(movie.tipo || 'iframe').toLowerCase(),
+              logo: String(movie.logo || movie.poster || movie.portada || movie.image || '').trim()
+            }));
+
+          renderAll();
+          return;
+        } catch (_e) {}
+      }
     }
 
     function renderMovieLogo(movie) {
