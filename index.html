@@ -245,6 +245,45 @@
       background: #000 !important;
     }
 
+    /* Puntero virtual para control remoto TV */
+    #tvVirtualCursor {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 24px;
+      height: 24px;
+      pointer-events: none;
+      z-index: 100000;
+      display: none;
+      transform: translate(0px, 0px);
+      filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.85));
+    }
+
+    #tvVirtualCursor.active {
+      display: block;
+    }
+
+    #tvVirtualCursor::before {
+      content: "";
+      display: block;
+      width: 0;
+      height: 0;
+      border-top: 18px solid #00d2ff;
+      border-right: 12px solid transparent;
+      transform: rotate(-18deg);
+    }
+
+    #tvVirtualCursor.clicking::before {
+      border-top-color: #ffffff;
+      transform: rotate(-18deg) scale(0.85);
+    }
+
+    #btn-tv-cursor.is-on {
+      background: #00d2ff;
+      color: #020409;
+      font-weight: 900;
+    }
+
     #jpSplashScreen {
       position: fixed;
       inset: 0;
@@ -378,6 +417,10 @@
         <button type="button" onclick="selectMenu('eventos')" title="Eventos" class="relative hover:text-white">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.4-1.4A2 2 0 0118 14.2V11a6 6 0 10-12 0v3.2c0 .53-.21 1.04-.59 1.41L4 17h5m6 0a3 3 0 01-6 0"/></svg>
           <span id="liveEventNavDot" class="hidden absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-rose-500"></span>
+        </button>
+
+        <button id="btn-tv-cursor" type="button" onclick="toggleTvCursor()" title="Activar/Desactivar puntero (P)" class="px-2 py-0.5 rounded bg-white/10 hover:bg-white/20 text-[10px] font-bold text-white">
+          Puntero
         </button>
 
         <button type="button" onclick="window.location.reload()" title="Refrescar app" aria-label="Refrescar app" class="hover:text-white">
@@ -571,6 +614,9 @@
     </div>
   </div>
 
+  <!-- Puntero virtual controlado con el mando del TV -->
+  <div id="tvVirtualCursor" aria-hidden="true"></div>
+
   <script>
     const FAVORITES_STORAGE_KEY = 'junior_play_smart_favorites_v2';
     const ACTIVE_STORAGE_KEY = 'junior_play_smart_active_v2';
@@ -645,6 +691,51 @@
       secondaryPanelTitle: document.getElementById('secondaryPanelTitle'),
       secondaryPanelBody: document.getElementById('secondaryPanelBody')
     };
+
+    /* ==============================
+       PUNTERO VIRTUAL CON EL CONTROL
+       ============================== */
+    const tvCursor = {
+      enabled: false,
+      x: window.innerWidth / 2,
+      y: window.innerHeight / 2,
+      step: 28,
+      el: null
+    };
+
+    function updateTvCursorPosition() {
+      if (!tvCursor.el) tvCursor.el = document.getElementById('tvVirtualCursor');
+      if (!tvCursor.el) return;
+      tvCursor.x = Math.max(0, Math.min(window.innerWidth - 10, tvCursor.x));
+      tvCursor.y = Math.max(0, Math.min(window.innerHeight - 10, tvCursor.y));
+      tvCursor.el.style.transform = `translate(${tvCursor.x}px, ${tvCursor.y}px)`;
+    }
+
+    function toggleTvCursor(forceState) {
+      if (!tvCursor.el) tvCursor.el = document.getElementById('tvVirtualCursor');
+      tvCursor.enabled = typeof forceState === 'boolean' ? forceState : !tvCursor.enabled;
+      if (tvCursor.el) tvCursor.el.classList.toggle('active', tvCursor.enabled);
+
+      const btn = document.getElementById('btn-tv-cursor');
+      if (btn) btn.classList.toggle('is-on', tvCursor.enabled);
+
+      updateTvCursorPosition();
+      showToast(tvCursor.enabled ? 'Puntero activado (↑↓←→ mover · OK clic · P salir)' : 'Puntero desactivado');
+    }
+
+    function clickAtTvCursor() {
+      if (!tvCursor.el) return;
+      tvCursor.el.classList.add('clicking');
+      setTimeout(() => tvCursor.el.classList.remove('clicking'), 120);
+
+      const target = document.elementFromPoint(tvCursor.x, tvCursor.y);
+      if (!target) return;
+
+      target.focus?.({ preventScroll: true });
+      target.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true, clientX: tvCursor.x, clientY: tvCursor.y }));
+      target.dispatchEvent(new MouseEvent('mouseup', { bubbles: true, cancelable: true, clientX: tvCursor.x, clientY: tvCursor.y }));
+      target.click?.();
+    }
 
     function escapeHtml(str) {
       return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -1169,6 +1260,10 @@
             <button type="button" onclick="cycleAspectRatio()" class="px-3 py-1 rounded bg-white/10 font-bold text-sky-300">${ASPECT_MODES[state.aspectIndex].label}</button>
           </div>
           <div class="flex items-center justify-between text-xs">
+            <span>Puntero virtual (mouse TV)</span>
+            <button type="button" onclick="toggleTvCursor()" class="px-3 py-1 rounded bg-white/10 font-bold text-sky-300">${tvCursor.enabled ? 'Desactivar (P)' : 'Activar (P)'}</button>
+          </div>
+          <div class="flex items-center justify-between text-xs">
             <span>Pantalla completa</span>
             <button type="button" onclick="toggleFullscreen()" class="px-3 py-1 rounded bg-[#2f6bff] font-bold text-white">Activar (F)</button>
           </div>
@@ -1567,7 +1662,50 @@
     document.addEventListener('fullscreenchange', syncFullscreenState);
     document.addEventListener('webkitfullscreenchange', syncFullscreenState);
 
+    /* Interceptor en fase capture para el puntero virtual */
     window.addEventListener('keydown', (e) => {
+      const key = e.key;
+      const code = e.keyCode;
+      const isEditing = ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName) || document.activeElement?.isContentEditable;
+
+      if (!isEditing && (key === 'p' || key === 'P')) {
+        e.preventDefault();
+        e.stopPropagation();
+        toggleTvCursor();
+        return;
+      }
+
+      if (!tvCursor.enabled) return;
+
+      const isUp = key === 'ArrowUp' || code === 38;
+      const isDown = key === 'ArrowDown' || code === 40;
+      const isLeft = key === 'ArrowLeft' || code === 37;
+      const isRight = key === 'ArrowRight' || code === 39;
+      const isOk = key === 'Enter' || code === 13 || code === 23;
+      const isBack = key === 'Escape' || key === 'Backspace' || code === 4 || code === 461;
+
+      if (isUp || isDown || isLeft || isRight) {
+        e.preventDefault();
+        e.stopPropagation();
+        const move = e.repeat ? tvCursor.step * 1.45 : tvCursor.step;
+        if (isUp) tvCursor.y -= move;
+        if (isDown) tvCursor.y += move;
+        if (isLeft) tvCursor.x -= move;
+        if (isRight) tvCursor.x += move;
+        updateTvCursorPosition();
+      } else if (isOk) {
+        e.preventDefault();
+        e.stopPropagation();
+        clickAtTvCursor();
+      } else if (isBack) {
+        e.preventDefault();
+        e.stopPropagation();
+        toggleTvCursor(false);
+      }
+    }, true);
+
+    window.addEventListener('keydown', (e) => {
+      if (tvCursor.enabled) return;
       const keyMap = { 4: 'GoBack', 8: 'Backspace', 13: 'Enter', 27: 'Escape', 37: 'ArrowLeft', 38: 'ArrowUp', 39: 'ArrowRight', 40: 'ArrowDown', 166: 'ChannelUp', 167: 'ChannelDown', 461: 'GoBack' };
       const key = e.key && e.key !== 'Unidentified' ? e.key : keyMap[e.keyCode];
       const isEditing = ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName) || document.activeElement?.isContentEditable;
@@ -1630,6 +1768,7 @@
 
       const playerSection = document.getElementById('activePlayerSection');
       dom.rightRail.addEventListener('keydown', (event) => {
+        if (tvCursor.enabled) return;
         const channelItem = event.target.closest('[data-channel-id]');
         if (channelItem && event.target === channelItem && (event.key === 'Enter' || event.key === ' ')) {
           event.preventDefault();
@@ -1652,6 +1791,7 @@
         }
       });
       playerSection.addEventListener('keydown', (event) => {
+        if (tvCursor.enabled) return;
         if (event.target !== playerSection || (event.key !== 'Enter' && event.key !== ' ')) return;
         event.preventDefault();
         event.stopPropagation();
