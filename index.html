@@ -950,18 +950,20 @@
 
     async function syncMovies() {
       try {
-        const res = await fetch('./películas.json', { cache: 'no-store' });
+        const res = await fetch('./peliculas.json', { cache: 'no-store' });
         if (!res.ok) return;
         const data = await res.json();
-        const movies = Array.isArray(data?.peliculas) ? data.peliculas : [];
+        const movies = Array.isArray(data)
+          ? data
+          : Array.isArray(data?.peliculas) ? data.peliculas : [];
         state.movies = movies
           .filter(movie => movie && (movie.titulo || movie.title) && (movie.url || movie.link))
           .map((movie, index) => ({
-            id: String(movie.id || `movie-${index + 1}`),
+            id: String(movie.id || movie.slug || `movie-${index + 1}`),
             titulo: String(movie.titulo || movie.title).trim(),
             url: String(movie.url || movie.link).trim(),
             tipo: String(movie.tipo || 'iframe').toLowerCase(),
-            logo: String(movie.logo || '').trim()
+            logo: String(movie.logo || movie.poster || '').trim()
           }));
         renderAll();
       } catch (_e) {}
