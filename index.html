@@ -199,6 +199,21 @@
       box-shadow: 0 0 0 2px rgba(0, 210, 255, 0.4);
     }
 
+    .match-card-bg,
+    .match-card-active {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+      max-width: 100%;
+      overflow: hidden;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+      box-sizing: border-box;
+      flex-shrink: 0;
+    }
+
     .match-card-bg {
       background: linear-gradient(160deg, #101f4a 0%, #0a132e 65%, #070d20 100%);
       border: 1px solid rgba(56, 189, 248, 0.24);
@@ -208,6 +223,21 @@
       background: linear-gradient(160deg, #152b66 0%, #0c193d 65%, #081129 100%);
       border: 2px solid #00d2ff;
       box-shadow: 0 0 18px rgba(0, 210, 255, 0.35);
+    }
+
+    .tv-right-rail > * {
+      flex-shrink: 0;
+      min-width: 0;
+    }
+
+    #fsDrawerEventsList > button {
+      flex: 0 0 236px;
+      width: 236px;
+      min-width: 236px;
+      max-width: 236px;
+      height: auto;
+      min-height: 82px;
+      align-self: stretch;
     }
 
     .remote-focused,
@@ -224,12 +254,35 @@
       max-width: 780px;
       aspect-ratio: 16 / 9;
       max-height: calc(100vh - 145px);
-      border-radius: 6px;
+      border-radius: 8px;
       overflow: hidden;
       background: #000;
-      border: 1px solid rgba(255, 255, 255, 0.08);
+      border: 2px solid rgba(255, 255, 255, 0.1);
       box-shadow: 0 18px 45px rgba(0, 0, 0, 0.9);
       cursor: pointer;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
+    }
+
+    /* Resaltado claro del reproductor cuando recibe foco (D-pad / video / iframe) */
+    .tv-player-box:not(.is-fullscreen-active):focus,
+    .tv-player-box:not(.is-fullscreen-active):focus-within,
+    .tv-player-box:not(.is-fullscreen-active).is-player-focused {
+      outline: none !important;
+      border-color: #00d2ff !important;
+      box-shadow:
+        0 0 0 3px rgba(0, 210, 255, 0.55),
+        0 0 28px rgba(0, 210, 255, 0.45),
+        0 18px 45px rgba(0, 0, 0, 0.9) !important;
+      transform: scale(1.012);
+    }
+
+    /* Evita doble borde interno en el video/iframe enfocado */
+    #tv-video:focus,
+    #tv-video:focus-visible,
+    #tv-web-frame:focus,
+    #tv-web-frame:focus-visible {
+      outline: none !important;
+      box-shadow: none !important;
     }
 
     .is-fullscreen-active.tv-player-box {
@@ -758,6 +811,11 @@
       return state.isWebEmbedMode ? dom.webFrame : dom.video;
     }
 
+    function setPlayerFocusHighlight(active) {
+      const box = document.getElementById('activePlayerSection');
+      if (box) box.classList.toggle('is-player-focused', Boolean(active));
+    }
+
     function focusPlayerForPlayback(delayMs = 120, tryPlay = true) {
       clearTimeout(state.playerFocusTimer);
       state.playerFocusTimer = setTimeout(() => {
@@ -766,6 +824,7 @@
         try {
           target.focus({ preventScroll: true });
         } catch (_e) {}
+        setPlayerFocusHighlight(true);
         if (tryPlay && !state.isWebEmbedMode && target.tagName === 'VIDEO' && target.src) {
           const promise = target.play && target.play();
           if (promise && typeof promise.catch === 'function') promise.catch(() => {});
@@ -977,14 +1036,14 @@
                 type="button"
                 data-fs-item="event"
                 onclick="playEvent('${escapeHtml(ev.id)}', 0); closeFsBottomDrawer();"
-                class="w-[215px] shrink-0 text-left rounded-xl p-2.5 flex flex-col gap-1 ${isPlaying ? 'match-card-active' : 'match-card-bg hover:border-[#00d2ff]'}"
+                class="w-[236px] shrink-0 text-left rounded-xl p-2.5 flex flex-col justify-between gap-1.5 ${isPlaying ? 'match-card-active' : 'match-card-bg hover:border-[#00d2ff]'}"
               >
-                <div class="flex items-center justify-between gap-1">
-                  <span class="text-[9px] font-extrabold text-sky-300 truncate">${escapeHtml(ev.competition || ev.league || 'Evento')}</span>
-                  <span class="px-1.5 py-0.5 rounded text-[9px] font-black ${isLive ? 'bg-rose-600 text-white' : 'bg-sky-500/20 text-sky-300'}">${isLive ? 'EN VIVO' : escapeHtml(ev.startTime || 'PRÓX.')}</span>
+                <div class="flex items-start justify-between gap-1.5 min-w-0">
+                  <span class="text-[9px] font-extrabold text-sky-300 leading-tight line-clamp-2 flex-1 min-w-0">${escapeHtml(ev.competition || ev.league || 'Evento')}</span>
+                  <span class="px-1.5 py-0.5 rounded text-[9px] font-black shrink-0 whitespace-nowrap ${isLive ? 'bg-rose-600 text-white' : 'bg-sky-500/20 text-sky-300'}">${isLive ? 'EN VIVO' : escapeHtml(ev.startTime || 'PRÓX.')}</span>
                 </div>
-                <div class="text-[11px] font-black text-white truncate">${escapeHtml(teams.team1)} vs ${escapeHtml(teams.team2)}</div>
-                <div class="text-[10px] text-gray-300 truncate">${escapeHtml(ev.channelLabel || (ev.signals[0] && ev.signals[0].label) || 'Señal HD')}</div>
+                <div class="text-[11px] font-black text-white leading-snug line-clamp-2 break-words">${escapeHtml(teams.team1)} <span class="text-sky-400">vs</span> ${escapeHtml(teams.team2)}</div>
+                <div class="text-[10px] text-gray-300 leading-tight truncate">${escapeHtml(ev.channelLabel || (ev.signals[0] && ev.signals[0].label) || 'Señal HD')}</div>
               </button>
             `;
           }).join('');
@@ -1189,16 +1248,16 @@
               role="button"
               onclick="handleEventItemActivate('${escapeHtml(ev.id)}', 0)"
               title="Clic para ver • Doble clic para pantalla completa"
-              class="p-2.5 rounded-xl cursor-pointer flex flex-col gap-1.5 ${isPlaying ? 'match-card-active' : 'match-card-bg hover:border-[#00d2ff]/60'}"
+              class="w-full p-2.5 rounded-xl cursor-pointer flex flex-col gap-1.5 ${isPlaying ? 'match-card-active' : 'match-card-bg hover:border-[#00d2ff]/60'}"
             >
-              <div class="flex items-center justify-between gap-1.5">
-                <span class="text-[10px] font-extrabold text-sky-300 truncate">${escapeHtml(ev.competition || ev.league || 'Evento')}</span>
-                <span class="px-1.5 py-0.5 rounded text-[9px] font-black shrink-0 ${badgeClass}">${escapeHtml(badgeText)}</span>
+              <div class="flex items-start justify-between gap-1.5 min-w-0">
+                <span class="text-[10px] font-extrabold text-sky-300 leading-tight line-clamp-2 flex-1 min-w-0">${escapeHtml(ev.competition || ev.league || 'Evento')}</span>
+                <span class="px-1.5 py-0.5 rounded text-[9px] font-black shrink-0 whitespace-nowrap ${badgeClass}">${escapeHtml(badgeText)}</span>
               </div>
-              <div class="text-xs font-black text-white leading-snug">
+              <div class="text-[11px] font-black text-white leading-snug line-clamp-2 break-words">
                 ${escapeHtml(teams.team1)} <span class="text-sky-400">vs</span> ${escapeHtml(teams.team2)}
               </div>
-              <div class="text-[10px] text-gray-300 truncate">${escapeHtml(ev.channelLabel || (ev.signals[0] && ev.signals[0].label) || 'Señal HD')}</div>
+              <div class="text-[10px] text-gray-300 leading-tight truncate">${escapeHtml(ev.channelLabel || (ev.signals[0] && ev.signals[0].label) || 'Señal HD')}</div>
             </div>
           `;
         }).join('');
@@ -1788,6 +1847,15 @@
           event.preventDefault();
           event.stopPropagation();
           handleMovieItemActivate(movieItem.dataset.movieId, movieItem);
+        }
+      });
+      playerSection.addEventListener('focusin', () => {
+        setPlayerFocusHighlight(true);
+        wakePlayerControls();
+      });
+      playerSection.addEventListener('focusout', (event) => {
+        if (!playerSection.contains(event.relatedTarget)) {
+          setPlayerFocusHighlight(false);
         }
       });
       playerSection.addEventListener('keydown', (event) => {
