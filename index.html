@@ -563,12 +563,10 @@
               type="button"
               onclick="handleIframeShieldClick(event)"
               aria-label="Reproducir señal en iframe"
-              class="hidden absolute inset-0 z-10 w-full h-full bg-transparent cursor-pointer flex items-center justify-center group"
+              class="hidden absolute bottom-3 right-3 z-10 px-3 py-1.5 rounded-full bg-black/75 hover:bg-[#00d2ff] text-white hover:text-slate-950 border border-[#00d2ff]/60 text-[11px] font-black tracking-wide shadow-lg cursor-pointer flex items-center gap-1.5 transition-opacity duration-200"
             >
-              <span class="px-4 py-2 rounded-full bg-black/75 border border-[#00d2ff]/70 text-white text-xs font-black tracking-wide shadow-xl flex items-center gap-2 group-hover:bg-[#00d2ff] group-hover:text-slate-950 transition-colors">
-                <span>▶</span>
-                <span>Reproducir</span>
-              </span>
+              <span>▶</span>
+              <span>Play</span>
             </button>
 
             <div id="playerControls" onclick="event.stopPropagation()" class="absolute top-2.5 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2 bg-[#060913]/90 border border-white/10 px-3 py-1 rounded-full shadow-xl max-w-[96%] transition-opacity duration-200">
@@ -714,6 +712,7 @@
       movieSearch: '',
       moviePage: 1,
       isWebEmbedMode: false,
+      iframeShieldDismissedForStream: false,
       aspectIndex: 0,
       isFullscreen: false,
       controlsIdleTimer: null,
@@ -1457,6 +1456,7 @@
 
       if (!isDirect && /^https?:\/\//i.test(cleanUrl)) {
         state.isWebEmbedMode = true;
+        state.iframeShieldDismissedForStream = false;
         dom.video.classList.add('hidden');
         dom.webFrame.classList.remove('hidden');
         dom.loadingOverlay.classList.add('hidden');
@@ -1575,7 +1575,13 @@
     function setIframeShieldVisible(visible) {
       const shield = document.getElementById('iframeClickShield');
       if (!shield) return;
-      shield.classList.toggle('hidden', !Boolean(visible && state.isWebEmbedMode && !state.isFullscreen));
+      const shouldShow = Boolean(
+        visible &&
+        state.isWebEmbedMode &&
+        !state.isFullscreen &&
+        !state.iframeShieldDismissedForStream
+      );
+      shield.classList.toggle('hidden', !shouldShow);
     }
 
     function triggerIframePlay() {
@@ -1591,6 +1597,7 @@
 
     function handleIframeShieldClick(e) {
       if (e) e.stopPropagation();
+      state.iframeShieldDismissedForStream = true;
       setIframeShieldVisible(false);
       triggerIframePlay();
       wakePlayerControls();
