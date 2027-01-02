@@ -81,7 +81,6 @@
       scrollbar-width: none;
     }
 
-    /* Estructura fija tipo TV */
     .tv-shell {
       display: flex;
       flex-direction: column;
@@ -219,7 +218,6 @@
       z-index: 15;
     }
 
-    /* Reproductor central en vista normal */
     .tv-player-box {
       position: relative;
       width: 100%;
@@ -234,7 +232,6 @@
       cursor: pointer;
     }
 
-    /* Pantalla completa 100% total */
     .is-fullscreen-active.tv-player-box {
       position: fixed !important;
       inset: 0 !important;
@@ -444,7 +441,6 @@
       <!-- COLUMNA CENTRAL: REPRODUCTOR PRINCIPAL + TÍTULO INFERIOR -->
       <main id="tvCenterStage" class="tv-center-stage no-scrollbar">
 
-        <!-- REPRODUCTOR PRINCIPAL (100% total al entrar en pantalla completa) -->
         <section
           id="activePlayerSection"
           tabindex="0"
@@ -455,9 +451,10 @@
           class="tv-player-box"
         >
           <div class="relative w-full h-full bg-black overflow-hidden">
-            <video id="tv-video" class="w-full h-full object-contain bg-black block" playsinline autoplay></video>
+            <video id="tv-video" tabindex="0" class="w-full h-full object-contain bg-black block" playsinline autoplay></video>
             <iframe
               id="tv-web-frame"
+              tabindex="0"
               title="Señal web en vivo"
               class="hidden w-full h-full border-0 bg-black block"
               sandbox="allow-scripts allow-same-origin allow-forms allow-presentation"
@@ -466,7 +463,6 @@
               referrerpolicy="no-referrer"
             ></iframe>
 
-            <!-- Controles superiores sobre el video (se auto-ocultan en pantalla completa) -->
             <div id="playerControls" onclick="event.stopPropagation()" class="absolute top-2.5 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2 bg-[#060913]/90 border border-white/10 px-3 py-1 rounded-full shadow-xl max-w-[96%] transition-opacity duration-200">
               <span class="w-2 h-2 rounded-full bg-rose-500 shrink-0"></span>
               <span id="playerChannelName" class="text-[11px] font-bold text-white truncate max-w-[170px]">Win Sports · Colombia</span>
@@ -499,7 +495,6 @@
               </button>
             </div>
 
-            <!-- CAJÓN INFERIOR DE EVENTOS Y CANALES EN PANTALLA COMPLETA -->
             <div id="fsBottomDrawer" onclick="event.stopPropagation()" class="hidden fixed inset-x-0 bottom-0 z-40 bg-[#050914]/96 border-t border-sky-400/30 p-3.5 shadow-2xl space-y-2.5 max-h-[54vh] overflow-y-auto no-scrollbar">
               <div class="flex items-center justify-between gap-2 px-1">
                 <div class="flex items-center gap-2">
@@ -513,13 +508,11 @@
                 </div>
               </div>
 
-              <!-- Fila de Eventos -->
               <div id="fsDrawerEventsWrap" class="hidden space-y-1">
                 <span class="px-1 text-[10px] font-black uppercase tracking-wider text-rose-400">Eventos deportivos</span>
                 <div id="fsDrawerEventsList" class="flex items-stretch gap-2.5 overflow-x-auto no-scrollbar pb-0.5"></div>
               </div>
 
-              <!-- Fila de Canales -->
               <div class="space-y-1">
                 <span class="px-1 text-[10px] font-black uppercase tracking-wider text-sky-400">Canales en vivo</span>
                 <div id="fsDrawerChannelsList" class="flex items-stretch gap-2.5 overflow-x-auto no-scrollbar pb-0.5"></div>
@@ -543,7 +536,6 @@
           </div>
         </section>
 
-        <!-- TÍTULO INFERIOR DEL REPRODUCTOR -->
         <div id="activeStageTitleBar" class="w-full max-w-[780px] flex items-center justify-center gap-2 pt-2.5">
           <span id="stageActiveTitle" class="text-sm md:text-base font-black uppercase tracking-wide text-white">WIN SPORTS</span>
           <button type="button" onclick="toggleFullscreen()" title="Pantalla completa" class="text-gray-300 hover:text-white">
@@ -556,7 +548,6 @@
           <div id="eventSignalsList" class="flex flex-wrap gap-2"></div>
         </section>
 
-        <!-- PANEL OPCIONAL SOLO PARA EXPLORAR O AJUSTES -->
         <div id="secondaryPanel" class="hidden w-full max-w-[780px] mt-3 bg-[#0b1020] border border-white/10 rounded-xl p-3.5 space-y-3">
           <div class="flex items-center justify-between">
             <span id="secondaryPanelTitle" class="text-xs font-black uppercase tracking-wider text-sky-300">EXPLORAR</span>
@@ -566,11 +557,10 @@
         </div>
       </main>
 
-      <!-- COLUMNA DERECHA: CANALES (O EVENTOS CUANDO SE SELECCIONA "EVENTOS") -->
+      <!-- COLUMNA DERECHA -->
       <aside id="tvRightRail" class="tv-right-rail no-scrollbar" aria-label="Lista derecha de canales o eventos"></aside>
     </div>
 
-    <!-- Barra mini cuando se oculta el reproductor -->
     <div id="collapsedPlayerBar" class="hidden fixed bottom-4 right-5 z-40 bg-[#0d111d]/95 border border-white/15 px-4 py-2 rounded-xl shadow-2xl flex items-center gap-3">
       <span id="collapsedChannelTitle" class="text-xs font-bold text-white max-w-[200px] truncate">Win Sports · Colombia</span>
       <button type="button" onclick="togglePlayerCollapse()" class="text-xs font-extrabold text-[#38bdf8] hover:underline">Mostrar TV</button>
@@ -585,7 +575,10 @@
     const FAVORITES_STORAGE_KEY = 'junior_play_smart_favorites_v2';
     const ACTIVE_STORAGE_KEY = 'junior_play_smart_active_v2';
     const EVENTS_STORAGE_KEY = 'junior_play_smart_events_v4';
-    const DEFAULT_EVENTS_FEED_URL = 'https://raw.githubusercontent.com/juancho18/JUNIOR-PLAY/main/eventos.json';
+    const EVENTS_FEED_URLS = [
+      'https://juancho18.github.io/JUNIOR-PLAY/eventos.json',
+      'https://raw.githubusercontent.com/juancho18/JUNIOR-PLAY/main/eventos.json'
+    ];
     const DOUBLE_CLICK_MS = 350;
     const PLAYER_CONTROLS_IDLE_MS = 3000;
     const BACK_EXIT_CONFIRM_MS = 2000;
@@ -613,6 +606,7 @@
       aspectIndex: 0,
       isFullscreen: false,
       controlsIdleTimer: null,
+      playerFocusTimer: null,
       lastBackPressAt: 0,
       hlsInstance: null,
       mpegtsInstance: null,
@@ -669,33 +663,63 @@
       return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
     }
 
+    function getPlayerFocusTarget() {
+      return state.isWebEmbedMode ? dom.webFrame : dom.video;
+    }
+
+    function focusPlayerForPlayback(delayMs = 120, tryPlay = true) {
+      clearTimeout(state.playerFocusTimer);
+      state.playerFocusTimer = setTimeout(() => {
+        const target = getPlayerFocusTarget();
+        if (!target) return;
+        try {
+          target.focus({ preventScroll: true });
+        } catch (_e) {}
+        if (tryPlay && !state.isWebEmbedMode && target.tagName === 'VIDEO' && target.src) {
+          const promise = target.play && target.play();
+          if (promise && typeof promise.catch === 'function') promise.catch(() => {});
+          updatePlayPauseIcon();
+        }
+      }, delayMs);
+    }
+
     function normalizeEventSignals(ev) {
       const list = [];
-      if (Array.isArray(ev?.signals)) {
-        ev.signals.forEach((sig, i) => {
+      const rawSignals = ev?.signals || ev?.channels || ev?.streams || ev?.canales || ev?.links || [];
+      if (Array.isArray(rawSignals)) {
+        rawSignals.forEach((sig, i) => {
           if (typeof sig === 'string' && /^https?:\/\//i.test(sig.trim())) list.push({ label: `Señal ${i + 1}`, url: sig.trim() });
-          else if (sig && typeof sig.url === 'string' && /^https?:\/\//i.test(sig.url.trim())) list.push({ label: String(sig.label || `Señal ${i + 1}`).trim(), url: sig.url.trim() });
+          else if (sig && typeof sig === 'object') {
+            const url = sig.url || sig.link || sig.stream || sig.src || sig.embed || sig.m3u8 || '';
+            if (/^https?:\/\//i.test(String(url).trim())) {
+              list.push({ label: String(sig.label || sig.name || sig.title || `Señal ${i + 1}`).trim(), url: String(url).trim() });
+            }
+          }
         });
       }
-      if (!list.length && typeof ev?.url === 'string' && /^https?:\/\//i.test(ev.url.trim())) {
-        list.push({ label: 'Señal 1', url: ev.url.trim() });
+      if (!list.length) {
+        const single = ev?.url || ev?.streamUrl || ev?.embed || ev?.m3u8 || '';
+        if (/^https?:\/\//i.test(String(single).trim())) list.push({ label: 'Señal 1', url: String(single).trim() });
       }
       return list;
     }
 
     function parseTeamsFromEvent(ev) {
       if (ev.team1 && ev.team2) return { team1: ev.team1, team2: ev.team2 };
-      const parts = String(ev.title || '').split(/\s+vs\.?\s+/i);
+      const home = ev.homeTeam?.name || ev.home?.name || ev.local;
+      const away = ev.awayTeam?.name || ev.away?.name || ev.visita;
+      if (home && away) return { team1: home, team2: away };
+      const parts = String(ev.title || ev.partido || '').split(/\s+(?:vs\.?|v|-|@)\s+/i);
       return { team1: (parts[0] || 'Local').trim(), team2: (parts[1] || 'Visitante').trim() };
     }
 
     function getComputedEventStatus(ev, nowMs = Date.now()) {
-      const explicit = String(ev?.status || '').toLowerCase();
+      const explicit = String(ev?.status || ev?.estado || '').toLowerCase();
       if (explicit === 'finalizado' || explicit === 'finished') return 'finalizado';
       if (explicit === 'envivo' || explicit === 'en vivo' || explicit === 'live') return 'envivo';
-      const dateStr = ev.date || getTodayDateStr();
+      const dateStr = ev.date || ev.fecha || getTodayDateStr();
       const [y, m, d] = dateStr.split('-').map(Number);
-      const [sh, sm] = String(ev.startTime || ev.time || '00:00').split(':').map(Number);
+      const [sh, sm] = String(ev.startTime || ev.start_time || ev.time || ev.hora || '00:00').split(':').map(Number);
       const startMs = new Date(y, (m || 1) - 1, d || 1, sh || 0, sm || 0, 0).getTime();
       const endMs = startMs + 2 * 60 * 60 * 1000;
       if (nowMs >= endMs) return 'finalizado';
@@ -729,26 +753,38 @@
     }
 
     async function syncExternalEvents() {
-      try {
-        const res = await fetch(DEFAULT_EVENTS_FEED_URL, { cache: 'no-store' });
-        if (!res.ok) return;
-        const data = await res.json();
-        const rawList = Array.isArray(data) ? data : (Array.isArray(data?.events) ? data.events : []);
-        const valid = rawList.filter(e => e && (e.title || (e.team1 && e.team2)) && (e.url || (Array.isArray(e.signals) && e.signals.length)));
-        if (valid.length) {
-          state.events = valid.map((item, i) => ({
-            ...item,
-            id: String(item.id || `ev-${i}`),
-            title: String(item.title || `${item.team1} vs ${item.team2}`).trim(),
-            signals: normalizeEventSignals(item)
-          }));
-          try { localStorage.setItem(EVENTS_STORAGE_KEY, JSON.stringify(state.events)); } catch (_e) {}
-          const liveCount = state.events.filter(e => getComputedEventStatus(e) === 'envivo').length;
-          const dot = document.getElementById('liveEventNavDot');
-          if (dot) dot.classList.toggle('hidden', liveCount === 0);
-          renderAll();
-        }
-      } catch (_e) {}
+      for (const feedUrl of EVENTS_FEED_URLS) {
+        try {
+          const res = await fetch(`${feedUrl}?t=${Date.now()}`, { cache: 'no-store' });
+          if (!res.ok) continue;
+          const data = await res.json();
+          const rawList = Array.isArray(data)
+            ? data
+            : (Array.isArray(data?.events) ? data.events : (Array.isArray(data?.eventos) ? data.eventos : []));
+          const normalized = rawList
+            .map((item, i) => {
+              const teams = parseTeamsFromEvent(item || {});
+              const signals = normalizeEventSignals(item || {});
+              return {
+                ...item,
+                id: String(item?.id || `ev-${i}`),
+                title: String(item?.title || item?.titulo || `${teams.team1} vs ${teams.team2}`).trim(),
+                signals
+              };
+            })
+            .filter(e => e.signals.length > 0);
+
+          if (normalized.length) {
+            state.events = normalized;
+            try { localStorage.setItem(EVENTS_STORAGE_KEY, JSON.stringify(state.events)); } catch (_e) {}
+            const liveCount = state.events.filter(e => getComputedEventStatus(e) === 'envivo').length;
+            const dot = document.getElementById('liveEventNavDot');
+            if (dot) dot.classList.toggle('hidden', liveCount === 0);
+            renderAll();
+            return;
+          }
+        } catch (_e) {}
+      }
     }
 
     async function syncMovies() {
@@ -807,7 +843,6 @@
       return `<span class="text-[10px] font-black text-slate-900 px-1 truncate">${escapeHtml(ch.shortName || ch.name)}</span>`;
     }
 
-    /* Auto-ocultación de controles superiores en cualquier tamaño de pantalla */
     function setTopControlsVisible(visible) {
       if (!dom.playerControls) return;
       dom.playerControls.classList.toggle('opacity-0', !visible);
@@ -825,7 +860,6 @@
       }, PLAYER_CONTROLS_IDLE_MS);
     }
 
-    /* Cajón inferior en pantalla completa (se abre con Enter o el botón Canales) */
     function renderFsBottomDrawer() {
       if (!dom.fsDrawerChannelsList) return;
       const nowMs = Date.now();
@@ -855,11 +889,11 @@
                 class="w-[215px] shrink-0 text-left rounded-xl p-2.5 flex flex-col gap-1 ${isPlaying ? 'match-card-active' : 'match-card-bg hover:border-[#00d2ff]'}"
               >
                 <div class="flex items-center justify-between gap-1">
-                  <span class="text-[9px] font-extrabold text-sky-300 truncate">${escapeHtml(ev.competition || 'Evento')}</span>
+                  <span class="text-[9px] font-extrabold text-sky-300 truncate">${escapeHtml(ev.competition || ev.league || 'Evento')}</span>
                   <span class="px-1.5 py-0.5 rounded text-[9px] font-black ${isLive ? 'bg-rose-600 text-white' : 'bg-sky-500/20 text-sky-300'}">${isLive ? 'EN VIVO' : escapeHtml(ev.startTime || 'PRÓX.')}</span>
                 </div>
                 <div class="text-[11px] font-black text-white truncate">${escapeHtml(teams.team1)} vs ${escapeHtml(teams.team2)}</div>
-                <div class="text-[10px] text-gray-300 truncate">${escapeHtml(ev.channelLabel || 'Señal HD')}</div>
+                <div class="text-[10px] text-gray-300 truncate">${escapeHtml(ev.channelLabel || (ev.signals[0] && ev.signals[0].label) || 'Señal HD')}</div>
               </button>
             `;
           }).join('');
@@ -911,8 +945,7 @@
       if (!dom.fsBottomDrawer) return;
       dom.fsBottomDrawer.classList.add('hidden');
       wakePlayerControls();
-      const box = document.getElementById('activePlayerSection');
-      if (box) box.focus();
+      focusPlayerForPlayback(60, false);
     }
 
     function handleFsDrawerArrows(key) {
@@ -927,18 +960,13 @@
       }
 
       if (key === 'ArrowUp') {
-        if (chItems.includes(active) && evItems.length) {
-          evItems[0].focus();
-        } else {
-          closeFsBottomDrawer();
-        }
+        if (chItems.includes(active) && evItems.length) evItems[0].focus();
+        else closeFsBottomDrawer();
         return true;
       }
 
       if (key === 'ArrowDown') {
-        if (evItems.includes(active) && chItems.length) {
-          chItems[0].focus();
-        }
+        if (evItems.includes(active) && chItems.length) chItems[0].focus();
         return true;
       }
 
@@ -968,23 +996,15 @@
       return false;
     }
 
-    /* Clic simple sintoniza; doble clic (o doble toque) sintoniza y abre pantalla completa total */
     function handleChannelItemActivate(channelId, source) {
       const key = `ch:${channelId}`;
       const now = Date.now();
       const isDouble = state.lastTapItem.key === key && (now - state.lastTapItem.time) <= DOUBLE_CLICK_MS;
       state.lastTapItem = { key, time: now };
 
-      const sourceContainerId = source && source.closest('#inlineSearchResults, #tvRightRail')?.id;
       playChannel(channelId);
-      const sourceContainer = sourceContainerId === 'inlineSearchResults'
-        ? document.getElementById('inlineSearchResults')
-        : sourceContainerId === 'tvRightRail' ? dom.rightRail : null;
-      const channelItem = sourceContainer && [...sourceContainer.querySelectorAll('[data-channel-id]')]
-        .find(item => item.dataset.channelId === channelId);
-      if (channelItem) {
-        channelItem.focus({ preventScroll: true });
-        channelItem.scrollIntoView({ block: 'nearest' });
+      if (source) {
+        source.scrollIntoView({ block: 'nearest' });
       }
       if (isDouble) {
         state.lastTapItem = { key: null, time: 0 };
@@ -1005,7 +1025,6 @@
       }
     }
 
-    /* Columna derecha: muestra EVENTOS cuando activeMenu === 'eventos', o CANALES en las demás secciones */
     function renderRightRail() {
       if (!dom.rightRail) return;
 
@@ -1074,18 +1093,21 @@
 
           return `
             <div
+              data-event-id="${escapeHtml(ev.id)}"
+              tabindex="0"
+              role="button"
               onclick="handleEventItemActivate('${escapeHtml(ev.id)}', 0)"
               title="Clic para ver • Doble clic para pantalla completa"
               class="p-2.5 rounded-xl cursor-pointer flex flex-col gap-1.5 ${isPlaying ? 'match-card-active' : 'match-card-bg hover:border-[#00d2ff]/60'}"
             >
               <div class="flex items-center justify-between gap-1.5">
-                <span class="text-[10px] font-extrabold text-sky-300 truncate">${escapeHtml(ev.competition || 'Evento')}</span>
+                <span class="text-[10px] font-extrabold text-sky-300 truncate">${escapeHtml(ev.competition || ev.league || 'Evento')}</span>
                 <span class="px-1.5 py-0.5 rounded text-[9px] font-black shrink-0 ${badgeClass}">${escapeHtml(badgeText)}</span>
               </div>
               <div class="text-xs font-black text-white leading-snug">
                 ${escapeHtml(teams.team1)} <span class="text-sky-400">vs</span> ${escapeHtml(teams.team2)}
               </div>
-              <div class="text-[10px] text-gray-300 truncate">${escapeHtml(ev.channelLabel || 'Señal HD')}</div>
+              <div class="text-[10px] text-gray-300 truncate">${escapeHtml(ev.channelLabel || (ev.signals[0] && ev.signals[0].label) || 'Señal HD')}</div>
             </div>
           `;
         }).join('');
@@ -1272,6 +1294,7 @@
         dom.loadingOverlay.classList.add('hidden');
         dom.webFrame.src = cleanUrl;
         renderAll();
+        focusPlayerForPlayback(140, false);
         return;
       }
 
@@ -1286,8 +1309,7 @@
         hls.attachMedia(dom.video);
         hls.on(Hls.Events.MANIFEST_PARSED, () => {
           dom.loadingOverlay.classList.add('hidden');
-          dom.video.play().catch(() => {});
-          updatePlayPauseIcon();
+          focusPlayerForPlayback(40, true);
         });
         hls.on(Hls.Events.ERROR, (_ev, data) => {
           if (data.fatal) {
@@ -1302,14 +1324,12 @@
         player.load();
         dom.video.oncanplay = () => {
           dom.loadingOverlay.classList.add('hidden');
-          dom.video.play().catch(() => {});
-          updatePlayPauseIcon();
+          focusPlayerForPlayback(40, true);
         };
       } else {
         dom.video.oncanplay = () => {
           dom.loadingOverlay.classList.add('hidden');
-          dom.video.play().catch(() => {});
-          updatePlayPauseIcon();
+          focusPlayerForPlayback(40, true);
         };
         dom.video.onerror = () => {
           dom.loadingOverlay.classList.add('hidden');
@@ -1320,6 +1340,7 @@
       }
 
       renderAll();
+      focusPlayerForPlayback(160, true);
     }
 
     function showError(url, title, desc) {
@@ -1353,10 +1374,7 @@
       const isDouble = state.lastTapItem.key === key && (now - state.lastTapItem.time) <= DOUBLE_CLICK_MS;
       state.lastTapItem = { key, time: now };
       playMovie(movieId);
-      if (source) {
-        source.focus({ preventScroll: true });
-        source.scrollIntoView({ block: 'nearest' });
-      }
+      if (source) source.scrollIntoView({ block: 'nearest' });
       if (isDouble) {
         state.lastTapItem = { key: null, time: 0 };
         enterFullscreen();
@@ -1467,7 +1485,7 @@
 
       if (active) {
         wakePlayerControls();
-        if (box) box.focus();
+        focusPlayerForPlayback(120, false);
       } else {
         clearTimeout(state.controlsIdleTimer);
         closeFsBottomDrawer();
@@ -1565,7 +1583,6 @@
       if (state.isFullscreen) {
         wakePlayerControls();
 
-        // Si el cajón inferior ya está abierto, manejar navegación dentro del cajón
         if (handleFsDrawerArrows(key)) {
           e.preventDefault();
           return;
@@ -1577,7 +1594,7 @@
           return;
         }
 
-        if (key === 'Enter' && document.activeElement?.id === 'activePlayerSection') {
+        if (key === 'Enter' && (document.activeElement?.id === 'activePlayerSection' || document.activeElement?.id === 'tv-video' || document.activeElement?.id === 'tv-web-frame')) {
           e.preventDefault();
           openFsBottomDrawer();
           return;
@@ -1618,6 +1635,13 @@
           event.preventDefault();
           event.stopPropagation();
           handleChannelItemActivate(channelItem.dataset.channelId, channelItem);
+          return;
+        }
+        const eventItem = event.target.closest('[data-event-id]');
+        if (eventItem && event.target === eventItem && (event.key === 'Enter' || event.key === ' ')) {
+          event.preventDefault();
+          event.stopPropagation();
+          handleEventItemActivate(eventItem.dataset.eventId, 0);
           return;
         }
         const movieItem = event.target.closest('[data-movie-id]');
