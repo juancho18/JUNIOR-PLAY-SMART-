@@ -558,6 +558,18 @@
               allowfullscreen
               referrerpolicy="no-referrer"
             ></iframe>
+            <button
+              id="iframeClickShield"
+              type="button"
+              onclick="handleIframeShieldClick(event)"
+              aria-label="Reproducir señal en iframe"
+              class="hidden absolute inset-0 z-10 w-full h-full bg-transparent cursor-pointer flex items-center justify-center group"
+            >
+              <span class="px-4 py-2 rounded-full bg-black/75 border border-[#00d2ff]/70 text-white text-xs font-black tracking-wide shadow-xl flex items-center gap-2 group-hover:bg-[#00d2ff] group-hover:text-slate-950 transition-colors">
+                <span>▶</span>
+                <span>Reproducir</span>
+              </span>
+            </button>
 
             <div id="playerControls" onclick="event.stopPropagation()" class="absolute top-2.5 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2 bg-[#060913]/90 border border-white/10 px-3 py-1 rounded-full shadow-xl max-w-[96%] transition-opacity duration-200">
               <span class="w-2 h-2 rounded-full bg-rose-500 shrink-0"></span>
@@ -1425,6 +1437,8 @@
         dom.webFrame.classList.add('hidden');
         dom.webFrame.src = 'about:blank';
       }
+      const shield = document.getElementById('iframeClickShield');
+      if (shield) shield.classList.add('hidden');
       dom.video.classList.remove('hidden');
     }
 
@@ -1447,6 +1461,7 @@
         dom.webFrame.classList.remove('hidden');
         dom.loadingOverlay.classList.add('hidden');
         dom.webFrame.src = cleanUrl;
+        setIframeShieldVisible(!state.isFullscreen);
         renderAll();
         focusPlayerForPlayback(140, false);
         return;
@@ -1557,8 +1572,35 @@
       else playChannel(state.activeChannelId);
     }
 
+    function setIframeShieldVisible(visible) {
+      const shield = document.getElementById('iframeClickShield');
+      if (!shield) return;
+      shield.classList.toggle('hidden', !Boolean(visible && state.isWebEmbedMode && !state.isFullscreen));
+    }
+
+    function triggerIframePlay() {
+      if (!dom.webFrame) return;
+      try {
+        dom.webFrame.focus({ preventScroll: true });
+      } catch (_e) {}
+      setPlayerFocusHighlight(true);
+      try {
+        dom.webFrame.contentWindow?.postMessage({ type: 'play', action: 'play', command: 'play' }, '*');
+      } catch (_e) {}
+    }
+
+    function handleIframeShieldClick(e) {
+      if (e) e.stopPropagation();
+      setIframeShieldVisible(false);
+      triggerIframePlay();
+      wakePlayerControls();
+    }
+
     function togglePlayPause() {
-      if (state.isWebEmbedMode) return;
+      if (state.isWebEmbedMode) {
+        triggerIframePlay();
+        return;
+      }
       if (dom.video.paused) dom.video.play().catch(() => {});
       else dom.video.pause();
       updatePlayPauseIcon();
@@ -1638,12 +1680,14 @@
       if (dom.btnChannelPicker) dom.btnChannelPicker.classList.toggle('hidden', !active);
 
       if (active) {
+        setIframeShieldVisible(false);
         wakePlayerControls();
         focusPlayerForPlayback(120, false);
       } else {
         clearTimeout(state.controlsIdleTimer);
         closeFsBottomDrawer();
         setTopControlsVisible(true);
+        setIframeShieldVisible(state.isWebEmbedMode);
       }
     }
 
